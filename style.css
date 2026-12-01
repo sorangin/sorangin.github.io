@@ -2719,4 +2719,4 @@ body {
 .video-placeholder .hero-play-btn i { display: flex; align-items: center; justify-content: center; width: 84px; height: 84px; padding-left: 6px; border-radius: 50%; background: var(--accent-color); color: #fff; font-size: 2rem; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); transition: transform 0.25s ease; }
 .video-placeholder:hover .hero-play-btn, .video-placeholder .hero-play-btn:focus-visible { opacity: 1; }
 .video-placeholder .hero-play-btn:hover i { transform: scale(1.07); }
-@media (hover: none) { .video-placeholder .hero-play-btn { opacity: 1; background: transparent; align-items: flex-end; justify-content: flex-end; padding: 0.75rem; } .video-placeholder .hero-play-btn i { width: 56px; height: 56px; font-size: 1.3rem; } }
+@media (hover: none) { .video-placeholder .hero-play-btn { opacity: 1; background: transparent; } }
