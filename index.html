@@ -575,6 +575,17 @@
                             card game.</p>
                     </div>
                 </a>
+                <a href="/games/escape" onclick="event.preventDefault(); loadPage('escape');" class="game-card" data-tags="Runner, Arcade">
+                    <div class="card-image-container">
+                        <img src="/games/Escape/assets/backgrounds/bgMainMenu.jpg" alt="Escape" class="game-image">
+                        <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="game-title">Escape</h3>
+                        <p class="game-description">Break out and run! An endless prison-break runner: dodge the
+                            guards, grab the gold, and see how far you get.</p>
+                    </div>
+                </a>
             </div>
         </section>
         <section id="in-development" class="game-section development-games">
@@ -2335,6 +2346,56 @@
 </template>
 
     <!-- ABOUT TEMPLATE -->
+    
+    <template id="tpl-escape">
+        <article class="game-detail-content">
+            <header class="game-detail-header">
+                <h1>Escape</h1>
+                <p class="game-status"><i class="fas fa-gamepad"></i> Playable in Browser</p>
+                <div class="game-detail-tags"><span class="tag">Runner</span><span class="tag">Arcade</span></div>
+            </header>
+            <section class="game-trailer">
+                <div class="video-placeholder"><img src="/games/Escape/assets/backgrounds/bgMainMenu.jpg" alt="Escape"></div>
+            </section>
+            <section class="game-description-full">
+                <h2>Description</h2>
+                <p>Break out and run! ESCAPE! is an endless prison-break action runner. Sprint through changing biomes, dodge obstacles and guards, and grab gold along the way. Spend your gold in the shop, chase a new best distance, and climb the ranks. One mistake and the prison catches up with you.</p>
+            </section>
+            <section class="game-screenshots">
+                <h2>Screenshots &amp; Concepts</h2>
+                <div class="screenshot-grid">
+                    <a href="/games/Escape/assets/backgrounds/bgMainMenu.jpg" class="lightbox-trigger"><img src="/games/Escape/assets/backgrounds/bgMainMenu.jpg" alt="Escape - Main Menu"></a>
+                    <a href="/games/Escape/assets/backgrounds/sHowToPlayScreen.png" class="lightbox-trigger"><img src="/games/Escape/assets/backgrounds/sHowToPlayScreen.png" alt="Escape - How to Play"></a>
+                    <a href="/games/Escape/assets/backgrounds/bgLvl1.png" class="lightbox-trigger"><img src="/games/Escape/assets/backgrounds/bgLvl1.png" alt="Escape - Level 1"></a>
+                </div>
+            </section>
+            <section class="game-features">
+                <h2>Key Features</h2>
+                <ul>
+                    <li><i class="fas fa-check"></i> Endless Prison-Break Runner</li>
+                    <li><i class="fas fa-check"></i> Changing Biomes</li>
+                    <li><i class="fas fa-check"></i> Gold, Shop, and Upgrades</li>
+                    <li><i class="fas fa-check"></i> Ranks and Best-Distance Tracking</li>
+                    <li><i class="fas fa-check"></i> Plays in the Browser, on Desktop and Mobile</li>
+                </ul>
+            </section>
+            <section class="game-download">
+                <h2>Play</h2>
+                <p>
+                    <a href="#"
+                        class="cta-button gate-play" data-game="escape" data-tier="3" title="Play Escape" target="_blank" rel="noopener noreferrer">
+                        Play the Game <i class="fas fa-play"></i>
+                    </a>
+                        <span class="gate-note"><i class="fas fa-lock"></i> Rank 3+ members</span>
+                </p>
+            </section>
+            <nav class="back-link-section">
+                <a href="#" onclick="event.preventDefault(); loadPage('games');" class="back-link"><i
+                        class="fas fa-arrow-left"></i> Back to All Games</a>
+            </nav>
+        </article>
+    </template>
+
     <template id="tpl-about">
         <section class="about-section portfolio-section">
             <h1 class="hero-name"
