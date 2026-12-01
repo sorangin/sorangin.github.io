@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+  <title>ESCAPE! — Endless Prison Runner</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas" aria-label="ESCAPE endless runner canvas"></canvas>
+
+    <!-- Loading Overlay -->
+    <div id="loading-screen">
+      <div class="load-title">ESCAPE!</div>
+      <div class="load-bar-wrap">
+        <div id="load-bar-fill"></div>
+      </div>
+      <div style="color:#94a3b8;font-weight:700;font-size:0.95rem;">Preparing cell breakout...</div>
+    </div>
+
+    <!-- Main Menu HUD Overlay -->
+    <div id="menu-hud" class="hidden">
+      <div class="hud-group">
+        <div class="pill pill-gold">🪙 <span id="menu-gold-val">0</span></div>
+        <div class="pill">🏆 BEST: <span id="menu-best-val">0</span></div>
+      </div>
+      <div class="hud-group">
+        <button id="btn-menu-play" class="pill pill-btn pill-accent">▶ PLAY</button>
+        <button id="btn-menu-shop" class="pill pill-btn">🛒 SHOP</button>
+        <button id="btn-menu-howto" class="pill pill-btn">❓ HOW TO PLAY</button>
+        <button id="btn-menu-trophy" class="pill pill-btn">🏆 RANKS</button>
+        <button id="btn-menu-settings" class="pill pill-btn">⚙️ SETTINGS</button>
+      </div>
+    </div>
+
+    <!-- In-Game Pause Trigger -->
+    <button id="pause-btn" class="hidden" aria-label="Pause Game">❚❚</button>
+
+    <!-- Pause Modal -->
+    <div id="pause-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title">PAUSED</h2>
+        </div>
+        <div class="modal-body">
+          <div class="btn-row" style="margin-top:0;">
+            <button id="btn-pause-music" class="btn btn-slate">🎵 Music: ON</button>
+            <button id="btn-pause-sfx" class="btn btn-slate">🔊 SFX: ON</button>
+          </div>
+          <div class="btn-row">
+            <button id="btn-pause-resume" class="btn btn-green">▶ RESUME</button>
+            <button id="btn-pause-restart" class="btn btn-gold">↻ RESTART</button>
+            <button id="btn-pause-menu" class="btn btn-red">🏠 MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameover-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title">GAME OVER</h2>
+        </div>
+        <div class="modal-body">
+          <div id="go-cause" class="gameover-cause"></div>
+          <div class="summary-box">
+            <div class="medal-slot">
+              <div id="go-medal-circle" class="medal-circle">🥉</div>
+              <div id="go-medal-name" class="medal-label">Bronze</div>
+            </div>
+            <div class="score-stats">
+              <div class="stat-cell">
+                <span class="stat-k">Score</span>
+                <span id="go-score" class="stat-v">0</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-k">Best</span>
+                <span id="go-best" class="stat-v">0</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-k">Gold Earned</span>
+                <span id="go-gold" class="stat-v">+0</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-k">Zone Reached</span>
+                <span id="go-zone" class="stat-v">The Prison</span>
+              </div>
+            </div>
+          </div>
+          <div id="go-ach-strip" class="ach-unlock-strip hidden"></div>
+          <div class="btn-row">
+            <button id="btn-go-retry" class="btn btn-green">↻ RUN AGAIN</button>
+            <button id="btn-go-shop" class="btn btn-gold">🛒 SHOP</button>
+            <button id="btn-go-menu" class="btn btn-slate">🏠 MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shop & Skins Modal -->
+    <div id="shop-modal" class="modal-backdrop hidden">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <h2 class="modal-title">PRISON SHOP &nbsp;<span style="color:#fde047;font-size:1rem;">🪙 <span id="shop-gold-val">0</span></span></h2>
+          <button class="close-btn" data-close-modal aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="tabs">
+            <button class="tab-btn active" data-shop-tab="upgrades">UPGRADES</button>
+            <button class="tab-btn" data-shop-tab="skins">SKINS &amp; ZOMBIE MODE</button>
+          </div>
+          <div id="shop-list" class="item-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Achievements & Leaderboard Modal -->
+    <div id="trophy-modal" class="modal-backdrop hidden">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <h2 class="modal-title">TROPHIES &amp; RANKS</h2>
+          <button class="close-btn" data-close-modal aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="tabs">
+            <button class="tab-btn active" data-trophy-tab="achievements">ACHIEVEMENTS</button>
+            <button class="tab-btn" data-trophy-tab="leaderboard">LEADERBOARD</button>
+          </div>
+          <div id="trophy-list" class="item-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- How To Play Modal -->
+    <div id="howto-modal" class="modal-backdrop hidden">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <h2 class="modal-title">HOW TO PLAY</h2>
+          <button class="close-btn" data-close-modal aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <img class="howto-img" src="assets/backgrounds/sHowToPlayScreen.png" alt="How to play Escape">
+          <div class="controls-grid">
+            <div class="ctrl-chip"><strong>JUMP / DOUBLE JUMP</strong>Tap JUMP, Swipe Up, or press ↑ / W (press mid-air for Flip!)</div>
+            <div class="ctrl-chip"><strong>SLIDE / FAST-FALL</strong>Tap SLIDE, Swipe Down, or press ↓ / S under hanging logs</div>
+            <div class="ctrl-chip"><strong>SWORD SLASH &amp; PARRY</strong>Tap HIT, Swipe Right, or press Space / J to slash guards &amp; parry arrows</div>
+            <div class="ctrl-chip"><strong>SPIT AT BIRDS</strong>Grab the Water Bottle! Tap SPIT or press E / F to blind flying birds</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title">SETTINGS</h2>
+          <button class="close-btn" data-close-modal aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-row">
+            <label for="set-player-name">Runner Name</label>
+            <input id="set-player-name" type="text" maxlength="16" value="Prisoner">
+          </div>
+          <div class="setting-row">
+            <label for="set-music-vol">Music Volume</label>
+            <input id="set-music-vol" type="range" min="0" max="1" step="0.05">
+          </div>
+          <div class="setting-row">
+            <label for="set-sfx-vol">SFX Volume</label>
+            <input id="set-sfx-vol" type="range" min="0" max="1" step="0.05">
+          </div>
+          <div class="setting-row">
+            <label for="set-controls">Touch Controls</label>
+            <select id="set-controls">
+              <option value="both">Buttons + Swipes</option>
+              <option value="buttons">On-Screen Buttons</option>
+              <option value="swipe">Swipe Gestures Only</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="set-haptics">Vibration Haptics</label>
+            <input id="set-haptics" type="checkbox">
+          </div>
+          <div class="setting-row">
+            <label for="set-skip-intro">Skip Prison Break Intro</label>
+            <input id="set-skip-intro" type="checkbox">
+          </div>
+          <div class="btn-row">
+            <button id="btn-reset-save" class="btn btn-red">Reset Save Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="src/atlas-data.js"></script>
+  <script defer src="src/storage.js"></script>
+  <script defer src="src/audio.js"></script>
+  <script defer src="src/biomes.js"></script>
+  <script defer src="src/spawner.js"></script>
+  <script defer src="src/game.js"></script>
+  <script defer src="src/ui.js"></script>
+  <script defer src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "escape-endless-runner",
+  "version": "1.0.0",
+  "description": "ESCAPE! Endless prison-break action runner ready for web and Capacitor iOS/Android App Stores.",
+  "scripts": {
+    "cap:init": "npx cap sync",
+    "cap:ios": "npx cap open ios",
+    "cap:android": "npx cap open android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0"
+  }
+}

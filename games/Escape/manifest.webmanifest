@@ -1,0 +1,25 @@
+{
+  "name": "ESCAPE! - Endless Prison Runner",
+  "short_name": "ESCAPE!",
+  "description": "Bust out of prison, slash guards, dodge swinging logs, spit at birds, and escape into the wild in this hand-drawn endless runner!",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1a202c",
+  "theme_color": "#1a202c",
+  "categories": ["games", "action", "arcade"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
