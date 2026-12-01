@@ -261,6 +261,21 @@ function initGameGate(context) {
         if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.remove('show'));
         modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
     }
+    // Hero play overlay: hovering the top screenshot shows a play button that
+    // triggers the page's main gate action (password modal if locked, game if unlocked).
+    const hero = context.querySelector('.game-trailer .video-placeholder');
+    const heroTarget = context.querySelector('.gate-play:not([data-pending])') || context.querySelector('.gate-download');
+    if (hero && heroTarget && hero.querySelector('img') && !hero.querySelector('.hero-play-btn')) {
+        const h1 = context.querySelector('h1');
+        const overlay = document.createElement('button');
+        overlay.type = 'button';
+        overlay.className = 'hero-play-btn';
+        overlay.setAttribute('aria-label', 'Play ' + (h1 ? h1.textContent.trim() : 'game'));
+        overlay.innerHTML = '<i class="fas fa-play"></i>';
+        overlay.addEventListener('click', () => heroTarget.click());
+        hero.appendChild(overlay);
+    }
+
     refreshButtons();
 }
 
