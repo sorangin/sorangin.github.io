@@ -5,8 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sora Ngin - Portfolio</title>
+    <meta name="description" content="Portfolio of Sora Ngin, animator and illustrator: stick-figure comedy animations, art galleries, and playable games.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sorangin.github.io/">
+    <meta property="og:title" content="Sora Ngin - Portfolio">
+    <meta property="og:description" content="Portfolio of Sora Ngin, animator and illustrator: stick-figure comedy animations, art galleries, and playable games.">
+    <meta property="og:image" content="https://sorangin.github.io/images/illustrations-jungle-temple-ruins-stage.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Sora Ngin - Portfolio">
+    <meta name="twitter:description" content="Portfolio of Sora Ngin, animator and illustrator: stick-figure comedy animations, art galleries, and playable games.">
+    <meta name="twitter:image" content="https://sorangin.github.io/images/illustrations-jungle-temple-ruins-stage.webp">
 
-    <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="/images/favicon.ico" type="image/x-icon">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,6 +43,18 @@
             opacity: 0 !important;
         }
     </style>
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3633804578630372"
+        crossorigin="anonymous"></script>
+    <meta name="google-site-verification" content="tbq_N_LHMPkCaOgDLe_its_U0emFDqc_o0_wH0ZO1Cg" />
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-RMW1XH91NB"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-RMW1XH91NB');
+    </script>
 </head>
 
 <body>
@@ -42,8 +64,8 @@
     <!-- HEADER -->
     <header class="site-header">
         <div class="header-content">
-            <a href="?page=home" onclick="event.preventDefault(); loadPage('home');" class="logo-link">
-                <img src="images/logo.png" alt="Sora Ngin Logo" class="logo-img">
+            <a href="/" onclick="event.preventDefault(); loadPage('home');" class="logo-link">
+                <img src="/images/logo.png" alt="Sora Ngin Logo" class="logo-img">
             </a>
 
             <div class="header-right-group" style="display: flex; align-items: center; gap: 1.5rem;">
@@ -52,73 +74,59 @@
                 </button>
 
                 <div class="mobile-nav-container">
-                    <!-- Clean row of social media icons -->
-                    <div class="header-social-links">
-                        <a href="https://www.youtube.com/@SoraNgin" target="_blank" title="YouTube"><i
-                                class="fab fa-youtube"></i></a>
-                        <a href="https://www.facebook.com/SoraEntertainment" target="_blank" title="Facebook"><i
-                                class="fab fa-facebook"></i></a>
-                        <a href="https://www.tiktok.com/@sorangin" target="_blank" title="TikTok"><i
-                                class="fab fa-tiktok"></i></a>
-                        <a href="https://www.instagram.com/sorangin" target="_blank" title="Instagram"><i
-                                class="fab fa-instagram"></i></a>
-                        <a href="https://www.subscribestar.com/sorangin" target="_blank" title="SubscribeStar"><i
-                                class="fab fa-patreon"></i></a>
-                    </div>
-
                     <nav class="main-nav">
                         <div class="nav-item has-dropdown">
-                            <a href="?page=animations" onclick="event.preventDefault(); loadPage('animations');"
-                                class="nav-link">Animations <i class="fas fa-chevron-down dropdown-icon"></i></a>
+                            <a href="/animations" class="nav-link" data-page="animations">Animations <i class="fas fa-chevron-down dropdown-icon"></i></a>
                             <ul class="dropdown-menu">
-                                <li><a href="?page=animations-stick"
+                                <li><a href="/stick"
                                         onclick="event.preventDefault(); loadPage('animations-stick');">Stick
                                         Animations</a></li>
-                                <li><a href="?page=animations-costco"
+                                <li><a href="/costco"
                                         onclick="event.preventDefault(); loadPage('animations-costco');">Costco
                                         Series</a></li>
-                                <li><a href="?page=animations-2d"
-                                        onclick="event.preventDefault(); loadPage('animations-2d');">2D Animations</a>
+                                <li><a href="/2d-animations"
+                                        onclick="event.preventDefault(); loadPage('animations-2d');">Animations</a>
                                 </li>
-                                <li><a href="?page=animations-misc"
+                                <li><a href="/misc"
                                         onclick="event.preventDefault(); loadPage('animations-misc');">Misc</a></li>
                             </ul>
                         </div>
-                        <a href="?page=games" onclick="event.preventDefault(); loadPage('games');">Games</a>
                         <div class="nav-item has-dropdown">
-                            <a href="?page=art-illustrations"
-                                onclick="event.preventDefault(); loadPage('art-illustrations');" class="nav-link">Art <i
+                            <a href="/illustrations" class="nav-link" data-page="art-illustrations">Art <i
                                     class="fas fa-chevron-down dropdown-icon"></i></a>
                             <ul class="dropdown-menu">
-                                <li><a href="?page=art-illustrations"
+                                <li><a href="/illustrations"
                                         onclick="event.preventDefault(); loadPage('art-illustrations');">Illustrations</a>
                                 </li>
-                                <li><a href="?page=art-sketches"
+                                <li><a href="/sketches"
                                         onclick="event.preventDefault(); loadPage('art-sketches');">Sketches</a></li>
-                                <li><a href="?page=art-drawlloween-2022"
+                                <li><a href="/drawlloween-2022"
                                         onclick="event.preventDefault(); loadPage('art-drawlloween-2022');">Drawlloween
                                         2022</a></li>
-                                <li><a href="?page=art-inktober-2017"
+                                <li><a href="/inktober-2017"
                                         onclick="event.preventDefault(); loadPage('art-inktober-2017');">Inktober
                                         2017</a>
                                 </li>
-                                <li><a href="?page=art-inktober-2018"
+                                <li><a href="/inktober-2018"
                                         onclick="event.preventDefault(); loadPage('art-inktober-2018');">Inktober
                                         2018</a>
                                 </li>
-                                <li><a href="?page=art-reddit-gets-drawn"
+                                <li><a href="/reddit-gets-drawn"
                                         onclick="event.preventDefault(); loadPage('art-reddit-gets-drawn');">RedditGetsDrawn</a>
                                 </li>
-                                <li><a href="?page=art-pixel-art"
+                                <li><a href="/pixel-art"
                                         onclick="event.preventDefault(); loadPage('art-pixel-art');">Pixel Art</a></li>
                             </ul>
                         </div>
-                        <a href="?page=comics" onclick="event.preventDefault(); loadPage('comics');">Comics</a>
-                        <a href="?page=about" onclick="event.preventDefault(); loadPage('about');">About</a>
+                        <a href="/games" onclick="event.preventDefault(); loadPage('games');">Games</a>
+                        <a href="/comics" onclick="event.preventDefault(); loadPage('comics');">Comics</a>
+                        <a href="https://shop.genkios.com/store/sorangin" target="_blank" rel="noopener">Merch</a>
+                        <a href="/membership" onclick="event.preventDefault(); goToMembership();">Membership</a>
+                        <a href="/about" onclick="event.preventDefault(); loadPage('about');">About</a>
                     </nav>
                 </div>
-                <a href="#" class="custom-donate-btn donate-trigger" title="Support My Work" style="display: flex; align-items: center;">
-                    <img src="images/donate.png" alt="Donate Options" class="donate-img-btn" style="max-height: 65px; width: auto; transition: transform 0.3s ease;">
+                <a href="https://ko-fi.com/sorangin" target="_blank" rel="noopener" class="custom-donate-btn" title="Support My Work" style="display: flex; align-items: center;">
+                    <img src="/images/donate.png" alt="Donate on Ko-fi" class="donate-img-btn" style="max-height: 65px; width: auto; transition: transform 0.3s ease;">
                 </a>
             </div>
         </div>
@@ -139,12 +147,22 @@
                     <p style="font-size: 0.9rem; margin-bottom: 0;">Join the newsletter to get notified about new releases!</p>
                 </div>
                 <div style="flex: 1 1 260px; width: 100%; max-width: 400px; display: flex; flex-direction: column; position: relative;">
-                    <form id="subscribe-form" class="subscribe-form" style="display: flex; gap: 0.5rem; width: 100%;">
-                        <input type="email" id="subscriber-email" placeholder="Enter your email" required style="flex: 1; min-width: 0; padding: 0.6rem 1rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); background: rgba(255,255,255,0.05); color: white; outline: none;">
+                    <form id="subscribe-form" class="subscribe-form" action="https://app.kit.com/forms/10189348/subscriptions" method="post" style="display: flex; gap: 0.5rem; width: 100%;">
+                        <input type="email" id="subscriber-email" name="email_address" placeholder="Enter your email" required style="flex: 1; min-width: 0; padding: 0.6rem 1rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); background: rgba(255,255,255,0.05); color: white; outline: none;">
                         <button type="submit" class="subscribe-btn" style="padding: 0.6rem 1.2rem; background-color: var(--accent-color); color: var(--background-color); border: none; border-radius: var(--border-radius); font-weight: 600; cursor: pointer; transition: background-color 0.3s ease;">Subscribe</button>
                     </form>
                     <p id="subscribe-message" class="subscribe-message" style="position: absolute; top: 100%; left: 0; font-size: 0.85rem; margin-top: 0.4rem; white-space: nowrap;"></p>
                 </div>
+            </div>
+            <div class="footer-social-links">
+                <a href="https://www.youtube.com/@SoraNgin" target="_blank" rel="noopener" title="YouTube"><i class="fab fa-youtube"></i></a>
+                <a href="https://www.facebook.com/SoraEntertainment" target="_blank" rel="noopener" title="Facebook"><i class="fab fa-facebook"></i></a>
+                <a href="https://www.tiktok.com/@sorangin" target="_blank" rel="noopener" title="TikTok"><i class="fab fa-tiktok"></i></a>
+                <a href="https://www.instagram.com/sorangin" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="https://ko-fi.com/sorangin" target="_blank" rel="noopener" title="Ko-fi"><i class="fas fa-mug-hot"></i></a>
+            </div>
+            <div class="footer-extra-links" style="width: 100%; text-align: center;">
+                <a href="https://sorangin.github.io/apps/">Apps &amp; Tools</a>
             </div>
         </div>
     </footer>
@@ -161,6 +179,38 @@
         </div>
     </div>
 
+    <!-- Hub Gallery Lightbox -->
+    <div id="hub-lightbox" class="modal-overlay">
+        <div class="modal-container hub-lightbox-container">
+            <button class="modal-close" aria-label="Close video">&times;</button>
+            <div class="lightbox-main">
+                <button class="lightbox-nav-btn prev-btn" id="hub-lightbox-prev" aria-label="Previous video"><i class="fas fa-chevron-left"></i></button>
+                <video id="hub-lightbox-video" loop playsinline controls></video>
+                <button class="lightbox-nav-btn next-btn" id="hub-lightbox-next" aria-label="Next video"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="lightbox-thumbnails" id="hub-lightbox-thumbs"></div>
+        </div>
+    </div>
+
+
+    <!-- Members Download Gate -->
+    <div id="gate-modal" class="modal-overlay">
+        <div class="modal-container gate-container">
+            <button class="modal-close" aria-label="Close password prompt">&times;</button>
+            <div class="gate-box">
+                <h2>Members only</h2>
+                <p>Playing the games and downloads are perks for my Fourthwall members. Rank 3 unlocks most games, including prototypes and works in progress. Rank 4 unlocks everything, including the featured top tier games. Enter your member password to unlock on this device.</p>
+                <p id="gate-modal-note" class="gate-modal-note"></p>
+                <form id="gate-form">
+                    <input type="password" id="gate-password" placeholder="Member password" autocomplete="off">
+                    <button type="submit" class="cta-button">Unlock</button>
+                </form>
+                <p id="gate-error" class="gate-error" hidden>That password did not work. Members can find the current password in the latest members post on Fourthwall.</p>
+                <p class="gate-join">Not a member yet? <a href="https://sora-ngin-shop.fourthwall.com" target="_blank" rel="noopener">Get the password on Fourthwall</a></p>
+            </div>
+        </div>
+    </div>
+
     <!-- Lightbox for Images -->
     <div id="image-lightbox" class="modal-overlay">
         <div class="modal-container image-modal-container gallery-mode">
@@ -171,38 +221,19 @@
                         class="fas fa-chevron-left"></i></button>
                 <div class="lightbox-image-wrapper">
                     <img id="lightbox-img" src="" alt="Full view">
+                    <video id="lightbox-video" loop playsinline controls style="display: none;"></video>
                 </div>
                 <button class="lightbox-nav-btn next-btn" aria-label="Next"><i
                         class="fas fa-chevron-right"></i></button>
             </div>
 
+            <div class="lightbox-meta">
+                <div id="lightbox-caption"></div>
+                <div id="lightbox-counter"></div>
+            </div>
+
             <div id="lightbox-thumbnails" class="lightbox-thumbnails">
                 <!-- Thumbnails injected via JS -->
-            </div>
-        </div>
-    </div>
-
-    <!-- Donate Modal -->
-    <div id="donate-modal" class="modal-overlay">
-        <div class="modal-container" style="max-width: 400px; background-color: var(--card-background); border-radius: var(--border-radius); padding: 2.5rem 2rem; text-align: center; border: 1px solid var(--border-color); box-shadow: 0 15px 40px rgba(0,0,0,0.6);">
-            <button class="modal-close" aria-label="Close donate options" style="top: 15px; right: 20px; font-size: 2rem; color: var(--text-muted);">&times;</button>
-            <h2 style="font-family: var(--font-display); color: var(--text-color); margin-bottom: 0.5rem; font-size: 1.8rem;">Support My Work</h2>
-            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 0.95rem;">Select your preferred platform below. 100% of Venmo contributions go directly to supporting my work.</p>
-            
-            <div style="display: flex; flex-direction: column; gap: 1rem;">
-                <a href="https://venmo.com/u/SoraNgin" target="_blank" rel="noopener noreferrer" class="cta-button" style="background-color: #008CFF; border-color: #008CFF; width: 100%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; padding: 1rem;">
-                    <i class="fab fa-venmo" style="margin-right: 10px; font-size: 1.3rem;"></i> Donate with Venmo
-                </a>
-                
-                <div style="display: flex; align-items: center; margin: 0.5rem 0;">
-                    <hr style="flex-grow: 1; border: none; border-top: 1px solid var(--border-color);">
-                    <span style="padding: 0 1rem; color: var(--text-muted); font-size: 0.85rem; font-weight: 600;">OR</span>
-                    <hr style="flex-grow: 1; border: none; border-top: 1px solid var(--border-color);">
-                </div>
-
-                <a href="https://paypal.me/sorangin" target="_blank" rel="noopener noreferrer" class="cta-button" style="background-color: transparent; border-color: var(--border-color); color: var(--text-color); width: 100%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; padding: 1rem; transition: border-color 0.3s, color 0.3s;">
-                    <i class="fab fa-paypal" style="color: #0079C1; margin-right: 10px; font-size: 1.3rem;"></i> Donate with PayPal
-                </a>
             </div>
         </div>
     </div>
@@ -230,237 +261,288 @@
                 </div>
             </div>
         </section>
-
-        <!-- 2. ANIMATION -->
+        <!-- 2. ANIMATIONS -->
         <section id="animation" class="portfolio-section">
-            <a href="?page=animations" onclick="event.preventDefault(); loadPage('animations');"
+            <a href="/animations" onclick="event.preventDefault(); loadPage('animations');"
                 class="section-title-link">
                 <h2 class="section-title">Animations</h2>
             </a>
             <div class="portfolio-grid">
-                <a href="#" class="portfolio-card video-trigger" data-video="https://www.youtube.com/embed/5ljmrYM_QV0">
+                <a href="/animations" onclick="event.preventDefault(); loadPage('animations');"
+                    class="portfolio-card">
                     <div class="card-image-container">
-                        <img src="images/yoinktheking_anim.gif" alt="Yoink the King Animation" class="portfolio-image">
-                        <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
+                        <video src="/videos/attk-art-style-test.mp4" class="portfolio-image" autoplay muted loop
+                            playsinline aria-label="A Time to Kill - Art Style Test"></video>
                     </div>
                     <div class="card-content">
-                        <h3 class="portfolio-title">A Time To Kill</h3>
+                        <h3 class="portfolio-title">A Time to Kill - Art Style Test</h3>
                     </div>
                 </a>
 
-                <a href="#" class="portfolio-card video-trigger"
-                    data-video="https://www.youtube.com/watch?v=8Ros9ZS53ls">
+                <a href="/animations" onclick="event.preventDefault(); loadPage('animations');"
+                    class="portfolio-card">
                     <div class="card-image-container">
-                        <img src="images/frostfire_anim.gif" alt="Frostfire Magic Effects" class="portfolio-image">
-                        <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
+                        <video src="/videos/girls-like-assholes.mp4" class="portfolio-image" autoplay muted loop
+                            playsinline aria-label="Girls Like Assholes"></video>
                     </div>
                     <div class="card-content">
-                        <h3 class="portfolio-title">Sora's StickToons - Season 1</h3>
+                        <h3 class="portfolio-title">Girls Like Assholes</h3>
                     </div>
                 </a>
 
-                <a href="#" class="portfolio-card video-trigger" data-video="https://www.youtube.com/embed/dQw4w9WgXcQ">
+                <a href="/animations" onclick="event.preventDefault(); loadPage('animations');"
+                    class="portfolio-card">
                     <div class="card-image-container">
-                        <img src="images/knights_gambit_anim.gif" alt="Knight's Gambit Gameplay"
-                            class="portfolio-image">
-                        <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
+                        <video src="/videos/attk-animated-sketch.mp4" class="portfolio-image" autoplay muted loop
+                            playsinline aria-label="A Time to Kill - Animated Sketch"></video>
                     </div>
                     <div class="card-content">
-                        <h3 class="portfolio-title">Sora's StickToons - Season 2</h3>
+                        <h3 class="portfolio-title">A Time to Kill - Animated Sketch</h3>
                     </div>
                 </a>
             </div>
         </section>
+        <!-- 3. ILLUSTRATIONS -->
+        <section id="illustrations" class="portfolio-section">
+            <a href="/illustrations" onclick="event.preventDefault(); loadPage('art-illustrations');"
+                class="section-title-link">
+                <h2 class="section-title">Illustrations</h2>
+            </a>
+            <div class="portfolio-grid">
+                <a href="/images/illustrations-kubo-and-the-two-sisters.webp" class="portfolio-card lightbox-trigger">
+                    <div class="card-image-container natural">
+                        <img src="/images/illustrations-kubo-and-the-two-sisters.webp" alt="Kubo and the Two Sisters" class="portfolio-image">
+                        <div class="image-overlay"><i class="fas fa-search-plus play-icon"></i></div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="portfolio-title">Kubo and the Two Sisters</h3>
+                    </div>
+                </a>
 
-        <!-- 3. GAMES -->
+                <a href="/images/illustrations-salvation.webp" class="portfolio-card lightbox-trigger">
+                    <div class="card-image-container natural">
+                        <img src="/images/illustrations-salvation.webp" alt="Salvation" class="portfolio-image">
+                        <div class="image-overlay"><i class="fas fa-search-plus play-icon"></i></div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="portfolio-title">Salvation</h3>
+                    </div>
+                </a>
+
+                <a href="/images/illustrations-jungle-temple-ruins-stage.webp" class="portfolio-card lightbox-trigger">
+                    <div class="card-image-container natural">
+                        <img src="/images/illustrations-jungle-temple-ruins-stage.webp" alt="Jungle Temple Ruins Stage" class="portfolio-image">
+                        <div class="image-overlay"><i class="fas fa-search-plus play-icon"></i></div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="portfolio-title">Jungle Temple Ruins Stage</h3>
+                    </div>
+                </a>
+            </div>
+        </section>
+        <!-- 4. COMICS -->
         <section id="games" class="portfolio-section">
-            <a href="?page=games" onclick="event.preventDefault(); loadPage('games');" class="section-title-link">
+            <a href="/games" onclick="event.preventDefault(); loadPage('games');" class="section-title-link">
                 <h2 class="section-title" style="margin-bottom: 0.5rem;">Games</h2>
             </a>
             <div class="portfolio-grid">
-                <a href="games/KnightsGambit/" class="portfolio-card">
+                <a href="/games/small-world" onclick="event.preventDefault(); loadPage('small-world');"
+                    class="portfolio-card">
                     <div class="card-image-container">
-                        <img src="images/knights_vs_goblins_screenshot.png" alt="Knight's Gambit"
-                            class="portfolio-image" data-static-src="images/knights_vs_goblins_screenshot.png"
-                            data-gif-src="images/knights_gambit_anim.gif">
+                        <img src="/images/smallworld4.jpg" alt="Small World" class="portfolio-image">
                         <div class="image-overlay"><i class="fas fa-gamepad play-icon"></i></div>
                     </div>
                     <div class="card-content">
-                        <h3 class="portfolio-title">Knight's Gambit</h3>
+                        <h3 class="portfolio-title">Small World</h3>
                     </div>
                 </a>
 
-                <a href="games/KingsfallChess/" class="portfolio-card">
+                <a href="/games/frostfire" onclick="event.preventDefault(); loadPage('frostfire');"
+                    class="portfolio-card">
                     <div class="card-image-container">
-                        <img src="images/chess_screenshot.jpg" alt="Kingsfall Chess" class="portfolio-image"
-                            data-static-src="images/chess_screenshot.jpg" data-gif-src="images/chess_anim.gif">
+                        <img src="/images/home-frostfire.jpg" alt="FrostFire" class="portfolio-image">
                         <div class="image-overlay"><i class="fas fa-gamepad play-icon"></i></div>
                     </div>
                     <div class="card-content">
-                        <h3 class="portfolio-title">Kingsfall Chess</h3>
+                        <h3 class="portfolio-title">FrostFire</h3>
                     </div>
                 </a>
 
-                <a href="games/tcg.html" class="portfolio-card">
+                <a href="/games/the-return" onclick="event.preventDefault(); loadPage('the-return');"
+                    class="portfolio-card">
                     <div class="card-image-container">
-                        <img src="images/tcg_screenshot.png" alt="Risen Realms" class="portfolio-image"
-                            data-static-src="images/tcg_screenshot.png" data-gif-src="images/tcg_anim.gif">
+                        <img src="/images/thereturn.jpg" alt="The Return" class="portfolio-image">
                         <div class="image-overlay"><i class="fas fa-gamepad play-icon"></i></div>
                     </div>
                     <div class="card-content">
-                        <h3 class="portfolio-title">Risen Realms</h3>
+                        <h3 class="portfolio-title">The Return</h3>
                     </div>
                 </a>
             </div>
         </section>
 
-        <!-- 4. ILLUSTRATIONS -->
-        <section id="illustrations" class="portfolio-section">
-            <a href="?page=art-illustrations" onclick="event.preventDefault(); loadPage('art-illustrations');"
-                class="section-title-link">
-                <h2 class="section-title">Illustrations & Concepts</h2>
-            </a>
-            <div class="portfolio-grid">
-                <a href="images/ashesofveridian.jpg" class="portfolio-card lightbox-trigger">
-                    <div class="card-image-container">
-                        <img src="images/ashesofveridian.jpg" alt="Ashes of Veridian Concept" class="portfolio-image">
-                        <div class="image-overlay"><i class="fas fa-search-plus play-icon"></i></div>
-                    </div>
-                    <div class="card-content">
-                        <h3 class="portfolio-title">Ashes of Veridian</h3>
-                    </div>
-                </a>
-
-                <a href="images/thereturn.jpg" class="portfolio-card lightbox-trigger">
-                    <div class="card-image-container">
-                        <img src="images/thereturn.jpg" alt="The Return Concept" class="portfolio-image">
-                        <div class="image-overlay"><i class="fas fa-search-plus play-icon"></i></div>
-                    </div>
-                    <div class="card-content">
-                        <h3 class="portfolio-title">The Return Concept</h3>
-                    </div>
-                </a>
-
-                <a href="images/ninjaarena.jpg" class="portfolio-card lightbox-trigger">
-                    <div class="card-image-container">
-                        <img src="images/ninjaarena.jpg" alt="Ninja Arena Character Select" class="portfolio-image">
-                        <div class="image-overlay"><i class="fas fa-search-plus play-icon"></i></div>
-                    </div>
-                    <div class="card-content">
-                        <h3 class="portfolio-title">Stick Ninja Roster</h3>
-                    </div>
-                </a>
-            </div>
-        </section>
-
-        <!-- 5. COMICS -->
+    <!-- 5. GAMES -->
         <section id="comics" class="portfolio-section">
-            <a href="?page=comics" onclick="event.preventDefault(); loadPage('comics');" class="section-title-link">
+            <a href="/comics" onclick="event.preventDefault(); loadPage('comics');" class="section-title-link">
                 <h2 class="section-title">Comics</h2>
             </a>
             <div class="portfolio-grid">
-                <a href="images/smallworld1.jpg" class="portfolio-card lightbox-trigger">
-                    <div class="card-image-container">
-                        <img src="images/smallworld1.jpg" alt="Comic Preview 1" class="portfolio-image">
+                <a href="/images/comics-fishing.webp" class="portfolio-card lightbox-trigger">
+                    <div class="card-image-container natural">
+                        <img src="/images/comics-fishing.webp" alt="Fishing" class="portfolio-image">
                         <div class="image-overlay"><i class="fas fa-search-plus play-icon"></i></div>
                     </div>
                     <div class="card-content">
-                        <h3 class="portfolio-title">The Orientation</h3>
+                        <h3 class="portfolio-title">Fishing</h3>
                     </div>
                 </a>
 
-                <a href="images/smallworld2.jpg" class="portfolio-card lightbox-trigger">
-                    <div class="card-image-container">
-                        <img src="images/smallworld2.jpg" alt="Comic Preview 2" class="portfolio-image">
+                <a href="/images/comics-wheres-my-money.webp" class="portfolio-card lightbox-trigger">
+                    <div class="card-image-container natural">
+                        <img src="/images/comics-wheres-my-money.webp" alt="Where's My Money?" class="portfolio-image">
                         <div class="image-overlay"><i class="fas fa-search-plus play-icon"></i></div>
                     </div>
                     <div class="card-content">
-                        <h3 class="portfolio-title">Customer Service</h3>
+                        <h3 class="portfolio-title">Where's My Money?</h3>
                     </div>
                 </a>
 
-                <a href="images/ninjaarena.jpg" class="portfolio-card lightbox-trigger">
-                    <div class="card-image-container">
-                        <img src="images/ninjaarena.jpg" alt="Comic Preview 3" class="portfolio-image">
+                <a href="/images/comics-so-much-to-live-for.webp" class="portfolio-card lightbox-trigger">
+                    <div class="card-image-container natural">
+                        <img src="/images/comics-so-much-to-live-for.webp" alt="So Much to Live For" class="portfolio-image">
                         <div class="image-overlay"><i class="fas fa-search-plus play-icon"></i></div>
                     </div>
                     <div class="card-content">
-                        <h3 class="portfolio-title">The Encounter</h3>
+                        <h3 class="portfolio-title">So Much to Live For</h3>
+                    </div>
+                </a>
+
+                <a href="/images/comics-clone-machine.webp" class="portfolio-card lightbox-trigger">
+                    <div class="card-image-container natural">
+                        <img src="/images/comics-clone-machine.webp" alt="Clone Machine" class="portfolio-image">
+                        <div class="image-overlay"><i class="fas fa-search-plus play-icon"></i></div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="portfolio-title">Clone Machine</h3>
                     </div>
                 </a>
             </div>
         </section>
-
-    </template>
+        <section id="merch" class="portfolio-section merch-strip">
+            <h2 class="section-title">Merch</h2>
+            <p>Apparel, prints, and more from my official shop, produced with Genki.</p>
+            <img class="merch-image" src="https://img.genkios.com/genki/static/2026/08/06/f8b17073-4514-4f7f-bef0-a476a27e9a57.webp" alt="Sora Entertainment t-shirt from the merch shop" loading="lazy">
+            <a class="cta-button" href="https://shop.genkios.com/store/sorangin" target="_blank" rel="noopener">Shop the store</a>
+        </section>
+        <section id="membership" class="portfolio-section membership-strip">
+            <h2 class="section-title">Join the Ranks</h2>
+            <p>Support the cartoons as a member and unlock the game downloads, member-only files, and a monthly illustration. Memberships are handled through Fourthwall; members receive the download password for their rank.</p>
+            <div class="membership-tiers">
+            <div class="tier-card">
+                <img class="tier-badge" src="/images/badge-commoner.webp" alt="Rank 1 Commoner badge" loading="lazy">
+                <h3>Commoner</h3>
+                <p class="tier-price">$5 <span>/ month</span></p>
+                <ul>
+                    <li>Digital member badge</li>
+                    <li>Member-only posts and files</li>
+                </ul>
+                <a class="cta-button" href="https://sora-ngin-shop.fourthwall.com" target="_blank" rel="noopener">Join on Fourthwall</a>
+            </div>
+            <div class="tier-card">
+                <img class="tier-badge" src="/images/badge-knight.webp" alt="Rank 2 Knight badge" loading="lazy">
+                <h3>Knight</h3>
+                <p class="tier-price">$10 <span>/ month</span></p>
+                <ul>
+                    <li>Everything in Commoner</li>
+                    <li>Production files, sprites, and wallpapers</li>
+                    <li>Upgraded digital badge</li>
+                </ul>
+                <a class="cta-button" href="https://sora-ngin-shop.fourthwall.com" target="_blank" rel="noopener">Join on Fourthwall</a>
+            </div>
+            <div class="tier-card">
+                <img class="tier-badge" src="/images/badge-king.webp" alt="Rank 3 King badge" loading="lazy">
+                <h3>King</h3>
+                <p class="tier-price">$30 <span>/ month</span></p>
+                <ul>
+                    <li>Everything in Knight</li>
+                    <li>Mailed art print with the real badge card inside the package</li>
+                    <li>Your own stick-figure portrait</li>
+                    <li>A brief cameo in an animation</li>
+                    <li>Preview game builds and beta testing (Rank 3+ downloads)</li>
+                    <li>Game source files (.gmx)</li>
+                </ul>
+                <a class="cta-button" href="https://sora-ngin-shop.fourthwall.com" target="_blank" rel="noopener">Join on Fourthwall</a>
+            </div>
+        </div>
+            <a class="cta-button" href="https://sora-ngin-shop.fourthwall.com" target="_blank" rel="noopener">See membership tiers</a>
+        </section>
+        </template>
 
     <!-- ANIMATIONS HUB TEMPLATE -->
     <template id="tpl-animations">
-        <h1 class="hero-name" style="font-size: 3.5rem; text-align: center; margin-bottom: 3rem; text-transform: none;">
-            My Animations</h1>
-
         <div class="animations-section-grid">
-            <!-- 1. STICK ANIMATIONS -->
-            <a href="?page=animations-stick" onclick="event.preventDefault(); loadPage('animations-stick');"
+            <a href="/stick" onclick="event.preventDefault(); loadPage('animations-stick');"
                 class="portfolio-section category-card">
                 <h2 class="section-title">Stick Animations</h2>
-                <div class="portfolio-grid">
-                    <div class="portfolio-card">
-                        <div class="card-image-container">
-                            <img src="images/ninjaarena.jpg" alt="Stick Animations" class="portfolio-image">
-                            <div class="image-overlay"><i class="fas fa-arrow-right"></i></div>
-                        </div>
-                    </div>
+                <div class="card-image-container hub-media">
+                    <video src="/videos/girls-like-assholes.mp4" class="portfolio-image" autoplay muted loop playsinline aria-label="Stick Animations"></video>
                 </div>
             </a>
-
-            <!-- 2. COSTCO SERIES -->
-            <a href="?page=animations-costco" onclick="event.preventDefault(); loadPage('animations-costco');"
+            <a href="/costco" onclick="event.preventDefault(); loadPage('animations-costco');"
                 class="portfolio-section category-card">
-                <h2 class="section-title">Costco Series</h2>
-                <div class="portfolio-grid">
-                    <div class="portfolio-card empty-card">
-                        <div class="card-content text-center"
-                            style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
-                            <i class="fas fa-shopping-cart"
-                                style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
-                            <h3 class="portfolio-title">View Episodes</h3>
-                        </div>
-                    </div>
+                <h2 class="section-title">Day in the Life of a Costco Worker</h2>
+                <div class="card-image-container hub-media">
+                    <video src="/videos/costco-card-loop.mp4" class="portfolio-image" autoplay muted loop playsinline aria-label="Day in the Life of a Costco Worker"></video>
                 </div>
             </a>
-
-            <!-- 3. 2D ANIMATIONS -->
-            <a href="?page=animations-2d" onclick="event.preventDefault(); loadPage('animations-2d');"
+            <a href="/2d-animations" onclick="event.preventDefault(); loadPage('animations-2d');"
                 class="portfolio-section category-card">
-                <h2 class="section-title">2D Animations</h2>
-                <div class="portfolio-grid">
-                    <div class="portfolio-card">
-                        <div class="card-image-container">
-                            <img src="images/yoinktheking_anim.gif" alt="2D Animations" class="portfolio-image">
-                            <div class="image-overlay"><i class="fas fa-arrow-right"></i></div>
-                        </div>
-                    </div>
+                <h2 class="section-title">Animations</h2>
+                <div class="card-image-container hub-media">
+                    <video src="/videos/animations-card-loop.mp4" class="portfolio-image" autoplay muted loop playsinline aria-label="Animations"></video>
                 </div>
             </a>
-
-            <!-- 4. MISC -->
-            </p>
+            <a href="/misc" onclick="event.preventDefault(); loadPage('animations-misc');"
+                class="portfolio-section category-card">
+                <h2 class="section-title">Misc</h2>
+                <div class="card-image-container hub-media">
+                    <video src="/videos/stick-together.mp4" class="portfolio-image" autoplay muted loop playsinline aria-label="Misc Animations"></video>
+                </div>
+            </a>
         </div>
+        <div class="hub-gallery">
+            <video src="/videos/monster-key.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Monster Key animation loop"></video>
+            <video src="/videos/nara-line-drawing.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Nara line drawing animation loop"></video>
+            <video src="/videos/rope-door-loop.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Rope Door animation loop"></video>
+            <video src="/videos/stick-fight-loop.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Stick Fight animation loop"></video>
+            <video src="/videos/sun-barrel-loop.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Sun Barrel animation loop"></video>
+            <video src="/videos/ufo-sword-loop.mp4" autoplay muted loop playsinline preload="metadata" aria-label="UFO Sword animation loop"></video>
+            <video src="/videos/gone-camping.mp4" class="hub-gallery-contain" autoplay muted loop playsinline preload="metadata" aria-label="Gone Camping animation loop"></video>
+            <video src="/videos/bounce-loop.mp4" class="hub-gallery-contain" autoplay muted loop playsinline preload="metadata" aria-label="Bounce assignments pencil test loop"></video>
         </div>
-        </div>
-        </section>
-        </div>
-    </template>
+</template>
 
     <!-- GAMES LIBRARY TEMPLATE -->
     <template id="tpl-games">
         <section id="main-games" class="game-section featured-games">
             <h2 class="section-title">Featured Creations</h2>
             <div class="game-grid">
-                <a href="games/rota/" class="game-card" data-tags="Survival, Arcade">
+                <a href="/games/knights-gambit" onclick="event.preventDefault(); loadPage('knights-gambit');" class="game-card"" data-tags="Strategy, Turn-Based">
                     <div class="card-image-container">
-                        <img src="images/rota_screenshot.png" alt="Revenge of the Ants" class="game-image"
-                            data-static-src="images/rota_screenshot.png" data-gif-src="images/rota_anim.gif">
+                        <img src="/images/knights_vs_goblins_screenshot.png" alt="Knight's Gambit" class="game-image"
+                            data-static-src="/images/knights_vs_goblins_screenshot.png"
+                            data-gif-src="/images/knights_gambit_anim.gif">
+                        <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="game-title">Knight's Gambit</h3>
+                        <p class="game-description">Outmaneuver goblin hordes on a perilous battlefield.</p>
+                    </div>
+                </a>
+                <a href="/games/revenge-of-the-ants" onclick="event.preventDefault(); loadPage('revenge-of-the-ants');" class="game-card"" data-tags="Survival, Arcade">
+                    <div class="card-image-container">
+                        <img src="/images/rota_screenshot.png" alt="Revenge of the Ants" class="game-image"
+                            data-static-src="/images/rota_screenshot.png" data-gif-src="/images/rota_anim.gif">
                         <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
                     </div>
                     <div class="card-content">
@@ -469,22 +551,10 @@
                             knight.</p>
                     </div>
                 </a>
-                <a href="games/KnightsGambit/" class="game-card" data-tags="Strategy, Turn-Based">
+                <a href="/games/kingsfall-chess" onclick="event.preventDefault(); loadPage('kingsfall-chess');" class="game-card"" data-tags="Strategy, Chess">
                     <div class="card-image-container">
-                        <img src="images/knights_vs_goblins_screenshot.png" alt="Knight's Gambit" class="game-image"
-                            data-static-src="images/knights_vs_goblins_screenshot.png"
-                            data-gif-src="images/knights_gambit_anim.gif">
-                        <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
-                    </div>
-                    <div class="card-content">
-                        <h3 class="game-title">Knight's Gambit</h3>
-                        <p class="game-description">Outmaneuver goblin hordes on a perilous battlefield.</p>
-                    </div>
-                </a>
-                <a href="games/KingsfallChess/" class="game-card" data-tags="Strategy, Chess">
-                    <div class="card-image-container">
-                        <img src="images/chess_screenshot.jpg" alt="Kingsfall Chess" class="game-image"
-                            data-static-src="images/chess_screenshot.jpg" data-gif-src="images/chess_anim.gif">
+                        <img src="/images/chess_screenshot.jpg" alt="Kingsfall Chess" class="game-image"
+                            data-static-src="/images/chess_screenshot.jpg" data-gif-src="/images/chess_anim.gif">
                         <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
                     </div>
                     <div class="card-content">
@@ -493,10 +563,10 @@
                             opponents.</p>
                     </div>
                 </a>
-                <a href="games/tcg.html" class="game-card" data-tags="Card Game, Strategy">
+                <a href="/games/risen-realms" onclick="event.preventDefault(); loadPage('risen-realms');" class="game-card"" data-tags="Card Game, Strategy">
                     <div class="card-image-container">
-                        <img src="images/tcg_screenshot.png" alt="Risen Realms" class="game-image"
-                            data-static-src="images/tcg_screenshot.png" data-gif-src="images/tcg_anim.gif">
+                        <img src="/images/tcg_screenshot.png" alt="Risen Realms" class="game-image"
+                            data-static-src="/images/tcg_screenshot.png" data-gif-src="/images/tcg_anim.gif">
                         <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
                     </div>
                     <div class="card-content">
@@ -510,10 +580,10 @@
         <section id="in-development" class="game-section development-games">
             <h2 class="section-title">Upcoming Adventures</h2>
             <div class="game-grid">
-                <a href="?page=yoink-the-king" onclick="event.preventDefault(); loadPage('yoink-the-king');"
+                <a href="/games/yoink-the-king" onclick="event.preventDefault(); loadPage('yoink-the-king');"
                     class="game-card">
                     <div class="card-image-container">
-                        <img src="images/yoinktheking_anim.gif" alt="Yoink the King" class="game-image">
+                        <video src="/videos/stick-together.mp4" class="game-image" autoplay muted loop playsinline aria-label="Yoink the King"></video>
                         <div class="image-overlay"><i class="fas fa-info-circle play-icon"></i></div>
                     </div>
                     <div class="card-content">
@@ -521,9 +591,9 @@
                         <p class="game-description">Arrows, swords, and kidnapped kings... Outsmart your opponents!</p>
                     </div>
                 </a>
-                <a href="?page=frostfire" onclick="event.preventDefault(); loadPage('frostfire');" class="game-card">
+                <a href="/games/frostfire" onclick="event.preventDefault(); loadPage('frostfire');" class="game-card">
                     <div class="card-image-container">
-                        <img src="images/frostfire_anim.gif" alt="Frostfire" class="game-image">
+                        <img src="/images/frostfire_anim.gif" alt="Frostfire" class="game-image">
                         <div class="image-overlay"><i class="fas fa-info-circle play-icon"></i></div>
                     </div>
                     <div class="card-content">
@@ -531,10 +601,10 @@
                         <p class="game-description">Harness frost powers to stop the malevolent Fire Wizards.</p>
                     </div>
                 </a>
-                <a href="?page=small-world" onclick="event.preventDefault(); loadPage('small-world');"
+                <a href="/games/small-world" onclick="event.preventDefault(); loadPage('small-world');"
                     class="game-card">
                     <div class="card-image-container">
-                        <img src="images/smallworld.jpg" alt="Small World" class="game-image">
+                        <img src="/images/smallworld.jpg" alt="Small World" class="game-image">
                         <div class="image-overlay"><i class="fas fa-info-circle play-icon"></i></div>
                     </div>
                     <div class="card-content">
@@ -543,9 +613,9 @@
                             overlords.</p>
                     </div>
                 </a>
-                <a href="?page=the-return" onclick="event.preventDefault(); loadPage('the-return');" class="game-card">
+                <a href="/games/the-return" onclick="event.preventDefault(); loadPage('the-return');" class="game-card">
                     <div class="card-image-container">
-                        <img src="images/thereturn.jpg" alt="The Return" class="game-image">
+                        <img src="/images/thereturn.jpg" alt="The Return" class="game-image">
                         <div class="image-overlay"><i class="fas fa-info-circle play-icon"></i></div>
                     </div>
                     <div class="card-content">
@@ -553,10 +623,10 @@
                         <p class="game-description">Risen from the grave, Gregory must navigate a dangerous world.</p>
                     </div>
                 </a>
-                <a href="?page=ashes-of-veridian" onclick="event.preventDefault(); loadPage('ashes-of-veridian');"
+                <a href="/games/ashes-of-veridian" onclick="event.preventDefault(); loadPage('ashes-of-veridian');"
                     class="game-card">
                     <div class="card-image-container">
-                        <img src="images/ashesofveridian.jpg" alt="Ashes of Veridian" class="game-image">
+                        <img src="/images/ashesofveridian.jpg" alt="Ashes of Veridian" class="game-image">
                         <div class="image-overlay"><i class="fas fa-info-circle play-icon"></i></div>
                     </div>
                     <div class="card-content">
@@ -564,10 +634,10 @@
                         <p class="game-description">Journey through shadows in this isometric action RPG.</p>
                     </div>
                 </a>
-                <a href="?page=ninja-arena" onclick="event.preventDefault(); loadPage('ninja-arena');"
+                <a href="/games/ninja-arena" onclick="event.preventDefault(); loadPage('ninja-arena');"
                     class="game-card">
                     <div class="card-image-container">
-                        <img src="images/ninjaarena.jpg" alt="Ninja Arena" class="game-image">
+                        <img src="/images/ninjaarena.jpg" alt="Ninja Arena" class="game-image">
                         <div class="image-overlay"><i class="fas fa-info-circle play-icon"></i></div>
                     </div>
                     <div class="card-content">
@@ -581,72 +651,280 @@
         <section id="prototypes" class="game-section prototype-section">
             <h2 class="section-title">Prototypes & Experiments</h2>
             <div class="game-grid">
-                <a href="games/MedievalMath.html" class="game-card prototype-card">
+                <a href="#" class="game-card gate-play" data-game="medieval-math" data-tier="3" prototype-card">
                     <div class="card-image-container">
-                        <img src="images/medieval_math_screenshot.jpg" alt="Medieval Math" class="game-image">
+                        <img src="/images/medieval_math_screenshot.jpg" alt="Medieval Math" class="game-image">
                         <div class="image-overlay"><i class="fas fa-flask play-icon"></i></div>
                     </div>
                     <div class="card-content">
                         <h3 class="game-title">Medieval Math</h3>
                         <p class="game-description">Battle through a medieval adventure by solving math problems.</p>
+                    <p class="gate-note"><i class="fas fa-lock"></i> Rank 3+ members</p>
                     </div>
                 </a>
-                <a href="games/ASCII.html" class="game-card prototype-card">
+                <a href="#" class="game-card gate-play" data-game="ascii-adventure" data-tier="3" prototype-card">
                     <div class="card-image-container">
-                        <img src="images/ascii_screenshot.jpg" alt="ASCII Adventure" class="game-image">
+                        <img src="/images/ascii_screenshot.jpg" alt="ASCII Adventure" class="game-image">
                         <div class="image-overlay"><i class="fas fa-flask play-icon"></i></div>
                     </div>
                     <div class="card-content">
                         <h3 class="game-title">ASCII Adventure</h3>
                         <p class="game-description">A roguelike adventure rendered entirely in ASCII art.</p>
+                    <p class="gate-note"><i class="fas fa-lock"></i> Rank 3+ members</p>
                     </div>
                 </a>
-                <a href="games/ColorCascade.html" class="game-card prototype-card">
+                <a href="#" class="game-card gate-play" data-game="color-cascade" data-tier="3" prototype-card">
                     <div class="card-image-container">
-                        <img src="images/color_cascade_screenshot.jpg" alt="Color Cascade" class="game-image">
+                        <img src="/images/color_cascade_screenshot.jpg" alt="Color Cascade" class="game-image">
                         <div class="image-overlay"><i class="fas fa-flask play-icon"></i></div>
                     </div>
                     <div class="card-content">
                         <h3 class="game-title">Color Cascade</h3>
                         <p class="game-description">A color-matching puzzle where every match sets off a cascade.</p>
+                    <p class="gate-note"><i class="fas fa-lock"></i> Rank 3+ members</p>
                     </div>
                 </a>
-                <a href="games/GoblinSiegeDefense.html" class="game-card prototype-card">
+                <a href="#" class="game-card gate-play" data-game="goblin-siege-defense" data-tier="3" prototype-card">
                     <div class="card-image-container">
-                        <img src="images/goblin_siege_defense_screenshot.jpg" alt="Goblin Siege Defense"
+                        <img src="/images/goblin_siege_defense_screenshot.jpg" alt="Goblin Siege Defense"
                             class="game-image">
                         <div class="image-overlay"><i class="fas fa-flask play-icon"></i></div>
                     </div>
                     <div class="card-content">
                         <h3 class="game-title">Goblin Siege Defense</h3>
                         <p class="game-description">Hold the line against waves of besieging goblins.</p>
+                    <p class="gate-note"><i class="fas fa-lock"></i> Rank 3+ members</p>
                     </div>
                 </a>
-                <a href="games/GoblinTypingInvasion.html" class="game-card prototype-card">
+                <a href="#" class="game-card gate-play" data-game="typing-knight" data-tier="3" prototype-card">
                     <div class="card-image-container">
-                        <img src="images/typing_invasion_screenshot.jpg" alt="Typing Knight" class="game-image">
+                        <img src="/images/typing_invasion_screenshot.jpg" alt="Typing Knight" class="game-image">
                         <div class="image-overlay"><i class="fas fa-flask play-icon"></i></div>
                     </div>
                     <div class="card-content">
                         <h3 class="game-title">Typing Knight</h3>
                         <p class="game-description">Fend off the goblin invasion one keystroke at a time.</p>
+                    <p class="gate-note"><i class="fas fa-lock"></i> Rank 3+ members</p>
                     </div>
                 </a>
-                <a href="games/PyroKnightDash.html" class="game-card prototype-card">
+                <a href="#" class="game-card gate-play" data-game="pyro-knight-dash" data-tier="3" prototype-card">
                     <div class="card-image-container">
-                        <img src="images/pyro_knight_dash_screenshot.jpg" alt="Pyro Knight Dash" class="game-image">
+                        <img src="/images/pyro_knight_dash_screenshot.jpg" alt="Pyro Knight Dash" class="game-image">
                         <div class="image-overlay"><i class="fas fa-flask play-icon"></i></div>
                     </div>
                     <div class="card-content">
                         <h3 class="game-title">Pyro Knight Dash</h3>
                         <p class="game-description">A fast-paced dash through danger as the Pyro Knight.</p>
+                    <p class="gate-note"><i class="fas fa-lock"></i> Rank 3+ members</p>
                     </div>
                 </a>
             </div>
         </section>
-    </template>
+        <section id="apps-tools" class="game-section">
+            <h2 class="section-title">Apps &amp; Tools</h2>
+            <p>I also build web apps and tools: a file organizer, a screenwriting app, a to-do list, voice and screen recorders, and more. They all run right in the browser.</p>
+            <a class="cta-button" href="https://sorangin.github.io/apps/" target="_blank" rel="noopener">Browse my apps</a>
+        </section>
+
+</template>
 
     <!-- GAME TEMPLATE: YOINK -->
+    <template id="tpl-knights-gambit">
+        <article class="game-detail-content">
+            <header class="game-detail-header">
+                <h1>Knight's Gambit</h1>
+                <p class="game-status"><i class="fas fa-gamepad"></i> Playable in Browser</p>
+                <div class="game-detail-tags"><span class="tag">Strategy</span><span class="tag">Turn-Based</span></div>
+            </header>
+            <section class="game-trailer">
+                <div class="video-placeholder"><img src="/images/knights_vs_goblins_screenshot.png" alt="Knight's Gambit"></div>
+            </section>
+            <section class="game-description-full">
+                <h2>Description</h2>
+                <p>Outmaneuver goblin hordes on a perilous battlefield. Knight's Gambit is a turn-based strategy game where every move counts: position your knights, plan ahead, and hold the line against the goblin army.</p>
+            </section>
+            <section class="game-screenshots">
+                <h2>Screenshots & Concepts</h2>
+                <div class="screenshot-grid">
+                    <a href="/images/knights_vs_goblins_screenshot.png" class="lightbox-trigger"><img src="/images/knights_vs_goblins_screenshot.png" alt="Knight's Gambit - Screenshot"></a>
+                    <a href="/images/knights_gambit_anim.gif" class="lightbox-trigger"><img src="/images/knights_gambit_anim.gif" alt="Knight's Gambit - Animated"></a>
+                    <a href="/images/knights_vs_goblins_anim.gif" class="lightbox-trigger"><img src="/images/knights_vs_goblins_anim.gif" alt="Knight's Gambit - Knights vs Goblins"></a>
+                </div>
+            </section>
+            <section class="game-features">
+                <h2>Key Features</h2>
+                <ul>
+                    <li><i class="fas fa-check"></i> Turn-Based Tactical Battles</li>
+                    <li><i class="fas fa-check"></i> Battle Goblin Hordes</li>
+                    <li><i class="fas fa-check"></i> Multiple Difficulty Levels</li>
+                    <li><i class="fas fa-check"></i> Hand-Drawn Art and Animation</li>
+                </ul>
+            </section>
+            <section class="game-download">
+                <h2>Play</h2>
+                <p>
+                    <a href="#"
+                        class="cta-button gate-play disabled" data-game="knights-gambit-demo" data-tier="3" data-pending="1" title="Play the Demo">
+                        Play the Demo <i class="fas fa-play"></i>
+                    </a>
+                        <span class="gate-note"><i class="fas fa-lock"></i> Rank 3+ members &middot; Demo coming soon</span>
+                </p>
+                <p>
+                    <a href="#"
+                        class="cta-button gate-play" data-game="knights-gambit" data-tier="4" title="Play the Full Game" target="_blank" rel="noopener noreferrer">
+                        Play the Full Game <i class="fas fa-play"></i>
+                    </a>
+                        <span class="gate-note"><i class="fas fa-lock"></i> Rank 4 members</span>
+                </p>
+            </section>
+            <nav class="back-link-section">
+                <a href="#" onclick="event.preventDefault(); loadPage('games');" class="back-link"><i
+                        class="fas fa-arrow-left"></i> Back to All Games</a>
+            </nav>
+        </article>
+</template>
+    
+    <template id="tpl-revenge-of-the-ants">
+        <article class="game-detail-content">
+            <header class="game-detail-header">
+                <h1>Revenge of the Ants</h1>
+                <p class="game-status"><i class="fas fa-gamepad"></i> Playable in Browser</p>
+                <div class="game-detail-tags"><span class="tag">Survival</span><span class="tag">Arcade</span></div>
+            </header>
+            <section class="game-trailer">
+                <div class="video-placeholder"><img src="/images/rota_screenshot.png" alt="Revenge of the Ants"></div>
+            </section>
+            <section class="game-description-full">
+                <h2>Description</h2>
+                <p>Giant ants are out for revenge! Defend your kingdom as a valiant knight in this fast-paced survival arcade game, and hold out against the swarm for as long as you can.</p>
+            </section>
+            <section class="game-screenshots">
+                <h2>Screenshots & Concepts</h2>
+                <div class="screenshot-grid">
+                    <a href="/images/rota_screenshot.png" class="lightbox-trigger"><img src="/images/rota_screenshot.png" alt="Revenge of the Ants - Screenshot"></a>
+                    <a href="/images/rota_anim.gif" class="lightbox-trigger"><img src="/images/rota_anim.gif" alt="Revenge of the Ants - Animated"></a>
+                </div>
+            </section>
+            <section class="game-features">
+                <h2>Key Features</h2>
+                <ul>
+                    <li><i class="fas fa-check"></i> Fast-Paced Arcade Action</li>
+                    <li><i class="fas fa-check"></i> Survival Gameplay</li>
+                    <li><i class="fas fa-check"></i> Defend the Kingdom</li>
+                    <li><i class="fas fa-check"></i> Giant Ant Enemies</li>
+                </ul>
+            </section>
+            <section class="game-download">
+                <h2>Play</h2>
+                <p>
+                    <a href="#"
+                        class="cta-button gate-play" data-game="revenge-of-the-ants" data-tier="4" title="Play Revenge of the Ants" target="_blank" rel="noopener noreferrer">
+                        Play Now <i class="fas fa-play"></i>
+                    </a>
+                        <span class="gate-note"><i class="fas fa-lock"></i> Rank 4 members</span>
+                </p>
+            </section>
+            <nav class="back-link-section">
+                <a href="#" onclick="event.preventDefault(); loadPage('games');" class="back-link"><i
+                        class="fas fa-arrow-left"></i> Back to All Games</a>
+            </nav>
+        </article>
+</template>
+    
+    <template id="tpl-kingsfall-chess">
+        <article class="game-detail-content">
+            <header class="game-detail-header">
+                <h1>Kingsfall Chess</h1>
+                <p class="game-status"><i class="fas fa-gamepad"></i> Playable in Browser</p>
+                <div class="game-detail-tags"><span class="tag">Strategy</span><span class="tag">Chess</span></div>
+            </header>
+            <section class="game-trailer">
+                <div class="video-placeholder"><img src="/images/chess_screenshot.jpg" alt="Kingsfall Chess"></div>
+            </section>
+            <section class="game-description-full">
+                <h2>Description</h2>
+                <p>A unique twist on classic chess with unique art and challenging AI opponents. Kingsfall Chess reimagines the game of kings: learn the new rules, outthink the AI, and topple the enemy king.</p>
+            </section>
+            <section class="game-screenshots">
+                <h2>Screenshots & Concepts</h2>
+                <div class="screenshot-grid">
+                    <a href="/images/chess_screenshot.jpg" class="lightbox-trigger"><img src="/images/chess_screenshot.jpg" alt="Kingsfall Chess - Screenshot"></a>
+                    <a href="/images/chess_anim.gif" class="lightbox-trigger"><img src="/images/chess_anim.gif" alt="Kingsfall Chess - Animated"></a>
+                </div>
+            </section>
+            <section class="game-features">
+                <h2>Key Features</h2>
+                <ul>
+                    <li><i class="fas fa-check"></i> A Twist on Classic Chess</li>
+                    <li><i class="fas fa-check"></i> Challenging AI Opponents</li>
+                    <li><i class="fas fa-check"></i> Unique Original Art</li>
+                    <li><i class="fas fa-check"></i> Deep Strategy Gameplay</li>
+                </ul>
+            </section>
+            <section class="game-download">
+                <h2>Play</h2>
+                <p>
+                    <a href="#"
+                        class="cta-button gate-play" data-game="kingsfall-chess" data-tier="4" title="Play Kingsfall Chess" target="_blank" rel="noopener noreferrer">
+                        Play Now <i class="fas fa-play"></i>
+                    </a>
+                        <span class="gate-note"><i class="fas fa-lock"></i> Rank 4 members</span>
+                </p>
+            </section>
+            <nav class="back-link-section">
+                <a href="#" onclick="event.preventDefault(); loadPage('games');" class="back-link"><i
+                        class="fas fa-arrow-left"></i> Back to All Games</a>
+            </nav>
+        </article>
+</template>
+    
+    <template id="tpl-risen-realms">
+        <article class="game-detail-content">
+            <header class="game-detail-header">
+                <h1>Risen Realms</h1>
+                <p class="game-status"><i class="fas fa-gamepad"></i> Playable in Browser</p>
+                <div class="game-detail-tags"><span class="tag">Card Game</span><span class="tag">Strategy</span></div>
+            </header>
+            <section class="game-trailer">
+                <div class="video-placeholder"><img src="/images/tcg_screenshot.png" alt="Risen Realms"></div>
+            </section>
+            <section class="game-description-full">
+                <h2>Description</h2>
+                <p>Build powerful decks and battle opponents in this strategic trading card game. Assemble your deck, summon your forces, and outplay your opponent card by card.</p>
+            </section>
+            <section class="game-screenshots">
+                <h2>Screenshots & Concepts</h2>
+                <div class="screenshot-grid">
+                    <a href="/images/tcg_screenshot.png" class="lightbox-trigger"><img src="/images/tcg_screenshot.png" alt="Risen Realms - Screenshot"></a>
+                    <a href="/images/tcg_anim.gif" class="lightbox-trigger"><img src="/images/tcg_anim.gif" alt="Risen Realms - Animated"></a>
+                </div>
+            </section>
+            <section class="game-features">
+                <h2>Key Features</h2>
+                <ul>
+                    <li><i class="fas fa-check"></i> Build Powerful Decks</li>
+                    <li><i class="fas fa-check"></i> Strategic Card Battles</li>
+                    <li><i class="fas fa-check"></i> Battle Opponents</li>
+                    <li><i class="fas fa-check"></i> Hand-Drawn Card Art</li>
+                </ul>
+            </section>
+            <section class="game-download">
+                <h2>Play</h2>
+                <p>
+                    <a href="#"
+                        class="cta-button gate-play" data-game="risen-realms" data-tier="4" title="Play Risen Realms" target="_blank" rel="noopener noreferrer">
+                        Play Now <i class="fas fa-play"></i>
+                    </a>
+                        <span class="gate-note"><i class="fas fa-lock"></i> Rank 4 members</span>
+                </p>
+            </section>
+            <nav class="back-link-section">
+                <a href="#" onclick="event.preventDefault(); loadPage('games');" class="back-link"><i
+                        class="fas fa-arrow-left"></i> Back to All Games</a>
+            </nav>
+        </article>
+</template>
+    
     <template id="tpl-yoink-the-king">
         <article class="game-detail-content">
             <header class="game-detail-header">
@@ -674,7 +952,8 @@
             <section class="game-screenshots">
                 <h2>Screenshots & Concepts</h2>
                 <div class="screenshot-grid">
-                    <img src="images/yoinktheking_anim.gif" alt="Yoink the King - Gameplay Animation">
+                    <a href="/videos/stick-together.mp4" class="lightbox-trigger"><video src="/videos/stick-together.mp4" autoplay muted loop playsinline aria-label="Yoink the King - Gameplay Animation"></video></a>
+                    <a href="/images/yoinktheking1.jpg" class="lightbox-trigger"><img src="/images/yoinktheking1.jpg" alt="Yoink the King - Screenshot"></a>
                 </div>
             </section>
             <section class="game-features">
@@ -692,10 +971,11 @@
             <section class="game-download">
                 <h2>Download</h2>
                 <p>
-                    <a href="https://drive.google.com/drive/folders/1cqYEcw-YmphrO6LQfPUDJ4Ub860ZAYYW?usp=drive_link"
-                        class="cta-button" title="Download Demo" target="_blank" rel="noopener noreferrer">
+                    <a href="#"
+                        class="cta-button gate-download" data-game="yoink-the-king" data-tier="3" title="Download Demo" target="_blank" rel="noopener noreferrer">
                         Download Demo <i class="fas fa-download"></i>
                     </a>
+                        <span class="gate-note"><i class="fas fa-lock"></i> Rank 3+ members</span>
                 </p>
             </section>
             <nav class="back-link-section">
@@ -715,7 +995,7 @@
                         class="tag">Fantasy</span><span class="tag tag-dev">Elements</span></div>
             </header>
             <section class="game-trailer">
-                <div class="image-placeholder"><img src="images/frostfire0.jpg" alt="Frostfire Screenshot"></div>
+                <div class="image-placeholder"><img src="/images/frostfire0.jpg" alt="Frostfire Screenshot"></div>
             </section>
             <section class="game-description-full">
                 <h2>Description</h2>
@@ -726,11 +1006,12 @@
             <section class="game-screenshots">
                 <h2>Screenshots & Concepts</h2>
                 <div class="screenshot-grid">
-                    <img src="images/frostfire1.jpg" alt="Frostfire - Snowy Village">
-                    <img src="images/frostfire_anim.gif" alt="Frostfire - Gameplay Animation">
-                    <img src="images/frostfire3.gif" alt="Frostfire - Gameplay">
-                    <img src="images/frostfire4.jpg" alt="Frostfire - Screenshot">
-                    <img src="images/frostfire5.jpg" alt="Frostfire - Screenshot">
+                    <a href="/images/frostfire6.jpg" class="lightbox-trigger"><img src="/images/frostfire6.jpg" alt="Frostfire - Screenshot"></a>
+                    <a href="/images/frostfire1.jpg" class="lightbox-trigger"><img src="/images/frostfire1.jpg" alt="Frostfire - Snowy Village"></a>
+                    <a href="/images/frostfire_anim.gif" class="lightbox-trigger"><img src="/images/frostfire_anim.gif" alt="Frostfire - Gameplay Animation"></a>
+                    <a href="/images/frostfire3.gif" class="lightbox-trigger"><img src="/images/frostfire3.gif" alt="Frostfire - Gameplay"></a>
+                    <a href="/images/frostfire4.jpg" class="lightbox-trigger"><img src="/images/frostfire4.jpg" alt="Frostfire - Screenshot"></a>
+                    <a href="/images/frostfire5.jpg" class="lightbox-trigger"><img src="/images/frostfire5.jpg" alt="Frostfire - Screenshot"></a>
                 </div>
             </section>
             <section class="game-features">
@@ -767,7 +1048,7 @@
                         class="tag">Adventure</span><span class="tag tag-dev">Miniature</span></div>
             </header>
             <section class="game-trailer">
-                <div class="video-placeholder"><img src="images/smallworld.jpg" alt="Small World"></div>
+                <div class="video-placeholder"><img src="/images/smallworld.jpg" alt="Small World"></div>
             </section>
             <section class="game-description-full">
                 <h2>Description</h2>
@@ -778,13 +1059,14 @@
             <section class="game-screenshots">
                 <h2>Screenshots & Concepts</h2>
                 <div class="screenshot-grid">
-                    <img src="images/smallworld1.jpg" alt="Small World - Screenshot 1">
-                    <img src="images/smallworld2.jpg" alt="Small World - Screenshot 2">
-                    <img src="images/smallworld3.jpg" alt="Small World - Screenshot 3">
-                    <img src="images/smallworld4.jpg" alt="Small World - Screenshot 4">
-                    <img src="images/smallworld5.jpg" alt="Small World - Screenshot 5">
-                    <img src="images/smallworld6.jpg" alt="Small World - Screenshot 6">
-                    <img src="images/smallworld7.jpg" alt="Small World - Screenshot 7">
+                    <a href="/images/smallworld0.png" class="lightbox-trigger"><img src="/images/smallworld0.png" alt="Small World - Screenshot"></a>
+                    <a href="/images/smallworld1.jpg" class="lightbox-trigger"><img src="/images/smallworld1.jpg" alt="Small World - Screenshot 1"></a>
+                    <a href="/images/smallworld2.jpg" class="lightbox-trigger"><img src="/images/smallworld2.jpg" alt="Small World - Screenshot 2"></a>
+                    <a href="/images/smallworld3.jpg" class="lightbox-trigger"><img src="/images/smallworld3.jpg" alt="Small World - Screenshot 3"></a>
+                    <a href="/images/smallworld4.jpg" class="lightbox-trigger"><img src="/images/smallworld4.jpg" alt="Small World - Screenshot 4"></a>
+                    <a href="/images/smallworld5.jpg" class="lightbox-trigger"><img src="/images/smallworld5.jpg" alt="Small World - Screenshot 5"></a>
+                    <a href="/images/smallworld6.jpg" class="lightbox-trigger"><img src="/images/smallworld6.jpg" alt="Small World - Screenshot 6"></a>
+                    <a href="/images/smallworld7.jpg" class="lightbox-trigger"><img src="/images/smallworld7.jpg" alt="Small World - Screenshot 7"></a>
                 </div>
             </section>
             <section class="game-features">
@@ -799,10 +1081,11 @@
             <section class="game-download">
                 <h2>Download</h2>
                 <p>
-                    <a href="https://drive.google.com/drive/folders/1Kdi4AZDDK2omA4qoY-baAbtKvDdhIf9J?usp=drive_link"
-                        class="cta-button" title="Download Alpha Demo" target="_blank" rel="noopener noreferrer">
+                    <a href="#"
+                        class="cta-button gate-download" data-game="small-world" data-tier="3" title="Download Alpha Demo" target="_blank" rel="noopener noreferrer">
                         Download Alpha Demo <i class="fas fa-download"></i>
                     </a>
+                        <span class="gate-note"><i class="fas fa-lock"></i> Rank 3+ members</span>
                 </p>
             </section>
             <nav class="back-link-section">
@@ -822,7 +1105,7 @@
                         class="tag">Story-Driven</span><span class="tag tag-dev">Atmospheric</span></div>
             </header>
             <section class="game-trailer">
-                <div class="video-placeholder"> <img src="images/thereturn.jpg" alt="The Return"></div>
+                <div class="video-placeholder"> <img src="/images/thereturn.jpg" alt="The Return"></div>
             </section>
             <section class="game-description-full">
                 <h2>Description</h2>
@@ -863,7 +1146,7 @@
                         class="tag tag-dev">Post-Apocalyptic</span></div>
             </header>
             <section class="game-trailer">
-                <div class="video-placeholder"><img src="images/ashesofveridian.jpg" alt="Ashes of Veridian"
+                <div class="video-placeholder"><img src="/images/ashesofveridian.jpg" alt="Ashes of Veridian"
                         class="game-image"></div>
             </section>
             <section class="game-description-full">
@@ -907,7 +1190,7 @@
                         class="tag tag-dev">Multiplayer</span></div>
             </header>
             <section class="game-trailer">
-                <div class="video-placeholder"><img src="images/ninjaarena.jpg" alt="Ninja Arena"></div>
+                <div class="video-placeholder"><img src="/images/ninjaarena.jpg" alt="Ninja Arena"></div>
             </section>
             <section class="game-description-full">
                 <h2>Description</h2>
@@ -944,21 +1227,210 @@
         <h1 class="hero-name" style="font-size: 3.5rem; text-align: center; margin-bottom: 3rem; text-transform: none;">
             Illustrations</h1>
         <div class="portfolio-grid">
-            <a href="images/ashesofveridian.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/ashesofveridian.jpg" alt="Illustration 1"
-                        class="portfolio-image"></div>
+            <a href="/images/illustrations-jungle-temple-ruins-stage.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-jungle-temple-ruins-stage.webp" alt="Jungle Temple Ruins Stage"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Jungle Temple Ruins Stage</span></div></div>
             </a>
-            <a href="images/ninjaarena.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/ninjaarena.jpg" alt="Illustration 2"
-                        class="portfolio-image"></div>
+            <a href="/images/illustrations-kira-and-gaston-concepts.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-kira-and-gaston-concepts.webp" alt="Kira &amp; Gaston Concepts"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Kira &amp;amp; Gaston Concepts</span></div></div>
             </a>
-            <a href="images/smallworld.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/smallworld.jpg" alt="Illustration 3"
-                        class="portfolio-image"></div>
+            <a href="/images/illustrations-pokemon-boy.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-pokemon-boy.webp" alt="Pokemon Boy"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Pokemon Boy</span></div></div>
             </a>
-            <a href="images/thereturn.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/thereturn.jpg" alt="Illustration 4"
-                        class="portfolio-image"></div>
+            <a href="/images/illustrations-pokemon-girl.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-pokemon-girl.webp" alt="Pokemon Girl"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Pokemon Girl</span></div></div>
+            </a>
+            <a href="/images/illustrations-haunter-1.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-haunter-1.webp" alt="Haunter 1"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Haunter 1</span></div></div>
+            </a>
+            <a href="/images/illustrations-haunter-2.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-haunter-2.webp" alt="Haunter 2"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Haunter 2</span></div></div>
+            </a>
+            <a href="/images/illustrations-flying-dutchman.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-flying-dutchman.webp" alt="The Flying Dutchman"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">The Flying Dutchman</span></div></div>
+            </a>
+            <a href="/images/illustrations-kubo-and-the-two-sisters.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-kubo-and-the-two-sisters.webp" alt="Kubo and the Two Sisters"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Kubo and the Two Sisters</span></div></div>
+            </a>
+            <a href="/images/illustrations-salvation.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-salvation.webp" alt="Salvation"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Salvation</span></div></div>
+            </a>
+            <a href="/images/illustrations-the-treehouse.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-the-treehouse.webp" alt="The Treehouse"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">The Treehouse</span></div></div>
+            </a>
+            <a href="/images/illustrations-christmas-speedpainting.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-christmas-speedpainting.webp" alt="Christmas Speedpainting"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Christmas Speedpainting</span></div></div>
+            </a>
+            <a href="/images/illustrations-christmas-grinch.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-christmas-grinch.webp" alt="Christmas Grinch"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Christmas Grinch</span></div></div>
+            </a>
+            <a href="/images/illustrations-jungle-ruins-stage.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-jungle-ruins-stage.webp" alt="Jungle Ruins Stage"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Jungle Ruins Stage</span></div></div>
+            </a>
+            <a href="/images/illustrations-frostfire-finale.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-frostfire-finale.webp" alt="Frostfire Finale"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Frostfire Finale</span></div></div>
+            </a>
+            <a href="/images/illustrations-king-concept.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-king-concept.webp" alt="King Concept"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">King Concept</span></div></div>
+            </a>
+            <a href="/images/illustrations-king-character-concept.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-king-character-concept.webp" alt="King Character Concept"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">King Character Concept</span></div></div>
+            </a>
+            <a href="/images/illustrations-anatomy-of-a-cholo.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-anatomy-of-a-cholo.webp" alt="Anatomy of a Cholo"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Anatomy of a Cholo</span></div></div>
+            </a>
+            <a href="/images/illustrations-frostfire-sora-concept.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-frostfire-sora-concept.webp" alt="Frostfire Sora Concept"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Frostfire Sora Concept</span></div></div>
+            </a>
+            <a href="/images/illustrations-frostfire-raid-scene-concept.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-frostfire-raid-scene-concept.webp" alt="Frostfire Raid Scene — Concept"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Frostfire Raid Scene — Concept</span></div></div>
+            </a>
+            <a href="/images/illustrations-japan-mine-painting.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-japan-mine-painting.webp" alt="Japan Mine Painting"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Japan Mine Painting</span></div></div>
+            </a>
+            <a href="/images/illustrations-maggie-and-the-magic-trout.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-maggie-and-the-magic-trout.webp" alt="Maggie and the Magic Trout"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Maggie and the Magic Trout</span></div></div>
+            </a>
+            <a href="/images/illustrations-the-river-gives-book-cover.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-the-river-gives-book-cover.webp" alt="The River Gives — Book Cover"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">The River Gives — Book Cover</span></div></div>
+            </a>
+            <a href="/images/illustrations-terror-town.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-terror-town.webp" alt="Terror Town"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Terror Town</span></div></div>
+            </a>
+            <a href="/images/illustrations-costco-speed-paintings.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-costco-speed-paintings.webp" alt="Costco Speed Paintings"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Costco Speed Paintings</span></div></div>
+            </a>
+            <a href="/images/illustrations-environment-concepts.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-environment-concepts.webp" alt="Environment Concepts"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Environment Concepts</span></div></div>
+            </a>
+            <a href="/images/illustrations-trees-of-evergreen-valley.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-trees-of-evergreen-valley.webp" alt="Trees of Evergreen Valley"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Trees of Evergreen Valley</span></div></div>
+            </a>
+            <a href="/images/illustrations-vibrant-fields.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-vibrant-fields.webp" alt="Vibrant Fields"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Vibrant Fields</span></div></div>
+            </a>
+            <a href="/images/illustrations-golden-gate-bridge.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-golden-gate-bridge.webp" alt="Golden Gate Bridge"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Golden Gate Bridge</span></div></div>
+            </a>
+            <a href="/images/illustrations-redditgetsdrawn-rick.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-redditgetsdrawn-rick.webp" alt="RedditGetsDrawn — Rick"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">RedditGetsDrawn — Rick</span></div></div>
+            </a>
+            <a href="/images/illustrations-johnny-cash-portrait.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-johnny-cash-portrait.webp" alt="Johnny Cash Portrait"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Johnny Cash Portrait</span></div></div>
+            </a>
+            <a href="/images/illustrations-dog-portrait.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-dog-portrait.webp" alt="Dog Portrait"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Dog Portrait</span></div></div>
+            </a>
+            <a href="/images/illustrations-road-story.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-road-story.webp" alt="Road Story"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Road Story</span></div></div>
+            </a>
+            <a href="/images/illustrations-phoenix.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-phoenix.webp" alt="Phoenix"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Phoenix</span></div></div>
+            </a>
+            <a href="/images/illustrations-frostfire-the-end.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-frostfire-the-end.webp" alt="Frostfire — The End"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Frostfire — The End</span></div></div>
+            </a>
+            <a href="/images/illustrations-shade.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-shade.webp" alt="Shade"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Shade</span></div></div>
+            </a>
+            <a href="/images/illustrations-steampunk-slender-man.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-steampunk-slender-man.webp" alt="Steampunk Slender Man"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Steampunk Slender Man</span></div></div>
+            </a>
+            <a href="/images/illustrations-the-waiter.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-the-waiter.webp" alt="The Waiter"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">The Waiter</span></div></div>
+            </a>
+            <a href="/images/illustrations-gaston-concepts.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-gaston-concepts.webp" alt="Gaston Concepts"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Gaston Concepts</span></div></div>
+            </a>
+            <a href="/images/illustrations-the-boy-in-the-shadows.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-the-boy-in-the-shadows.webp" alt="The Boy in the Shadows"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">The Boy in the Shadows</span></div></div>
+            </a>
+            <a href="/images/illustrations-the-last-hour.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-the-last-hour.webp" alt="The Last Hour"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">The Last Hour</span></div></div>
+            </a>
+            <a href="/images/illustrations-rat-room.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/illustrations-rat-room.webp" alt="Rat Room"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Rat Room</span></div></div>
             </a>
         </div>
     </template>
@@ -968,17 +1440,100 @@
         <h1 class="hero-name" style="font-size: 3.5rem; text-align: center; margin-bottom: 3rem; text-transform: none;">
             Sketches</h1>
         <div class="portfolio-grid">
-            <a href="images/smallworld1.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/smallworld1.jpg" alt="Sketch 1"
-                        class="portfolio-image"></div>
+            <a href="/images/sketches-clothing-study-100.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-clothing-study-100.webp" alt="Clothing Study 100"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Clothing Study 100</span></div></div>
             </a>
-            <a href="images/smallworld2.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/smallworld2.jpg" alt="Sketch 2"
-                        class="portfolio-image"></div>
+            <a href="/images/sketches-tree-sketches.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-tree-sketches.webp" alt="Tree Sketches"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Tree Sketches</span></div></div>
             </a>
-            <a href="images/smallworld3.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/smallworld3.jpg" alt="Sketch 3"
-                        class="portfolio-image"></div>
+            <a href="/images/sketches-skeleton-studies.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-skeleton-studies.webp" alt="Skeleton Studies"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Skeleton Studies</span></div></div>
+            </a>
+            <a href="/images/sketches-life-drawing.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-life-drawing.webp" alt="Life Drawing"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Life Drawing</span></div></div>
+            </a>
+            <a href="/images/sketches-old-man-portrait.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-old-man-portrait.webp" alt="Old Man Portrait"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Old Man Portrait</span></div></div>
+            </a>
+            <a href="/images/sketches-muscle-man-study.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-muscle-man-study.webp" alt="Muscle Man Study"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Muscle Man Study</span></div></div>
+            </a>
+            <a href="/images/sketches-pirate.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-pirate.webp" alt="Pirate"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Pirate</span></div></div>
+            </a>
+            <a href="/images/sketches-creature-design.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-creature-design.webp" alt="Creature Design"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Creature Design</span></div></div>
+            </a>
+            <a href="/images/sketches-nathan-fowkes-master-study.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-nathan-fowkes-master-study.webp" alt="Nathan Fowkes Master Study"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Nathan Fowkes Master Study</span></div></div>
+            </a>
+            <a href="/images/sketches-thinking-small.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-thinking-small.webp" alt="Thinking Small"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Thinking Small</span></div></div>
+            </a>
+            <a href="/images/sketches-random-inventions-and-designs.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-random-inventions-and-designs.webp" alt="Random Inventions and Designs"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Random Inventions and Designs</span></div></div>
+            </a>
+            <a href="/images/sketches-nightmare-creatures-sketches.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-nightmare-creatures-sketches.webp" alt="Nightmare Creatures Sketches"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Nightmare Creatures Sketches</span></div></div>
+            </a>
+            <a href="/images/sketches-gesture-drawings.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-gesture-drawings.webp" alt="Gesture Drawings"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Gesture Drawings</span></div></div>
+            </a>
+            <a href="/images/sketches-medieval-armor-studies.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-medieval-armor-studies.webp" alt="Medieval Armor Studies"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Medieval Armor Studies</span></div></div>
+            </a>
+            <a href="/images/sketches-simpsons-sketches.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-simpsons-sketches.webp" alt="Simpsons Sketches"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Simpsons Sketches</span></div></div>
+            </a>
+            <a href="/images/sketches-tim-burton-characters.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-tim-burton-characters.webp" alt="Tim Burton Characters"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Tim Burton Characters</span></div></div>
+            </a>
+            <a href="/images/sketches-pen-portrait.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-pen-portrait.webp" alt="Pen Portrait"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Pen Portrait</span></div></div>
+            </a>
+            <a href="/images/sketches-skeleton-warriors.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-skeleton-warriors.webp" alt="Skeleton Warriors"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Skeleton Warriors</span></div></div>
+            </a>
+            <a href="/images/sketches-skull-village.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/sketches-skull-village.webp" alt="Skull Village"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Skull Village</span></div></div>
             </a>
         </div>
     </template>
@@ -987,14 +1542,167 @@
     <template id="tpl-art-drawlloween-2022">
         <h1 class="hero-name" style="font-size: 3.5rem; text-align: center; margin-bottom: 3rem; text-transform: none;">
             Drawlloween 2022</h1>
+        <div class="video-showcase" style="margin-bottom: 3rem;">
+            <div class="showcase-player">
+                <iframe src="https://www.youtube.com/embed/oRKW6vIu2oM" title="Drawlloween 2022 - Compilation" frameborder="0" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <p class="showcase-now-title">Drawlloween 2022 - Compilation</p>
+        </div>
         <div class="portfolio-grid">
-            <a href="images/frostfire0.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/frostfire0.jpg" alt="Drawlloween 1"
-                        class="portfolio-image"></div>
+            <a href="/images/drawlloween-2022-day-1-ghost.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-1-ghost.webp" alt="Day 1 — Ghost"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 1 — Ghost</span></div></div>
             </a>
-            <a href="images/frostfire1.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/frostfire1.jpg" alt="Drawlloween 2"
-                        class="portfolio-image"></div>
+            <a href="/images/drawlloween-2022-day-2-scarecrow.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-2-scarecrow.webp" alt="Day 2 — Scarecrow"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 2 — Scarecrow</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-3-owl.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-3-owl.webp" alt="Day 3 — Owl"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 3 — Owl</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-4-wednesday-addams.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-4-wednesday-addams.webp" alt="Day 4 — Wednesday Addams"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 4 — Wednesday Addams</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-5-frankenstein.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-5-frankenstein.webp" alt="Day 5 — Frankenstein"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 5 — Frankenstein</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-6-puppet.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-6-puppet.webp" alt="Day 6 — Puppet"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 6 — Puppet</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-7-alien.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-7-alien.webp" alt="Day 7 — Alien"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 7 — Alien</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-8-boogeyman.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-8-boogeyman.webp" alt="Day 8 — Boogeyman"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 8 — Boogeyman</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-9-skull.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-9-skull.webp" alt="Day 9 — Skull"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 9 — Skull</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-10-tree.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-10-tree.webp" alt="Day 10 — Tree"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 10 — Tree</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-11-clown.gif" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-11-clown.gif" alt="Day 11 — Clown"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 11 — Clown</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-12-witch.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-12-witch.webp" alt="Day 12 — Witch"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 12 — Witch</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-13-headless-horseman.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-13-headless-horseman.webp" alt="Day 13 — Headless Horseman"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 13 — Headless Horseman</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-14-demon.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-14-demon.webp" alt="Day 14 — Demon"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 14 — Demon</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-15-candle.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-15-candle.webp" alt="Day 15 — Candle"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 15 — Candle</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-16-grim-reaper.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-16-grim-reaper.webp" alt="Day 16 — Grim Reaper"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 16 — Grim Reaper</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-17-moth.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-17-moth.webp" alt="Day 17 — Moth"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 17 — Moth</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-18-teeth.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-18-teeth.webp" alt="Day 18 — Teeth"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 18 — Teeth</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-19-costume.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-19-costume.webp" alt="Day 19 — Costume"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 19 — Costume</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-20-tarot.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-20-tarot.webp" alt="Day 20 — Tarot"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 20 — Tarot</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-21-moon.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-21-moon.webp" alt="Day 21 — Moon"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 21 — Moon</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-22-mushrooms.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-22-mushrooms.webp" alt="Day 22 — Mushrooms"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 22 — Mushrooms</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-23-bat.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-23-bat.webp" alt="Day 23 — Bat"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 23 — Bat</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-24-goat.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-24-goat.webp" alt="Day 24 — Goat"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 24 — Goat</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-25-plague-doctor.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-25-plague-doctor.webp" alt="Day 25 — Plague Doctor"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 25 — Plague Doctor</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-26-werewolf.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-26-werewolf.webp" alt="Day 26 — Werewolf"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 26 — Werewolf</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-27-monster.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-27-monster.webp" alt="Day 27 — Monster"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 27 — Monster</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-28-bones.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-28-bones.webp" alt="Day 28 — Bones"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 28 — Bones</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-29-pumpkin.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-29-pumpkin.webp" alt="Day 29 — Pumpkin"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 29 — Pumpkin</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-30-robot.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-30-robot.webp" alt="Day 30 — Robot"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 30 — Robot</span></div></div>
+            </a>
+            <a href="/images/drawlloween-2022-day-31-black-cat.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/drawlloween-2022-day-31-black-cat.webp" alt="Day 31 — Black Cat"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 31 — Black Cat</span></div></div>
             </a>
         </div>
     </template>
@@ -1004,13 +1712,105 @@
         <h1 class="hero-name" style="font-size: 3.5rem; text-align: center; margin-bottom: 3rem; text-transform: none;">
             Inktober 2017</h1>
         <div class="portfolio-grid">
-            <a href="images/smallworld4.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/smallworld4.jpg" alt="Inktober 2017 1"
-                        class="portfolio-image"></div>
+            <a href="/images/inktober-2017-day-1.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-1.webp" alt="Day 1"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 1</span></div></div>
             </a>
-            <a href="images/smallworld5.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/smallworld5.jpg" alt="Inktober 2017 2"
-                        class="portfolio-image"></div>
+            <a href="/images/inktober-2017-day-2-divided.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-2-divided.webp" alt="Day 2 — Divided"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 2 — Divided</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-3-poison.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-3-poison.webp" alt="Day 3 — Poison"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 3 — Poison</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-3-poison-colored.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-3-poison-colored.webp" alt="Day 3 — Poison (Colored)"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 3 — Poison (Colored)</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-4-underwater.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-4-underwater.webp" alt="Day 4 — Underwater"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 4 — Underwater</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-5-long.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-5-long.webp" alt="Day 5 — Long"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 5 — Long</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-5-long-colored.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-5-long-colored.webp" alt="Day 5 — Long (Colored)"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 5 — Long (Colored)</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-6-sword.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-6-sword.webp" alt="Day 6 — Sword"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 6 — Sword</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-7-shy.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-7-shy.webp" alt="Day 7 — Shy"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 7 — Shy</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-7-shy-colored.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-7-shy-colored.webp" alt="Day 7 — Shy (Colored)"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 7 — Shy (Colored)</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-8-crooked.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-8-crooked.webp" alt="Day 8 — Crooked"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 8 — Crooked</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-9-screech.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-9-screech.webp" alt="Day 9 — Screech"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 9 — Screech</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-9-screech-colored.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-9-screech-colored.webp" alt="Day 9 — Screech (Colored)"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 9 — Screech (Colored)</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-10-gigantic.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-10-gigantic.webp" alt="Day 10 — Gigantic"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 10 — Gigantic</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-10-gigantic-colored.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-10-gigantic-colored.webp" alt="Day 10 — Gigantic (Colored)"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 10 — Gigantic (Colored)</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-11-run.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-11-run.webp" alt="Day 11 — Run"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 11 — Run</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-16-fat.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-16-fat.webp" alt="Day 16 — Fat"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 16 — Fat</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-18-filthy.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-18-filthy.webp" alt="Day 18 — Filthy"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 18 — Filthy</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-19-cloud.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-19-cloud.webp" alt="Day 19 — Cloud"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 19 — Cloud</span></div></div>
+            </a>
+            <a href="/images/inktober-2017-day-24-blind.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2017-day-24-blind.webp" alt="Day 24 — Blind"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 24 — Blind</span></div></div>
             </a>
         </div>
     </template>
@@ -1020,13 +1820,65 @@
         <h1 class="hero-name" style="font-size: 3.5rem; text-align: center; margin-bottom: 3rem; text-transform: none;">
             Inktober 2018</h1>
         <div class="portfolio-grid">
-            <a href="images/smallworld6.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/smallworld6.jpg" alt="Inktober 2018 1"
-                        class="portfolio-image"></div>
+            <a href="/images/inktober-2018-day-1-poisonous.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2018-day-1-poisonous.webp" alt="Day 1 — Poisonous"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 1 — Poisonous</span></div></div>
             </a>
-            <a href="images/smallworld7.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/smallworld7.jpg" alt="Inktober 2018 2"
-                        class="portfolio-image"></div>
+            <a href="/images/inktober-2018-day-1-poisonous-colored.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2018-day-1-poisonous-colored.webp" alt="Day 1 — Poisonous (Colored)"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 1 — Poisonous (Colored)</span></div></div>
+            </a>
+            <a href="/images/inktober-2018-day-2-tranquil.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2018-day-2-tranquil.webp" alt="Day 2 — Tranquil"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 2 — Tranquil</span></div></div>
+            </a>
+            <a href="/images/inktober-2018-day-6-drooling.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2018-day-6-drooling.webp" alt="Day 6 — Drooling"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 6 — Drooling</span></div></div>
+            </a>
+            <a href="/images/inktober-2018-day-14-clock.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2018-day-14-clock.webp" alt="Day 14 — Clock"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 14 — Clock</span></div></div>
+            </a>
+            <a href="/images/inktober-2018-day-14-clock-colored.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2018-day-14-clock-colored.webp" alt="Day 14 — Clock (Colored)"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 14 — Clock (Colored)</span></div></div>
+            </a>
+            <a href="/images/inktober-2018-day-18-bottle.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2018-day-18-bottle.webp" alt="Day 18 — Bottle"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 18 — Bottle</span></div></div>
+            </a>
+            <a href="/images/inktober-2018-day-19-scorched.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2018-day-19-scorched.webp" alt="Day 19 — Scorched"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 19 — Scorched</span></div></div>
+            </a>
+            <a href="/images/inktober-2018-day-21-drain.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2018-day-21-drain.webp" alt="Day 21 — Drain"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 21 — Drain</span></div></div>
+            </a>
+            <a href="/images/inktober-2018-day-21-drain-colored.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2018-day-21-drain-colored.webp" alt="Day 21 — Drain (Colored)"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 21 — Drain (Colored)</span></div></div>
+            </a>
+            <a href="/images/inktober-2018-day-22-expensive.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2018-day-22-expensive.webp" alt="Day 22 — Expensive"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 22 — Expensive</span></div></div>
+            </a>
+            <a href="/images/inktober-2018-day-25-prickly.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/inktober-2018-day-25-prickly.webp" alt="Day 25 — Prickly"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Day 25 — Prickly</span></div></div>
             </a>
         </div>
     </template>
@@ -1036,13 +1888,75 @@
         <h1 class="hero-name" style="font-size: 3.5rem; text-align: center; margin-bottom: 3rem; text-transform: none;">
             Reddit Gets Drawn</h1>
         <div class="portfolio-grid">
-            <a href="images/frostfire4.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/frostfire4.jpg" alt="Reddit 1"
-                        class="portfolio-image"></div>
+            <a href="/images/reddit-gets-drawn-rick-the-muse.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/reddit-gets-drawn-rick-the-muse.webp" alt="Rick The Muse"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Rick The Muse</span></div></div>
             </a>
-            <a href="images/frostfire5.jpg" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/frostfire5.jpg" alt="Reddit 2"
-                        class="portfolio-image"></div>
+            <a href="/images/reddit-gets-drawn-pimp-doggy.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/reddit-gets-drawn-pimp-doggy.webp" alt="Pimp Doggy"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Pimp Doggy</span></div></div>
+            </a>
+            <a href="/images/reddit-gets-drawn-boxer.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/reddit-gets-drawn-boxer.webp" alt="Boxer"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Boxer</span></div></div>
+            </a>
+            <a href="/images/reddit-gets-drawn-snowbromance.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/reddit-gets-drawn-snowbromance.webp" alt="Snowbromance"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Snowbromance</span></div></div>
+            </a>
+            <a href="/images/reddit-gets-drawn-seven-days.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/reddit-gets-drawn-seven-days.webp" alt="Seven Days"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Seven Days</span></div></div>
+            </a>
+            <a href="/images/reddit-gets-drawn-night-of-the-goat.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/reddit-gets-drawn-night-of-the-goat.webp" alt="Night of the Goat"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Night of the Goat</span></div></div>
+            </a>
+            <a href="/images/reddit-gets-drawn-epic-beard-man.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/reddit-gets-drawn-epic-beard-man.webp" alt="Epic Beard Man"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Epic Beard Man</span></div></div>
+            </a>
+            <a href="/images/reddit-gets-drawn-the-gentle-giant.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/reddit-gets-drawn-the-gentle-giant.webp" alt="The Gentle Giant"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">The Gentle Giant</span></div></div>
+            </a>
+            <a href="/images/reddit-gets-drawn-overly-manly-man.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/reddit-gets-drawn-overly-manly-man.webp" alt="Overly Manly Man"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Overly Manly Man</span></div></div>
+            </a>
+            <a href="/images/reddit-gets-drawn-senpai.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/reddit-gets-drawn-senpai.webp" alt="Senpai"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Senpai</span></div></div>
+            </a>
+            <a href="/images/reddit-gets-drawn-crazy-girlfriend.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/reddit-gets-drawn-crazy-girlfriend.webp" alt="Crazy Girlfriend"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Crazy Girlfriend</span></div></div>
+            </a>
+            <a href="/images/reddit-gets-drawn-banana-boy.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/reddit-gets-drawn-banana-boy.webp" alt="Banana Boy"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Banana Boy</span></div></div>
+            </a>
+            <a href="/images/reddit-gets-drawn-santas-turf.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/reddit-gets-drawn-santas-turf.webp" alt="Santa&#x27;s Turf"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Santa&amp;#x27;s Turf</span></div></div>
+            </a>
+            <a href="/images/reddit-gets-drawn-beardoctopus.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/reddit-gets-drawn-beardoctopus.webp" alt="Beardoctopus"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Beardoctopus</span></div></div>
             </a>
         </div>
     </template>
@@ -1052,17 +1966,30 @@
         <h1 class="hero-name" style="font-size: 3.5rem; text-align: center; margin-bottom: 3rem; text-transform: none;">
             Pixel Art</h1>
         <div class="portfolio-grid">
-            <a href="images/yoinktheking_anim.gif" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/yoinktheking_anim.gif" alt="Pixel Art 1"
-                        class="portfolio-image"></div>
+            <a href="/images/pixel-art-sprites-characters.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/pixel-art-sprites-characters.webp" alt="Sprites — Characters"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Sprites — Characters</span></div></div>
             </a>
-            <a href="images/chess_anim.gif" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/chess_anim.gif" alt="Pixel Art 2"
-                        class="portfolio-image"></div>
+            <a href="/images/pixel-art-sprites-tiles-and-doodads.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/pixel-art-sprites-tiles-and-doodads.webp" alt="Sprites — Tiles and Doodads"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Sprites — Tiles and Doodads</span></div></div>
             </a>
-            <a href="images/knights_gambit_anim.gif" class="portfolio-card lightbox-trigger">
-                <div class="card-image-container"><img src="images/knights_gambit_anim.gif" alt="Pixel Art 3"
-                        class="portfolio-image"></div>
+            <a href="/images/pixel-art-sword-concept-sprites.webp" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/pixel-art-sword-concept-sprites.webp" alt="Sword Concept Sprites"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Sword Concept Sprites</span></div></div>
+            </a>
+            <a href="/images/pixel-art-quick-sprite-test.gif" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/pixel-art-quick-sprite-test.gif" alt="Quick Sprite Test"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Quick Sprite Test</span></div></div>
+            </a>
+            <a href="/images/pixel-art-beta202.jpg" class="portfolio-card lightbox-trigger">
+                <div class="card-image-container"><img src="/images/pixel-art-beta202.jpg" alt="Beta202"
+                        class="portfolio-image" loading="lazy">
+                        <div class="image-overlay art-overlay"><span class="art-overlay-title">Beta202</span></div></div>
             </a>
         </div>
     </template>
@@ -1071,99 +1998,188 @@
     <template id="tpl-comics">
         <h1 class="hero-name" style="font-size: 3.5rem; text-align: center; margin-bottom: 3rem; text-transform: none;">
             Comics</h1>
-
         <div class="comics-container">
-            <!-- SERIES 1: THE WAREHOUSE CHRONICLES -->
             <section class="comic-series">
                 <div class="series-header">
-                    <h2 class="section-title" style="text-align: left; margin-left: 0;">The Warehouse Chronicles</h2>
-                    <span class="series-tag">New Series</span>
+                    <h2 class="section-title" style="text-align: left; margin-left: 0;">Strip Search — Elimination Rounds</h2>
                 </div>
-
                 <div class="comic-feed">
-                    <a href="images/smallworld1.jpg" class="comic-card lightbox-trigger">
+                    <a href="/images/comics-round-1-space-and-table-tennis.webp" class="comic-card lightbox-trigger">
                         <div class="comic-preview">
-                            <img src="images/smallworld1.jpg" alt="Warehouse Strip 1">
+                            <img src="/images/comics-round-1-space-and-table-tennis.webp" alt="Round #1 — Space &amp; Table Tennis" loading="lazy">
                             <div class="comic-overlay">
                                 <span class="strip-num">#1</span>
                                 <i class="fas fa-expand-alt"></i>
                             </div>
                         </div>
                         <div class="comic-info">
-                            <h3>The Orientation</h3>
-                            <span class="comic-date">May 2026</span>
+                            <h3>Round #1 — Space &amp; Table Tennis</h3>
                         </div>
                     </a>
-                    <a href="images/smallworld2.jpg" class="comic-card lightbox-trigger">
+                    <a href="/images/comics-round-2-being-lost-and-the-future.webp" class="comic-card lightbox-trigger">
                         <div class="comic-preview">
-                            <img src="images/smallworld2.jpg" alt="Warehouse Strip 2">
+                            <img src="/images/comics-round-2-being-lost-and-the-future.webp" alt="Round #2 — Being Lost &amp; The Future" loading="lazy">
                             <div class="comic-overlay">
                                 <span class="strip-num">#2</span>
                                 <i class="fas fa-expand-alt"></i>
                             </div>
                         </div>
                         <div class="comic-info">
-                            <h3>Customer Service</h3>
-                            <span class="comic-date">June 2026</span>
+                            <h3>Round #2 — Being Lost &amp; The Future</h3>
+                        </div>
+                    </a>
+                    <a href="/images/comics-round-3-the-areola-and-circus.webp" class="comic-card lightbox-trigger">
+                        <div class="comic-preview">
+                            <img src="/images/comics-round-3-the-areola-and-circus.webp" alt="Round #3 — The Areola &amp; Circus" loading="lazy">
+                            <div class="comic-overlay">
+                                <span class="strip-num">#3</span>
+                                <i class="fas fa-expand-alt"></i>
+                            </div>
+                        </div>
+                        <div class="comic-info">
+                            <h3>Round #3 — The Areola &amp; Circus</h3>
+                        </div>
+                    </a>
+                    <a href="/images/comics-round-5-mermaids-and-ukelele.webp" class="comic-card lightbox-trigger">
+                        <div class="comic-preview">
+                            <img src="/images/comics-round-5-mermaids-and-ukelele.webp" alt="Round #5 — Mermaids &amp; Ukelele" loading="lazy">
+                            <div class="comic-overlay">
+                                <span class="strip-num">#4</span>
+                                <i class="fas fa-expand-alt"></i>
+                            </div>
+                        </div>
+                        <div class="comic-info">
+                            <h3>Round #5 — Mermaids &amp; Ukelele</h3>
+                        </div>
+                    </a>
+                    <a href="/images/comics-round-8.webp" class="comic-card lightbox-trigger">
+                        <div class="comic-preview">
+                            <img src="/images/comics-round-8.webp" alt="Round #8" loading="lazy">
+                            <div class="comic-overlay">
+                                <span class="strip-num">#5</span>
+                                <i class="fas fa-expand-alt"></i>
+                            </div>
+                        </div>
+                        <div class="comic-info">
+                            <h3>Round #8</h3>
+                        </div>
+                    </a>
+                    <a href="/images/comics-round-9-candy-and-religion.webp" class="comic-card lightbox-trigger">
+                        <div class="comic-preview">
+                            <img src="/images/comics-round-9-candy-and-religion.webp" alt="Round #9 — Candy &amp; Religion" loading="lazy">
+                            <div class="comic-overlay">
+                                <span class="strip-num">#6</span>
+                                <i class="fas fa-expand-alt"></i>
+                            </div>
+                        </div>
+                        <div class="comic-info">
+                            <h3>Round #9 — Candy &amp; Religion</h3>
                         </div>
                     </a>
                 </div>
             </section>
-
-            <!-- SERIES 2: STICK BATTLES -->
             <section class="comic-series">
                 <div class="series-header">
-                    <h2 class="section-title" style="text-align: left; margin-left: 0;">Stick Battles</h2>
+                    <h2 class="section-title" style="text-align: left; margin-left: 0;">Stick Strips</h2>
                 </div>
-
                 <div class="comic-feed">
-                    <a href="images/ninjaarena.jpg" class="comic-card lightbox-trigger">
+                    <a href="/images/comics-clone-machine.webp" class="comic-card lightbox-trigger">
                         <div class="comic-preview">
-                            <img src="images/ninjaarena.jpg" alt="Stick Battle 1">
+                            <img src="/images/comics-clone-machine.webp" alt="Clone Machine" loading="lazy">
                             <div class="comic-overlay">
                                 <span class="strip-num">#1</span>
                                 <i class="fas fa-expand-alt"></i>
                             </div>
                         </div>
                         <div class="comic-info">
-                            <h3>The Encounter</h3>
-                            <span class="comic-date">July 2026</span>
+                            <h3>Clone Machine</h3>
+                            <span class="comic-date">2011</span>
                         </div>
                     </a>
-                    <a href="images/thereturn.jpg" class="comic-card lightbox-trigger">
+                    <a href="/images/comics-still-bad-for-you.webp" class="comic-card lightbox-trigger">
                         <div class="comic-preview">
-                            <img src="images/thereturn.jpg" alt="Stick Battle 2">
+                            <img src="/images/comics-still-bad-for-you.webp" alt="Still Bad for You" loading="lazy">
                             <div class="comic-overlay">
                                 <span class="strip-num">#2</span>
                                 <i class="fas fa-expand-alt"></i>
                             </div>
                         </div>
                         <div class="comic-info">
-                            <h3>Vengeance</h3>
-                            <span class="comic-date">Aug 2026</span>
+                            <h3>Still Bad for You</h3>
+                            <span class="comic-date">Mar 2011</span>
+                        </div>
+                    </a>
+                    <a href="/images/comics-a-knife.webp" class="comic-card lightbox-trigger">
+                        <div class="comic-preview">
+                            <img src="/images/comics-a-knife.webp" alt="A Knife!" loading="lazy">
+                            <div class="comic-overlay">
+                                <span class="strip-num">#3</span>
+                                <i class="fas fa-expand-alt"></i>
+                            </div>
+                        </div>
+                        <div class="comic-info">
+                            <h3>A Knife!</h3>
+                            <span class="comic-date">Jun 2011</span>
+                        </div>
+                    </a>
+                    <a href="/images/comics-so-much-to-live-for.webp" class="comic-card lightbox-trigger">
+                        <div class="comic-preview">
+                            <img src="/images/comics-so-much-to-live-for.webp" alt="So Much to Live For" loading="lazy">
+                            <div class="comic-overlay">
+                                <span class="strip-num">#4</span>
+                                <i class="fas fa-expand-alt"></i>
+                            </div>
+                        </div>
+                        <div class="comic-info">
+                            <h3>So Much to Live For</h3>
+                            <span class="comic-date">2011</span>
+                        </div>
+                    </a>
+                    <a href="/images/comics-wheres-my-money.webp" class="comic-card lightbox-trigger">
+                        <div class="comic-preview">
+                            <img src="/images/comics-wheres-my-money.webp" alt="Where&#x27;s My Money?" loading="lazy">
+                            <div class="comic-overlay">
+                                <span class="strip-num">#5</span>
+                                <i class="fas fa-expand-alt"></i>
+                            </div>
+                        </div>
+                        <div class="comic-info">
+                            <h3>Where&#x27;s My Money?</h3>
+                            <span class="comic-date">2011</span>
                         </div>
                     </a>
                 </div>
             </section>
-
-            <!-- SERIES 3: MISC SHORTS -->
             <section class="comic-series">
                 <div class="series-header">
-                    <h2 class="section-title" style="text-align: left; margin-left: 0;">Misc Shorts</h2>
+                    <h2 class="section-title" style="text-align: left; margin-left: 0;">2024 Comics</h2>
                 </div>
-
-                <div class="comic-grid">
-                    <a href="images/smallworld3.jpg" class="portfolio-card lightbox-trigger">
-                        <div class="card-image-container"><img src="images/smallworld3.jpg" alt="Misc Comic 1"
-                                class="portfolio-image"></div>
+                <div class="comic-feed">
+                    <a href="/images/comics-the-mouse.webp" class="comic-card lightbox-trigger">
+                        <div class="comic-preview">
+                            <img src="/images/comics-the-mouse.webp" alt="The Mouse" loading="lazy">
+                            <div class="comic-overlay">
+                                <span class="strip-num">#1</span>
+                                <i class="fas fa-expand-alt"></i>
+                            </div>
+                        </div>
+                        <div class="comic-info">
+                            <h3>The Mouse</h3>
+                            <span class="comic-date">Mar 2024</span>
+                        </div>
                     </a>
-                    <a href="images/smallworld4.jpg" class="portfolio-card lightbox-trigger">
-                        <div class="card-image-container"><img src="images/smallworld4.jpg" alt="Misc Comic 2"
-                                class="portfolio-image"></div>
-                    </a>
-                    <a href="images/smallworld5.jpg" class="portfolio-card lightbox-trigger">
-                        <div class="card-image-container"><img src="images/smallworld5.jpg" alt="Misc Comic 3"
-                                class="portfolio-image"></div>
+                    <a href="/images/comics-fishing.webp" class="comic-card lightbox-trigger">
+                        <div class="comic-preview">
+                            <img src="/images/comics-fishing.webp" alt="Fishing" loading="lazy">
+                            <div class="comic-overlay">
+                                <span class="strip-num">#2</span>
+                                <i class="fas fa-expand-alt"></i>
+                            </div>
+                        </div>
+                        <div class="comic-info">
+                            <h3>Fishing</h3>
+                            <span class="comic-date">Mar 2024</span>
+                        </div>
                     </a>
                 </div>
             </section>
@@ -1174,132 +2190,227 @@
     <template id="tpl-animations-stick">
         <h1 class="hero-name" style="font-size: 3.5rem; text-align: center; margin-bottom: 3rem; text-transform: none;">
             Stick Animations</h1>
-        <div class="portfolio-grid">
-            <a href="#" class="portfolio-card video-trigger" data-video="https://www.youtube.com/watch?v=R7UON6Z_iRQ">
-                <div class="card-image-container">
-                    <img src="images/ninjaarena.jpg" alt="Stick Ninja Battle" class="portfolio-image">
-                    <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
-                </div>
-                <div class="card-content">
-                    <h3 class="portfolio-title">Stick Ninja Duel</h3>
-                </div>
-            </a>
-            <a href="#" class="portfolio-card video-trigger" data-video="https://www.youtube.com/watch?v=J_8S_h8l_7k">
-                <div class="card-image-container">
-                    <img src="images/ashesofveridian.jpg" alt="Ashes of Veridian" class="portfolio-image">
-                    <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
-                </div>
-                <div class="card-content">
-                    <h3 class="portfolio-title">Ashes of Veridian</h3>
-                </div>
-            </a>
+        <div class="video-showcase">
+            <div class="showcase-player">
+                <iframe src="https://www.youtube.com/embed/8Ros9ZS53ls" title="Cartoon Compilation - Animated Shorts" frameborder="0" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <p class="showcase-now-title">Cartoon Compilation - Animated Shorts</p>
+            <div class="showcase-thumbs">
+                <button type="button" class="showcase-thumb is-playing" data-embed="https://www.youtube.com/embed/8Ros9ZS53ls" data-title="Cartoon Compilation - Animated Shorts">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/8Ros9ZS53ls/maxresdefault.jpg" alt="Cartoon Compilation - Animated Shorts" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Cartoon Compilation - Animated Shorts</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/lN4q30wzfIo" data-title="Simon Says">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/lN4q30wzfIo/maxresdefault.jpg" alt="Simon Says" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Simon Says</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/GvFH0-7LMFc" data-title="The Man, The Woman, and The Donkey">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/GvFH0-7LMFc/maxresdefault.jpg" alt="The Man, The Woman, and The Donkey" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">The Man, The Woman, and The Donkey</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/yD7JKJEjGCY" data-title="The Man, the Woman, and the Donkey (Extended Cut)">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/yD7JKJEjGCY/maxresdefault.jpg" alt="The Man, the Woman, and the Donkey (Extended Cut)" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">The Man, the Woman, and the Donkey (Extended Cut)</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/NAOvn0XvwAY" data-title="Sora's Stick Animation Collection #1">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/NAOvn0XvwAY/maxresdefault.jpg" alt="Sora's Stick Animation Collection #1" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Sora's Stick Animation Collection #1</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/j4XdbNuFd5k" data-title="Sora's Stick Animation Collection #2">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/j4XdbNuFd5k/maxresdefault.jpg" alt="Sora's Stick Animation Collection #2" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Sora's Stick Animation Collection #2</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/rTHMlj_bH5E" data-title="Simon Says - Extended Cut">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/rTHMlj_bH5E/maxresdefault.jpg" alt="Simon Says - Extended Cut" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Simon Says - Extended Cut</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/Y_BMT4SUezk" data-title="Day in the Life of a Theme Park Worker - Trailer">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/Y_BMT4SUezk/maxresdefault.jpg" alt="Day in the Life of a Theme Park Worker - Trailer" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Day in the Life of a Theme Park Worker - Trailer</span>
+                </button>
+            </div>
         </div>
-    </template>
+</template>
 
     <!-- ANIMATIONS: COSTCO -->
     <template id="tpl-animations-costco">
         <h1 class="hero-name" style="font-size: 3.5rem; text-align: center; margin-bottom: 3rem; text-transform: none;">
-            Costco Series</h1>
-        <div class="portfolio-grid">
-            <div class="portfolio-card empty-card">
-                <div class="card-content text-center"
-                    style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
-                    <i class="fas fa-shopping-cart"
-                        style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
-                    <h3 class="portfolio-title">Episode 1 Coming Soon</h3>
-                    <p class="portfolio-description" style="color: var(--text-muted);">Stay tuned for the premiere.</p>
-                </div>
+            Day in the Life of a Costco Worker</h1>
+        <div class="video-showcase">
+            <div class="showcase-player">
+                <iframe src="https://player.vimeo.com/video/863769378" title="Episodes 1-8" frameborder="0" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <p class="showcase-now-title">Episodes 1-8</p>
+            <div class="showcase-thumbs">
+                <button type="button" class="showcase-thumb is-playing" data-embed="https://player.vimeo.com/video/863769378" data-title="Episodes 1-8">
+                    <span class="thumb-media"><img src="https://i.vimeocdn.com/video/1723073020-4a3fafa93aea693c64b3f0f010ff96d6442423b43574167e2d6b85987acadf53-d_295x166?region=us" alt="Episodes 1-8" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Episodes 1-8</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/yl-BdUKEmFA" data-title="Episodes 9-12">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/yl-BdUKEmFA/maxresdefault.jpg" alt="Episodes 9-12" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Episodes 9-12</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/oceDwha_j3I" data-title="Ep. 1 (Alternate Ending)">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/oceDwha_j3I/maxresdefault.jpg" alt="Ep. 1 (Alternate Ending)" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Ep. 1 (Alternate Ending)</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/UrWHSv7Mf7Q" data-title="Ep. 8 (Alternate Ending)">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/UrWHSv7Mf7Q/maxresdefault.jpg" alt="Ep. 8 (Alternate Ending)" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Ep. 8 (Alternate Ending)</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/sH8xBbNXnm8" data-title="Ep. 1-5 (Censored Versions)">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/sH8xBbNXnm8/maxresdefault.jpg" alt="Ep. 1-5 (Censored Versions)" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Ep. 1-5 (Censored Versions)</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/h-0D-rGhAhA" data-title="Rough Drafts Compilation 1">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/h-0D-rGhAhA/maxresdefault.jpg" alt="Rough Drafts Compilation 1" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Rough Drafts Compilation 1</span>
+                </button>
             </div>
         </div>
-    </template>
+</template>
 
     <!-- ANIMATIONS: 2D -->
     <template id="tpl-animations-2d">
         <h1 class="hero-name" style="font-size: 3.5rem; text-align: center; margin-bottom: 3rem; text-transform: none;">
-            2D Animations</h1>
-        <div class="portfolio-grid">
-            <a href="#" class="portfolio-card video-trigger" data-video="https://www.youtube.com/watch?v=5ljmrYM_QV0">
-                <div class="card-image-container">
-                    <img src="images/yoinktheking_anim.gif" alt="Yoink the King Animation" class="portfolio-image">
-                    <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
-                </div>
-                <div class="card-content">
-                    <h3 class="portfolio-title">Yoink the King Trailer</h3>
-                </div>
-            </a>
+            Animations</h1>
+        <div class="video-showcase">
+            <div class="showcase-player">
+                <iframe src="https://www.youtube.com/embed/EpdP7DglHfw" title="Comptine D'un Autre Ete - The Duel" frameborder="0" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <p class="showcase-now-title">Comptine D'un Autre Ete - The Duel</p>
+            <div class="showcase-thumbs">
+                <button type="button" class="showcase-thumb is-playing" data-embed="https://www.youtube.com/embed/EpdP7DglHfw" data-title="Comptine D'un Autre Ete - The Duel">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/EpdP7DglHfw/maxresdefault.jpg" alt="Comptine D'un Autre Ete - The Duel" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Comptine D'un Autre Ete - The Duel</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://player.vimeo.com/video/946099115" data-title="Nara's Journey - Jin's Arrows">
+                    <span class="thumb-media"><img src="/images/jins-arrows-thumb.jpg" alt="Nara's Journey - Jin's Arrows" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Nara's Journey - Jin's Arrows</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://player.vimeo.com/video/946099045" data-title="Nara's Journey - Step Away From The Door">
+                    <span class="thumb-media"><img src="https://i.vimeocdn.com/video/1851983149-5e08d9dea62f5df0322829ff9b25740af810d7bf58fc1e4b8d7c70de5a039579-d_295x166?region=us" alt="Nara's Journey - Step Away From The Door" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Nara's Journey - Step Away From The Door</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://player.vimeo.com/video/946099002" data-title="Nara's Journey - How The Hell">
+                    <span class="thumb-media"><img src="https://i.vimeocdn.com/video/1851983044-98d7f850d831ef0713200023d5a6b95a6ea64989a75081294f731cd7cd9e7220-d_295x166?region=us" alt="Nara's Journey - How The Hell" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Nara's Journey - How The Hell</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/Fg46tasM1EI" data-title="The Heist - Animated Short">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/Fg46tasM1EI/maxresdefault.jpg" alt="The Heist - Animated Short" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">The Heist - Animated Short</span>
+                </button>
+            </div>
         </div>
-    </template>
+</template>
 
     <!-- ANIMATIONS: MISC -->
     <template id="tpl-animations-misc">
         <h1 class="hero-name" style="font-size: 3.5rem; text-align: center; margin-bottom: 3rem; text-transform: none;">
             Misc Animations</h1>
-        <div class="portfolio-grid">
-            <a href="#" class="portfolio-card video-trigger" data-video="https://www.youtube.com/watch?v=J_8S_h8l_7k">
-                <div class="card-image-container">
-                    <img src="images/ashesofveridian.jpg" alt="Misc Animation 1" class="portfolio-image">
-                    <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
-                </div>
-                <div class="card-content">
-                    <h3 class="portfolio-title">Archived Project</h3>
-                </div>
-            </a>
+        <div class="video-showcase">
+            <div class="showcase-player">
+                <iframe src="https://www.youtube.com/embed/zAr3p59q3BM" title="Ding Dong Ditch" frameborder="0" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <p class="showcase-now-title">Ding Dong Ditch</p>
+            <div class="showcase-thumbs">
+                <button type="button" class="showcase-thumb is-playing" data-embed="https://www.youtube.com/embed/zAr3p59q3BM" data-title="Ding Dong Ditch">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/zAr3p59q3BM/maxresdefault.jpg" alt="Ding Dong Ditch" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Ding Dong Ditch</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/JybU8VgLZTc" data-title="The Tornado (2017)">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/JybU8VgLZTc/maxresdefault.jpg" alt="The Tornado (2017)" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">The Tornado (2017)</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/mF8JnM4ja3c" data-title="Why Did The Chicken Cross The Road?">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/mF8JnM4ja3c/maxresdefault.jpg" alt="Why Did The Chicken Cross The Road?" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Why Did The Chicken Cross The Road?</span>
+                </button>
+                <button type="button" class="showcase-thumb" data-embed="https://www.youtube.com/embed/3_v2mGCdp0o" data-title="Animation Exercise - Paper Drop">
+                    <span class="thumb-media"><img src="https://i.ytimg.com/vi/3_v2mGCdp0o/maxresdefault.jpg" alt="Animation Exercise - Paper Drop" loading="lazy"><span class="now-playing-badge">Now Playing</span></span>
+                    <span class="thumb-title">Animation Exercise - Paper Drop</span>
+                </button>
+            </div>
         </div>
-    </template>
+</template>
 
     <!-- ABOUT TEMPLATE -->
     <template id="tpl-about">
         <section class="about-section portfolio-section">
             <h1 class="hero-name"
-                style="font-size: 3.5rem; text-align: center; margin-bottom: 3rem; text-transform: none;">About Me</h1>
+                style="font-size: 3.5rem; text-align: center; margin-bottom: 1.25rem; text-transform: none;">About Me</h1>
 
             <div class="about-container">
                 <div class="about-image-column">
                     <div class="about-avatar">
-                        <img src="images/logo.png" alt="Sora Ngin Profile Picture">
-                    </div>
-                    <div class="resume-download">
-                        <a href="resume.pdf" class="custom-donate-btn resume-btn" target="_blank"
-                            rel="noopener noreferrer">
-                            <i class="fas fa-file-download"></i> Download Resume
-                        </a>
+                        <img src="/images/logo.png" alt="Sora Entertainment logo">
                     </div>
                 </div>
 
                 <div class="about-content-column">
                     <h2>Hi, I'm Sora Ngin</h2>
-                    <p class="about-bio">I'm a passionate animator, game developer, and illustrator dedicated to
-                        bringing dynamic characters and stories to life. With a strong background in both 2D animation
-                        and interactive game design, I strive to create engaging experiences that blend exciting action
-                        with memorable artistry.</p>
-                    <p class="about-bio">Whether I'm animating stick-figure showdowns, designing intricate pixel art for
-                        retro-inspired RPGs, or creating detailed concept illustrations, my focus is always on
-                        delivering high-quality, entertaining content.</p>
+                    <p class="about-bio">I'm an animator, game developer, and illustrator bringing dynamic characters and stories to life — from stick-figure showdowns and pixel art for retro-inspired RPGs to detailed concept illustrations, always focused on high-quality, entertaining work.</p>
 
-                    <div class="skills-container">
-                        <div class="skill-group">
-                            <h3><i class="fas fa-magic"></i> Animation & Art</h3>
-                            <ul>
-                                <li>2D Frame-by-Frame Animation</li>
-                                <li>Character Design & Concept Art</li>
-                                <li>Pixel Art & Sprite Creation</li>
-                                <li>Storyboarding</li>
-                            </ul>
+                                    </div>
+            </div>
+        
+            <div class="work-with-me">
+            <h2>Work With Me</h2>
+            <p>I'm available for freelance and contract work: 2D animation, illustration, and comic book coloring. If you have a project in mind, email me and tell me about it.</p>
+            <a class="cta-button" href="mailto:sorangin@gmail.com">sorangin@gmail.com</a>
+        </div>
+        <div class="comic-resume">
+                <h2 class="comic-resume-title">Resume</h2>
+                <div class="comic-stage">
+                    <div class="comic-book" data-state="0" role="button" tabindex="0"
+                        aria-label="Comic book resume - click to turn the page" title="Click to turn the page">
+                        <div class="book-shadow"></div>
+                        <div class="comic-spine"></div>
+<div class="comic-leaf leaf-cover">
+                            <div class="seg seg-a">
+                                <div class="mini-face mini-front">
+                                    <img class="slice w2 o0" src="/images/resume1.webp"
+                                        alt="Comic resume front cover - The Adventures of Sora Ngin">
+                                </div>
+                                <div class="mini-face mini-back">
+                                    <img class="slice w4 o1" src="/images/resume2.webp" alt="" aria-hidden="true">
+                                </div>
+                                <div class="seg seg-b">
+                                    <div class="mini-face mini-front">
+                                        <img class="slice w2 o1" src="/images/resume1.webp" alt="" aria-hidden="true">
+                                    </div>
+                                    <div class="mini-face mini-back">
+                                        <img class="slice w4 o0" src="/images/resume2.webp" alt="" aria-hidden="true">
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="skill-group">
-                            <h3><i class="fas fa-code"></i> Game Development</h3>
-                            <ul>
-                                <li>Game Design & Mechanics</li>
-                                <li>JavaScript / HTML5 / CSS</li>
-                                <li>C# & Unity</li>
-                                <li>UI/UX Design for Games</li>
-                            </ul>
+                        <div class="comic-leaf leaf-last">
+                            <div class="seg seg-a">
+                                <div class="mini-face mini-front">
+                                    <img class="slice w4 o2" src="/images/resume2.webp" alt="Comic resume inside pages - the legend and the skills list">
+                                </div>
+                                <div class="mini-face mini-back">
+                                    <img class="slice w2 o1" src="/images/resume3.webp"
+                                        alt="Comic resume back cover - Animator and Illustrator from California, contact details">
+                                </div>
+                                <div class="seg seg-b">
+                                    <div class="mini-face mini-front">
+                                        <img class="slice w4 o3" src="/images/resume2.webp" alt="" aria-hidden="true">
+                                    </div>
+                                    <div class="mini-face mini-back">
+                                        <img class="slice w2 o0" src="/images/resume3.webp" alt="" aria-hidden="true">
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
+                <p class="comic-hint">Click the comic to open it</p>
             </div>
         </section>
     </template>
+
 
     <script src="script.js"></script>
 </body>

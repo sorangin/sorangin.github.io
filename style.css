@@ -51,6 +51,7 @@ body {
     overflow-x: hidden;
     overflow-x: clip;
     position: relative; /* For noise overlay */
+    padding-top: var(--header-height); /* Reserve space for the fixed header */
 }
 
 /* Subtle Noise Overlay */
@@ -69,8 +70,10 @@ body {
 .site-header {
     background-color: rgba(31, 32, 40, 0.85);
     backdrop-filter: blur(10px);
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
     width: 100%;
     height: var(--header-height);
     z-index: 1000;
@@ -660,7 +663,7 @@ body {
 
 .game-detail-page .screenshot-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: calc(var(--base-spacing) * 1.25);
 }
 .game-detail-page .screenshot-grid img {
@@ -931,7 +934,7 @@ body {
 .animations-section-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 3rem;
+    gap: 1.25rem;
     align-items: start;
 }
 
@@ -939,10 +942,25 @@ body {
     display: none;
 }
 
+.animations-section-grid .portfolio-section {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.animations-section-grid .section-title {
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
+    margin-bottom: calc(var(--base-spacing) * 0.25);
+    line-height: 1.2;
+    min-height: calc(2.4em + (var(--base-spacing) * 0.5));
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
 @media (max-width: 992px) {
     .animations-section-grid {
         grid-template-columns: 1fr;
-        gap: 1.5rem;
+        gap: 1.25rem;
     }
 }
 
@@ -1259,21 +1277,8 @@ body {
     gap: 2rem;
 }
 
-.header-social-links {
-    display: flex;
-    gap: 1rem;
-}
 
-.header-social-links a {
-    color: var(--text-muted);
-    font-size: 1.4rem;
-    transition: color 0.3s ease, transform 0.3s ease;
-}
 
-.header-social-links a:hover {
-    color: var(--accent-color);
-    transform: translateY(-2px);
-}
 
 .section-title-link {
     text-decoration: none;
@@ -1458,24 +1463,19 @@ body {
 }
 
 
-/* Comic Library Styles */
+/* Comic Library Styles - minimal feed: strips full-width at natural size, small caption beneath */
 .comics-container {
-    max-width: 1200px;
+    max-width: 900px;
     margin: 0 auto;
     padding: 0 20px;
 }
 
 .comic-series {
-    margin-bottom: 5rem;
+    margin-bottom: 4.5rem;
 }
 
 .series-header {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
     margin-bottom: 2rem;
-    border-bottom: 1px solid var(--border-color);
-    padding-bottom: 1rem;
 }
 
 .series-tag {
@@ -1492,123 +1492,62 @@ body {
 .comic-feed {
     display: flex;
     flex-direction: column;
-    gap: 2.5rem;
+    gap: 3.5rem;
 }
 
 .comic-card {
-    display: flex;
-    background: var(--card-background);
-    border-radius: var(--border-radius);
-    overflow: hidden;
+    display: block;
     text-decoration: none;
-    border: 1px solid var(--border-color);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.comic-card:hover {
-    transform: translateX(10px);
-    border-color: var(--accent-color);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
 }
 
 .comic-preview {
-    width: 400px;
-    height: 250px;
-    position: relative;
-    overflow: hidden;
-    flex-shrink: 0;
+    width: 100%;
 }
 
 .comic-preview img {
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.5s ease;
-}
-
-.comic-card:hover .comic-preview img {
-    transform: scale(1.05);
-}
-
-.comic-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,0.4);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 1.5rem;
-    opacity: 0;
+    height: auto;
     transition: opacity 0.3s ease;
 }
 
-.comic-card:hover .comic-overlay {
-    opacity: 1;
+.comic-card:hover .comic-preview img {
+    opacity: 0.93;
 }
 
-.strip-num {
-    background: var(--accent-color);
-    color: var(--background-color);
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    font-weight: 700;
-}
-
-.comic-overlay i {
-    font-size: 1.5rem;
-    color: white;
-    align-self: flex-end;
+.comic-overlay {
+    display: none;
 }
 
 .comic-info {
-    padding: 2rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    flex-grow: 1;
+    margin-top: 0.7rem;
+    text-align: center;
 }
 
 .comic-info h3 {
-    font-family: var(--font-display);
-    font-size: 1.8rem;
-    color: var(--text-color);
-    margin-bottom: 0.5rem;
+    display: inline;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--text-muted);
     transition: color 0.3s ease;
 }
 
 .comic-card:hover .comic-info h3 {
-    color: var(--accent-color);
+    color: var(--text-color);
 }
 
 .comic-date {
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-size: 0.8rem;
+    margin-left: 0.5rem;
+    opacity: 0.75;
 }
 
 .comic-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 2rem;
-}
-
-@media (max-width: 768px) {
-    .comic-card {
-        flex-direction: column;
-    }
-    .comic-preview {
-        width: 100%;
-        height: 200px;
-    }
-    .comic-info {
-        padding: 1.5rem;
-    }
-    .comic-info h3 {
-        font-size: 1.5rem;
-    }
 }
 
 /* === Mobile Menu Styles === */
@@ -1641,19 +1580,20 @@ body {
 
     .mobile-nav-container {
         position: fixed;
-        top: 0;
-        right: 0;
-        width: 80%;
-        max-width: 400px;
-        height: 100vh;
-        height: 100dvh;
+        top: calc(var(--header-height) + 8px);
+        right: 8px;
+        width: max-content;
+        max-width: calc(100vw - 16px);
+        max-height: calc(100dvh - var(--header-height) - 24px);
         background-color: var(--card-background);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
         flex-direction: column;
         justify-content: flex-start;
         align-items: flex-start;
-        padding: 80px 20px calc(20px + env(safe-area-inset-bottom)) 20px;
-        box-shadow: -5px 0 30px rgba(0, 0, 0, 0.5);
-        transform: translateX(100%);
+        padding: 16px 20px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+        transform: translateX(calc(100% + 16px));
         visibility: hidden;
         transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.4s;
         z-index: 1001;
@@ -1674,7 +1614,7 @@ body {
         flex-direction: column;
         align-items: flex-start;
         width: 100%;
-        margin-top: 20px;
+        margin-top: 10px;
     }
 
     .main-nav a, 
@@ -1685,11 +1625,6 @@ body {
         width: 100%;
     }
 
-    .header-social-links {
-        margin-bottom: 20px;
-        justify-content: flex-start;
-        width: 100%;
-    }
 
     .dropdown-menu {
         position: static;
@@ -1706,6 +1641,14 @@ body {
     .has-dropdown:hover .dropdown-menu,
     .has-dropdown:focus-within .dropdown-menu {
         display: block;
+    }
+
+    .has-dropdown.open .dropdown-menu {
+        display: block;
+    }
+
+    .has-dropdown.open .dropdown-icon {
+        transform: rotate(180deg);
     }
 }
 
@@ -1914,3 +1857,859 @@ body {
         position: static;
     }
 }
+
+/* --- Comic Book Resume (About page) --- */
+.comic-resume {
+    margin-top: 2rem;
+    text-align: center;
+}
+
+.comic-resume-title {
+    font-family: var(--font-display);
+    color: var(--accent-color);
+    margin-bottom: 1.25rem;
+}
+
+.comic-stage {
+    max-width: 880px;
+    margin: 0 auto;
+    aspect-ratio: 1920 / 1484;
+    perspective: 2400px;
+}
+
+.comic-book {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.8s ease;
+}
+
+.comic-book[data-state="0"] {
+    transform: translateX(-25%);
+}
+
+.comic-book[data-state="2"] {
+    transform: translateX(25%);
+}
+
+.comic-book.book-flip {
+    animation: bookFlip 0.5s ease;
+}
+
+@keyframes bookFlip {
+    0% { transform: translateX(25%) rotateY(0deg); }
+    45% { transform: translateX(0%) rotateY(-86deg); }
+    55% { transform: translateX(0%) rotateY(-86deg); }
+    100% { transform: translateX(-25%) rotateY(0deg); }
+}
+
+.comic-book.no-anim .comic-leaf,
+.comic-book.no-anim .book-shadow {
+    transition: none !important;
+}
+
+.book-shadow {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    border-radius: 4px;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+    transition: left 0.8s ease, width 0.8s ease;
+}
+
+.comic-book[data-state="1"] .book-shadow {
+    left: 0;
+    width: 100%;
+}
+
+.comic-book[data-state="2"] .book-shadow {
+    left: 0;
+    width: 50%;
+}
+
+.comic-spine {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent 46%, rgba(0, 0, 0, 0.28) 50%, transparent 54%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.comic-book[data-state="1"] .comic-spine {
+    opacity: 1;
+}
+
+.comic-leaf {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 0.8s cubic-bezier(0.25, 0.6, 0.3, 1), visibility 0s 0s;
+}
+
+.leaf-cover {
+    z-index: 2;
+}
+
+.leaf-last {
+    z-index: 3;
+}
+
+.comic-book[data-state="0"] .leaf-last {
+    visibility: hidden;
+    transition: transform 0.8s cubic-bezier(0.25, 0.6, 0.3, 1), visibility 0s 0.8s;
+}
+
+.comic-leaf.flipped {
+    transform: rotateY(-180deg);
+}
+
+.seg {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    transform-style: preserve-3d;
+}
+
+.seg-a {
+    left: 0;
+    width: 50%;
+}
+
+.seg-b {
+    left: calc(100% - 1px);
+    width: 100%;
+    transform-origin: left center;
+    transition: transform 0.35s ease;
+}
+
+.mini-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.seg-a .mini-face {
+    border-radius: 4px 0 0 4px;
+}
+
+.seg-b .mini-face {
+    border-radius: 0 4px 4px 0;
+}
+
+.mini-back {
+    transform: rotateY(180deg);
+}
+
+.mini-face img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mini-face img.slice {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    max-width: none;
+}
+
+.mini-face img.w2 {
+    width: 200%;
+}
+
+.mini-face img.w4 {
+    width: 400%;
+}
+
+.mini-face img.o0 {
+    left: 0;
+}
+
+.mini-face img.o1 {
+    left: -100%;
+}
+
+.mini-face img.o2 {
+    left: -200%;
+}
+
+.mini-face img.o3 {
+    left: -300%;
+}
+
+.comic-leaf.turning .seg-b {
+    animation: segBend 0.8s cubic-bezier(0.25, 0.6, 0.3, 1);
+}
+
+.comic-leaf.turning.closing .seg-b {
+    animation-name: segBendBack;
+}
+
+@keyframes segBend {
+    0%, 100% { transform: rotateY(0deg); }
+    50% { transform: rotateY(20deg); }
+}
+
+@keyframes segBendBack {
+    0%, 100% { transform: rotateY(0deg); }
+    50% { transform: rotateY(-20deg); }
+}
+
+.comic-leaf.turning .mini-face img {
+    animation: pageShade 0.8s ease;
+}
+
+@keyframes pageShade {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(0.8); }
+}
+
+.comic-hint {
+    margin-top: 1rem;
+    opacity: 0.75;
+    font-size: 0.95rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .comic-book[data-state="0"]:hover .leaf-cover {
+        transform: rotateY(-16deg);
+        transition-duration: 0.35s;
+    }
+
+    .comic-book[data-state="0"]:hover .leaf-cover .seg-b {
+        transform: rotateY(10deg);
+    }
+
+    .comic-book[data-state="1"]:hover .leaf-last {
+        transform: rotateY(-12deg);
+        transition-duration: 0.35s;
+    }
+
+    .comic-book[data-state="2"]:hover .leaf-last.flipped {
+        transform: rotateY(-164deg);
+        transition-duration: 0.35s;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comic-book,
+    .comic-leaf,
+    .seg-b {
+        transition: none;
+    }
+
+    .comic-book.book-flip,
+    .comic-leaf.turning .seg-b,
+    .comic-leaf.turning .mini-face img {
+        animation: none;
+    }
+}
+
+/* Home feature cards that show full artwork (Illustrations & Comics):
+   natural aspect ratio, never cropped */
+.card-image-container.natural {
+    aspect-ratio: auto;
+}
+
+.card-image-container.natural .portfolio-image {
+    height: auto;
+    object-fit: initial;
+}
+
+/* Touch devices have no hover: keep portfolio card titles visible instead of slid away */
+@media (hover: none) {
+    .portfolio-card .card-content {
+        transform: none;
+    }
+}
+
+/* Modal close buttons: pin to the screen corner with a solid tap target.
+   The old rule floated the x 40px above the modal box, which put it off the
+   top of the screen for tall images and comics on phones - no way out. */
+.modal-close {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    right: 12px;
+    z-index: 10001;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(15, 15, 20, 0.78);
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* === Lightbox, modernized: image first === */
+.image-modal-container {
+    flex-direction: column;
+    align-items: center;
+}
+.lightbox-main {
+    width: 100%;
+}
+@media (max-width: 768px) {
+    .image-modal-container {
+        width: 100%;
+        max-width: 100vw;
+        max-height: 100dvh;
+    }
+    .lightbox-main {
+        gap: 0;
+    }
+    .lightbox-image-wrapper {
+        width: 100%;
+        max-height: 74dvh;
+    }
+    .lightbox-image-wrapper img {
+        width: 100%;
+        max-height: 74dvh;
+    }
+    /* Arrows float over the image edges instead of sitting beside it,
+       so the picture gets the full width of the screen */
+    .lightbox-nav-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 38px;
+        height: 38px;
+        font-size: 0.95rem;
+        z-index: 20;
+        background: rgba(12, 12, 16, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #fff;
+    }
+    .lightbox-nav-btn:hover {
+        transform: translateY(-50%) scale(1.08);
+    }
+    .lightbox-nav-btn.prev-btn { left: 8px; }
+    .lightbox-nav-btn.next-btn { right: 8px; }
+    .lightbox-thumbnails {
+        padding: 10px 4px;
+        gap: 8px;
+    }
+    .thumb-item {
+        width: 46px;
+        height: 46px;
+    }
+}
+
+/* === Viewer polish: aligned thumbnails, unmistakable highlight, caption === */
+.lightbox-thumbnails {
+    justify-content: flex-start;
+    scroll-behavior: smooth;
+}
+/* Centre the strip when it fits, without breaking scrolling when it overflows */
+.lightbox-thumbnails > :first-child { margin-left: auto; }
+.lightbox-thumbnails > :last-child { margin-right: auto; }
+.thumb-item {
+    opacity: 0.45;
+    flex-shrink: 0;
+}
+/* The current image's thumbnail: full brightness and a ring - and it stays
+   in line with the others (the old style also lifted and scaled it) */
+.thumb-item.active {
+    opacity: 1;
+    transform: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 1px var(--accent-color), 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.lightbox-meta {
+    text-align: center;
+    padding: 12px 16px 0;
+}
+#lightbox-caption {
+    color: #f2f2f2;
+    font-size: 1rem;
+    font-weight: 500;
+}
+#lightbox-counter {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    margin-top: 2px;
+}
+/* Single-image galleries: no arrows or thumbnail strip needed */
+#image-lightbox.single .lightbox-nav-btn,
+#image-lightbox.single .lightbox-thumbnails {
+    display: none;
+}
+
+/* === Site-wide intuitiveness pass === */
+/* "Download Demo (Coming Soon)" is not a link - stop it acting clickable */
+.cta-button.disabled {
+    pointer-events: none;
+}
+/* Back-to-top hides while the footer is on screen (JS toggles the class) */
+#back-to-top.show.footer-hide {
+    opacity: 0;
+    visibility: hidden;
+}
+/* About avatar is the wide logo - show it whole inside the circle
+   instead of cropping the edges of the wordmark off */
+.about-avatar img {
+    object-fit: contain;
+    padding: 22px;
+    box-sizing: border-box;
+}
+/* Games page: whole screenshots, not cropped to 16:9 - in-game UI
+   along the edges (health bars etc.) was getting sliced off */
+.game-section .card-image-container {
+    background: #0c0c0f;
+}
+.game-section .card-image-container img {
+    object-fit: contain;
+}
+
+
+/* Social row: center all six icons on one line; brand SVGs carry their own sizes */
+
+
+
+/* Home fixes: no underlines under the header social icons (the anchors
+   never opted out of the default link underline); the Illustrations row
+   gets one uniform 3:2 box with whole artwork fitted inside, so the
+   portrait piece shrinks to the same margins as the landscape ones;
+   home Comics grid is 2x2 on desktop */
+
+#illustrations .card-image-container.natural {
+    aspect-ratio: 3 / 2;
+}
+#illustrations .card-image-container.natural .portfolio-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+@media (min-width: 769px) {
+    #comics .portfolio-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Illustrations, take two: NO aspect-ratio box at all. The three pieces
+   share one height and keep their natural widths; the card chrome
+   (background + shadow) comes off so nothing frames them. */
+#illustrations .portfolio-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+}
+#illustrations .portfolio-card {
+    flex: 0 1 auto;
+    background-color: transparent;
+    box-shadow: none;
+}
+#illustrations .card-image-container.natural {
+    aspect-ratio: auto;
+    height: 260px;
+    width: fit-content;
+    margin: 0 auto;
+}
+#illustrations .card-image-container.natural .portfolio-image {
+    width: auto;
+    height: 100%;
+    object-fit: contain;
+}
+@media (max-width: 768px) {
+    #illustrations .portfolio-grid {
+        flex-direction: column;
+        align-items: center;
+    }
+    #illustrations .card-image-container.natural {
+        height: auto;
+        width: 100%;
+    }
+    #illustrations .card-image-container.natural .portfolio-image {
+        width: 100%;
+        height: auto;
+    }
+}
+/* Header social icons in their brand colors, readable at a glance */
+.footer-social-links a[href*="youtube.com"] { color: #FF0000; }
+.footer-social-links a[href*="facebook.com"] { color: #1877F2; }
+.footer-social-links a[href*="tiktok.com"] { color: #FFFFFF; }
+.footer-social-links a[href*="instagram.com"] { color: #E1306C; }
+.footer-social-links a[href*="ko-fi.com"] { color: #00B9FE; }
+
+/* Same no-box system for home Comics and Games: no outer box or shadow,
+   one shared height, every image at its natural proportional width.
+   (Supersedes the home Comics 2x2 grid from the desktop-fixes pass.) */
+#comics .portfolio-grid,
+#games .portfolio-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+}
+#comics .portfolio-card,
+#games .portfolio-card {
+    flex: 0 1 auto;
+    background-color: transparent;
+    box-shadow: none;
+}
+#comics .card-image-container,
+#games .card-image-container {
+    aspect-ratio: auto;
+    height: 260px;
+    width: fit-content;
+    margin: 0 auto;
+}
+#comics .card-image-container .portfolio-image,
+#games .card-image-container .portfolio-image {
+    width: auto;
+    height: 100%;
+    object-fit: contain;
+}
+@media (max-width: 768px) {
+    #comics .portfolio-grid,
+    #games .portfolio-grid {
+        flex-direction: column;
+        align-items: center;
+    }
+    #comics .card-image-container,
+    #games .card-image-container {
+        height: auto;
+        width: 100%;
+    }
+    #comics .card-image-container .portfolio-image,
+    #games .card-image-container .portfolio-image {
+        width: 100%;
+        height: auto;
+    }
+}
+
+/* Home Animations joins the no-box system with GIF cards; per-section
+   heights tuned so Comics fits two per row and Games fits one row
+   at desktop width */
+#animation .portfolio-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+}
+#animation .portfolio-card {
+    flex: 0 1 auto;
+    background-color: transparent;
+    box-shadow: none;
+}
+#animation .card-image-container {
+    aspect-ratio: auto;
+    height: 200px;
+    width: fit-content;
+    margin: 0 auto;
+}
+#animation .card-image-container .portfolio-image {
+    width: auto;
+    height: 100%;
+    object-fit: contain;
+}
+#comics .card-image-container {
+    height: 170px;
+}
+#games .card-image-container {
+    height: 190px;
+}
+@media (max-width: 768px) {
+    #animation .portfolio-grid {
+        flex-direction: column;
+        align-items: center;
+    }
+    #animation .card-image-container {
+        height: auto;
+        width: 100%;
+    }
+    #animation .card-image-container .portfolio-image {
+        width: 100%;
+        height: auto;
+    }
+    #comics .card-image-container,
+    #games .card-image-container {
+        height: auto;
+    }
+}
+
+/* Home showcase rows, Wix look (Sora, 2026-11-15): deeper rounded
+   corners and tighter gaps between cards */
+#animation .portfolio-grid,
+#illustrations .portfolio-grid,
+#comics .portfolio-grid,
+#games .portfolio-grid {
+    gap: 10px;
+}
+#animation .portfolio-card,
+#illustrations .portfolio-card,
+#comics .portfolio-card,
+#games .portfolio-card {
+    border-radius: 16px;
+}
+#animation .card-image-container,
+#illustrations .card-image-container,
+#comics .card-image-container,
+#games .card-image-container {
+    border-radius: 16px;
+}
+
+/* Animations pages: Wix-style video showcase. One big player on top,
+   thumbnail strip below; clicking a thumbnail swaps the player in place. */
+.video-showcase {
+    max-width: 940px;
+    margin: 0 auto;
+}
+.showcase-player {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 16px;
+    overflow: hidden;
+}
+.showcase-player iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+.showcase-now-title {
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    margin: 1rem 0 1.5rem;
+    color: var(--text-color);
+}
+.showcase-thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+.showcase-thumb {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+}
+.thumb-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+}
+.thumb-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.now-playing-badge {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+.showcase-thumb.is-playing .now-playing-badge {
+    display: flex;
+}
+.thumb-title {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--text-color);
+    font-size: 0.95rem;
+}
+.hub-media {
+    border-radius: 16px;
+}
+.hub-gallery {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-top: 3rem;
+}
+.hub-gallery video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 16px;
+}
+.hub-gallery video {
+    cursor: pointer;
+}
+.hub-lightbox-container {
+    max-width: 900px;
+}
+.thumb-item video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.game-detail-page .screenshot-grid video {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    border-radius: var(--border-radius);
+    border: 2px solid var(--border-color);
+    background-color: var(--card-background);
+    cursor: pointer;
+}
+
+.lightbox-image-wrapper video {
+    max-width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: var(--border-radius);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    transition: opacity 0.2s ease;
+    background: #000;
+}
+
+
+
+
+
+
+
+
+
+
+
+#hub-lightbox-video {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-height: 82vh;
+    border-radius: 12px;
+    background: #000;
+}
+.hub-gallery video.hub-gallery-contain {
+    object-fit: contain;
+    background-color: var(--card-background);
+}
+@media (max-width: 992px) {
+    .hub-gallery {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 768px) {
+    .showcase-thumbs {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Members download gate (Fourthwall Rank 3 and Rank 4) */
+.gate-note {
+    display: block;
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: #9a9a9a;
+}
+.gate-download.unlocked {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+.gate-container {
+    max-width: 440px;
+    width: calc(100% - 2rem);
+}
+.gate-box {
+    padding: 2rem;
+    text-align: center;
+}
+.gate-box h2 {
+    margin-bottom: 0.75rem;
+}
+.gate-box form {
+    display: flex;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0.75rem;
+}
+.gate-box input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid #444;
+    background: #1a1a1a;
+    color: #fff;
+    font: inherit;
+}
+.gate-error {
+    color: #ff7b72;
+    font-size: 0.9rem;
+}
+.gate-join {
+    font-size: 0.9rem;
+    margin-top: 0.75rem;
+}
+
+.gate-modal-note {
+    color: var(--accent-color);
+    font-size: 0.92rem;
+    min-height: 1.2em;
+}
+
+/* Game detail screenshots open the lightbox gallery */
+.game-detail-page .screenshot-grid a.lightbox-trigger { display: block; }
+.game-detail-page .screenshot-grid a.lightbox-trigger img { display: block; }
+
+/* Showcase card titles: reserve exactly two lines so every card aligns the same, one-line titles included */
+.thumb-title { line-height: 1.4; min-height: 2.8em; }
+
+/* Fix list item 1 (Sora, 2026-11-16): the playing showcase cards title turns gold */
+.showcase-thumb.is-playing .thumb-title { color: #FFD700; }
+
+/* Membership page, home strip, Work With Me (2026-11-17) */
+.membership-tiers { display: flex; flex-wrap: wrap; gap: 1.25rem; justify-content: center; margin: 2rem auto; max-width: 1100px; }
+.tier-card { flex: 1 1 260px; max-width: 340px; background: #141419; border: 1px solid #2a2a33; border-radius: 16px; padding: 1.5rem; text-align: left; }
+.tier-card h3 { margin: 0 0 .25rem; font-size: 1.35rem; }
+.tier-price { font-size: 1.6rem; font-weight: 700; color: #FFD700; margin: .25rem 0 1rem; }
+.tier-price span { font-size: .9rem; font-weight: 500; color: #b9b9c4; }
+.tier-card ul { margin: 0 0 1.25rem; padding-left: 1.15rem; line-height: 1.55; }
+.membership-strip { text-align: center; }
+.membership-strip .tier-chips { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin: 1rem 0 1.4rem; }
+.tier-chip { border: 1px solid #2a2a33; background: #141419; border-radius: 999px; padding: .4rem .95rem; font-weight: 600; }
+.work-with-me { max-width: 880px; margin: 3rem auto 0; text-align: center; }
+/* Art gallery hover titles (2026-11-17) */
+.image-overlay.art-overlay { background: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0) 55%); align-items: flex-end; justify-content: flex-start; opacity: 0; transition: opacity 0.25s ease; pointer-events: none; }
+.portfolio-card:hover .image-overlay.art-overlay, .portfolio-card:focus-visible .image-overlay.art-overlay { opacity: 1; }
+.art-overlay-title { color: #fff; font-weight: 600; font-size: 0.95rem; padding: 0.7rem 0.85rem; text-align: left; }
+@media (hover: none) { .image-overlay.art-overlay { opacity: 1; } }
+
+/* Merch section (2026-11-17) */
+.merch-strip { text-align: center; }
+
+/* Hotlinked shop images (2026-11-17) */
+.merch-image { display: block; width: min(420px, 100%); border-radius: 16px; margin: 1rem auto 1.4rem; }
+.tier-badge { display: block; width: 100%; border-radius: 10px; margin-bottom: 1rem; }
+
+/* Low-key footer text links (2026-11-22) */
+.footer-extra-links a { color: var(--text-muted); font-size: 0.9rem; text-decoration: none; transition: color 0.3s ease; }
+.footer-extra-links a:hover { color: var(--accent-color); }
