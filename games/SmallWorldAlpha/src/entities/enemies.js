@@ -1,0 +1,838 @@
+// Small World Enemies: Swordsman, Crimson Berserker, Shadow Archer, Iron Shield Guard, Pyro Mage
+(function () {
+  const Col = window.SWCollision;
+  const Ent = window.SWEntities;
+
+  function getSpriteFrames(name) {
+    return window.SW_ASSETS?.sprites?.[name]?.frames || 1;
+  }
+
+  function bboxDistance(a, b) {
+    const ba = Col.getEntityAABB(a);
+    const bb = Col.getEntityAABB(b);
+    const dx = Math.max(0, bb.left - ba.right, ba.left - bb.right);
+    const dy = Math.max(0, bb.top - ba.bottom, ba.top - bb.bottom);
+    return Math.hypot(dx, dy);
+  }
+
+  class EnemyBase {
+    constructor(x, y, opts) {
+      this.x = x; this.y = y;
+      this.prefix = opts.prefix;
+      this.displayName = opts.displayName || 'Enemy';
+      this.hp = opts.hp;
+      this.maxHp = opts.hp;
+      this.xpReward = opts.xpReward ?? 1;
+      this.hasStandardSet = opts.hasStandardSet !== false;
+      this.sprite = this.spr('R');
+      this.mask = 'sMask';
+      this.imageIndex = 0;
+      this.imageSpeed = 0.3;
+      this.hspeed = 0;
+      this.vspeed = 0;
+      this.gravity = 0;
+      this.attk = 0;
+      this.crush = 0;
+      this.showhp = true;
+      this.prison = 0;
+      this.burn = 0;
+      this.left = 0;
+      this.state = 0;
+      this.death = 0;
+      this.dead = false;
+      this.cooldown = 0;
+      this.alarm1 = -1;
+      this.alarm2 = -1;
+      this.alarm3 = -1;
+      this.alarm4 = -1;
+      this.destroyed = false;
+    }
+
+    spr(suffix) {
+      const candidate = this.prefix + suffix;
+      if (window.SW_ASSETS?.sprites?.[candidate]) return candidate;
+      // Fallback to sESwordsman* for shared hurt/dead/explode/prison/crush/fall frames on reskinned variants
+      return 'sESwordsman' + suffix;
+    }
+
+    setSprite(name, reset = false) {
+      if (this.sprite !== name) {
+        this.sprite = name;
+        if (reset) this.imageIndex = 0;
+        else this.imageIndex %= getSpriteFrames(name);
+      }
+    }
+
+    onLand() {
+      if (this.hp > 0 && !this.prison && !this.crush) {
+        if (this.sprite === this.spr('FallR') || this.sprite === this.spr('JumpR')) this.setSprite(this.spr('R'));
+        if (this.sprite === this.spr('FallL') || this.sprite === this.spr('JumpL')) this.setSprite(this.spr('L'));
+      }
+    }
+
+    findNearestLivingHero(game) {
+      let near = null;
+      let minDist = Infinity;
+      for (const h of game.heroes) {
+        if (h.dead) continue;
+        const d = Math.hypot(h.x - this.x, h.y - this.y);
+        if (d < minDist) {
+          minDist = d;
+          near = h;
+        }
+      }
+      return near;
+    }
+
+    commonPreStep(game) {
+      if (this.sprite.endsWith('R')) this.left = 0;
+      else if (this.sprite.endsWith('L')) this.left = 1;
+
+      if (this.cooldown > 0) this.cooldown -= 1;
+
+      if (this.alarm1 > 0) {
+        this.alarm1 -= 1;
+        if (this.alarm1 === 0) {
+          this.alarm1 = -1;
+          if (this.hp > 0 && !this.prison && !this.crush) {
+            if (this.sprite === this.spr('RunR') || this.sprite === this.spr('WalkR')) this.setSprite(this.spr('L'));
+            else if (this.sprite === this.spr('RunL') || this.sprite === this.spr('WalkL')) this.setSprite(this.spr('R'));
+          }
+          this.state = 0;
+        }
+      }
+      if (this.alarm2 > 0) {
+        this.alarm2 -= 1;
+        if (this.alarm2 === 0) {
+          this.alarm2 = -1;
+          this.prison = 0;
+          if (this.hp > 0) this.setSprite(this.left ? this.spr('L') : this.spr('R'));
+        }
+      }
+      if (this.alarm3 > 0) {
+        this.alarm3 -= 1;
+        if (this.alarm3 === 0) {
+          this.alarm3 = -1;
+          this.death = 0;
+        }
+      }
+      if (this.alarm4 > 0) {
+        this.alarm4 -= 1;
+        if (this.alarm4 === 0) {
+          this.alarm4 = -1;
+          if (this.hp > 0) {
+            this.hp -= 1;
+            game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 2, '-1', '#ff7733', 20));
+          }
+        }
+      }
+
+      if (this.burn === 1) {
+        game.effects.push(new Ent.BurnEffect(this));
+        this.burn = 2;
+        this.alarm4 = 50;
+      }
+
+      // Ogre knockback shockwave
+      const ogre = game.getHero('ogre');
+      if (this.hp > 0 && ogre && !ogre.dead && ogre.knockback === 1 && this.crush === 0) {
+        if (bboxDistance(this, ogre) < 48) {
+          this.vspeed = -2;
+          this.hspeed = ogre.x > this.x ? -1 : 1;
+        }
+      }
+
+      // Wizard Fire Cage (Prison)
+      const wizard = game.getHero('wizard');
+      if (this.hp > 0 && wizard && !wizard.dead && wizard.castprison === 1 && wizard.imageIndex > 4 && this.prison === 0) {
+        if (bboxDistance(this, wizard) < 160 && !Col.collisionLineSolid(game, this.x + 16, this.y + 16, wizard.x + 16, wizard.y + 16)) {
+          this.prison = 1;
+        }
+      }
+      if (this.prison === 1 && this.alarm2 < 0) {
+        this.alarm2 = 180;
+        this.attk = 0;
+        this.setSprite(this.left ? this.spr('PrisonL') : this.spr('PrisonR'), true);
+      }
+
+      // Crushed state
+      if (this.hp > 0 && this.crush === 1) {
+        this.setSprite(this.left ? this.spr('CrushL') : this.spr('CrushR'), true);
+        this.mask = this.sprite;
+        if (!ogre || !Col.entitiesCollideAt(this, this.x, this.y, ogre, ogre.x, ogre.y)) {
+          this.crush = 0;
+          this.mask = 'sMask';
+          this.setSprite(this.left ? this.spr('UnCrushL') : this.spr('UnCrushR'), true);
+        }
+      } else if (this.hp > 0 && this.crush === 2) {
+        this.setSprite(this.left ? this.spr('CrushL') : this.spr('CrushR'), true);
+        this.mask = this.sprite;
+      }
+    }
+
+    commonPostStep(game) {
+      if (this.hp <= 0 && !this.dead) {
+        this.triggerDeath(game);
+      }
+
+      this.gravity = Col.placeFree(game, this, this.x, this.y + 1) ? 0.3 : 0;
+      Col.stepPhysics(game, this, true);
+
+      if (this.x < 0) { this.x = 0; this.hspeed = 0; }
+      if (this.x > game.room.w - 32) { this.x = game.room.w - 32; this.hspeed = 0; }
+      if (this.y > game.room.h - 24 && !this.dead) {
+        this.y = game.room.h - 32;
+        this.hp = 0;
+        this.triggerDeath(game);
+      }
+
+      if (this.death > 0 && this.alarm3 < 0) this.alarm3 = 5;
+
+      const frames = getSpriteFrames(this.sprite);
+      this.imageIndex += this.imageSpeed;
+      if (this.imageIndex >= frames) {
+        this.onAnimationEnd(frames);
+      }
+    }
+
+    onAnimationEnd(frames) {
+      if (
+        this.sprite === this.spr('AttkR') ||
+        this.sprite === this.spr('HurtR') ||
+        this.sprite === this.spr('UnCrushR')
+      ) {
+        this.attk = 0;
+        this.setSprite(this.prison ? this.spr('PrisonR') : this.spr('R'), true);
+        return;
+      }
+      if (
+        this.sprite === this.spr('AttkL') ||
+        this.sprite === this.spr('HurtL') ||
+        this.sprite === this.spr('UnCrushL')
+      ) {
+        this.attk = 0;
+        this.setSprite(this.prison ? this.spr('PrisonL') : this.spr('L'), true);
+        return;
+      }
+      if (this.sprite === this.spr('PrisonR') || this.sprite === this.spr('PrisonL')) {
+        this.imageIndex = 4; return;
+      }
+      if (this.sprite === this.spr('DeadR') || this.sprite === this.spr('DeadL')) {
+        this.imageIndex = frames - 1; this.showhp = false; return;
+      }
+      if (this.sprite === this.spr('ExplodeR') || this.sprite === this.spr('ExplodeL')) {
+        this.imageIndex = frames - 1; this.showhp = false; return;
+      }
+      if (this.crush === 2) {
+        this.crush = 0;
+        this.mask = 'sMask';
+        this.setSprite(this.left ? this.spr('UnCrushL') : this.spr('UnCrushR'), true);
+        return;
+      }
+      if (this.sprite === this.spr('CrushR') || this.sprite === this.spr('CrushL')) {
+        this.imageIndex = 1; return;
+      }
+      this.imageIndex %= frames;
+    }
+
+    triggerDeath(game) {
+      if (this.dead) return;
+      this.dead = true;
+      this.prison = 0;
+      this.crush = 0;
+      this.mask = 'sMask';
+      const spr = this.death === 1
+        ? (this.left ? this.spr('ExplodeL') : this.spr('ExplodeR'))
+        : (this.left ? this.spr('DeadL') : this.spr('DeadR'));
+      this.setSprite(spr, true);
+      window.SWAudio.play('sndEnemyDead');
+      game.grantPartyXP(this.xpReward);
+      game.effects.push(new Ent.XPFloat(this.x, this.y, this.xpReward));
+      game.killsInRoom += 1;
+      if (game.characters < 9 && game.killsInRoom > 0 && game.killsInRoom % 9 === 0) {
+        game.items.push(new Ent.Orb(this.x, this.y));
+      }
+    }
+
+    isBlockingHit(sourceX, isBypassable) {
+      return false;
+    }
+
+    onHitByHeroAttk(game, attkObj) {
+      if (this.hp <= 0) return;
+      const rallyBonus = game.rallyTimer > 0 ? 1 : 0;
+      const bypassShield = attkObj.attktype === 4 || attkObj.attktype === 5 || attkObj.attktype === 6;
+      const srcX = attkObj.owner ? attkObj.owner.x : attkObj.x;
+      if (this.isBlockingHit(srcX, bypassShield)) {
+        window.SWAudio.choose(['sndSwordHit1', 'sndSwordHit2', 'sndSwordHit3'], 0.6);
+        for (let i = 0; i < 4; i++) {
+          game.effects.push(new Ent.Particle(this.x + (this.left ? 4 : 26), this.y + 16, (Math.random() - 0.5) * 3, -1 - Math.random(), '#ffd45c', 10, 2, 0.1));
+        }
+        return;
+      }
+
+      if (attkObj.attktype < 5) {
+        if (game.stats.swordsmanSwordLvl < 5) game.stats.swordsmanSwordXp += 1;
+        if (game.stats.swordsmanSwordLvl < 5 && attkObj.attktype === 2 && this.hp > 1) {
+          game.stats.swordsmanSwordXp += 1;
+        }
+        window.SWAudio.choose(['sndSwordHit1', 'sndSwordHit2', 'sndSwordHit3']);
+      } else {
+        window.SWAudio.choose(['sndSwordHit1', 'sndSwordHit2', 'sndSwordHit3']);
+      }
+
+      const prevHp = this.hp;
+      if (attkObj.attktype === 0 || attkObj.attktype === 1) {
+        this.hp -= (1 + rallyBonus);
+      } else if (attkObj.attktype === 2) {
+        this.hp -= (2 + rallyBonus);
+        this.vspeed = -2;
+      } else if (attkObj.attktype === 3) {
+        this.hp -= (1 + rallyBonus);
+        this.vspeed = -2;
+        this.hspeed = attkObj.hspeed >= 0 ? 2 : -2;
+      } else if (attkObj.attktype === 4) {
+        const dmg = 1 + rallyBonus;
+        this.hp -= dmg;
+        this.crush = 2;
+        attkObj.destroyed = true;
+        game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 2, `-${dmg}`, '#ffffff', 24));
+        return;
+      } else if (attkObj.attktype === 5) {
+        this.hp -= (2 + rallyBonus);
+        this.vspeed = -2;
+        const ogre = game.getHero('ogre');
+        if (ogre) this.hspeed = this.x >= ogre.x ? 2 : -2;
+        window.SWAudio.play('sndPunch');
+        game.hitStop = Math.max(game.hitStop || 0, 2);
+        if (game.cheatAbilities) {
+          this.vspeed -= 2;
+          if (ogre) this.hspeed += this.x >= ogre.x ? 4 : -4;
+          this.death = 1;
+        }
+      } else if (attkObj.attktype === 6 || attkObj.attktype === 7) {
+        this.hp -= (2 + rallyBonus);
+        this.vspeed = -2;
+        if (attkObj.owner) this.hspeed = this.x >= attkObj.owner.x ? 2 : -2;
+      }
+      const dealt = prevHp - this.hp;
+      if (dealt > 0) {
+        game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 2, `-${dealt}`, dealt >= 2 ? '#ffae42' : '#ffffff', 24));
+      }
+      if (!this.prison) this.setSprite(this.left ? this.spr('HurtL') : this.spr('HurtR'), true);
+    }
+
+    onHitBySwordsmanFire(game) {
+      if (this.hp <= 0) return;
+      if (game.stats.swordsmanSwordLvl < 5) game.stats.swordsmanSwordXp += 10;
+      window.SWAudio.choose(['sndKegExplode1', 'sndKegExplode2']);
+      this.hp -= 1;
+      game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 2, '-1', '#ff7733', 24));
+      if (!this.prison) this.setSprite(this.left ? this.spr('HurtL') : this.spr('HurtR'), true);
+    }
+
+    onHitByArrow(game, arrow) {
+      if (this.hp <= 0) return;
+      if (this.isBlockingHit(arrow.x - arrow.hspeed * 5, false)) {
+        window.SWAudio.play('sndArrowHit', 0.8);
+        for (let i = 0; i < 4; i++) {
+          game.effects.push(new Ent.Particle(arrow.x, arrow.y, (Math.random() - 0.5) * 2.5, -1 - Math.random(), '#ffd45c', 10, 2, 0.1));
+        }
+        return;
+      }
+      const rallyBonus = game.rallyTimer > 0 ? 1 : 0;
+      const dmg = 1 + rallyBonus;
+      this.hp -= dmg;
+      if (arrow.y < this.y + 32 * 0.35) {
+        const hsDmg = 3;
+        this.hp -= (hsDmg - dmg);
+        game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 4, `HEADSHOT! -${hsDmg}`, '#ff6644', 32));
+      } else {
+        game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 2, `-${dmg}`, dmg >= 2 ? '#ffae42' : '#ffffff', 24));
+      }
+      if (game.stats.archerBowLvl < 5) game.stats.archerBowXp += 1;
+      window.SWAudio.play('sndArrowHit');
+      if (arrow.isFire && this.hp > 0) this.burn = 1;
+      if (!this.prison) this.setSprite(this.left ? this.spr('HurtL') : this.spr('HurtR'), true);
+    }
+
+    onHitByFireball(game, fb) {
+      if (this.hp <= 0) return;
+      const rallyBonus = game.rallyTimer > 0 ? 1 : 0;
+      const dmg = (fb.tier >= 2 ? 2 : 1) + rallyBonus;
+      this.hp -= dmg;
+      game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 2, `-${dmg}`, dmg >= 2 ? '#ffae42' : '#ffffff', 24));
+      if (!this.prison) this.setSprite(this.left ? this.spr('HurtL') : this.spr('HurtR'), true);
+    }
+
+    draw(ctx, game) {
+      game.drawSprite(this.sprite, Math.floor(this.imageIndex), this.x, this.y);
+      if (game.showEhp && this.showhp && this.hp < this.maxHp && this.hp > 0) {
+        game.drawSprite('sEHPBG', 0, this.x, this.y - 5);
+        game.drawSpriteStretched('sEHP', 0, this.x, this.y - 5, Math.max(0, (this.hp * 32) / this.maxHp), 5);
+      }
+    }
+  }
+
+  // ==================== 1. ORIGINAL ENEMY SWORDSMAN ====================
+  class EnemySwordsman extends EnemyBase {
+    constructor(x, y, opts = {}) {
+      super(x, y, {
+        prefix: opts.prefix || 'sESwordsman',
+        displayName: opts.displayName || 'Enemy Swordsman',
+        hp: opts.hp ?? 2,
+        xpReward: opts.xpReward ?? 1
+      });
+      this.runSpeed = opts.runSpeed ?? 2;
+      this.walkSpeed = opts.walkSpeed ?? 0.8;
+      this.attkDmg = opts.attkDmg ?? 1;
+      this.attkKnockback = opts.attkKnockback ?? false;
+      this.enraged = false;
+    }
+
+    step(game) {
+      this.commonPreStep(game);
+      const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
+
+      if (this.hp > 0 && !grounded && this.vspeed !== 0 && !this.prison && !this.crush) {
+        this.setSprite(this.left ? this.spr('FallL') : this.spr('FallR'));
+      }
+
+      if (this.hp > 0) {
+        const near = this.findNearestLivingHero(game);
+        const isHurt = this.sprite === this.spr('HurtR') || this.sprite === this.spr('HurtL');
+        const isAtk = this.sprite === this.spr('AttkR') || this.sprite === this.spr('AttkL');
+        const canAct = !this.prison && !this.crush && !isHurt && !isAtk;
+
+        if (near && canAct && grounded) {
+          const dist = bboxDistance(this, near);
+          const blockedLOS = Col.collisionLineSolid(game, this.x + 16, this.y + 16, near.x + 16, near.y + 16);
+
+          if (!blockedLOS && dist < 115 && dist > 4) {
+            if (this.x > near.x) { this.setSprite(this.spr('RunL')); this.state = 1; }
+            else { this.setSprite(this.spr('RunR')); this.state = 1; }
+            if (this.alarm1 < 0 && ((this.sprite === this.spr('RunL') && this.x < near.x) || (this.sprite === this.spr('RunR') && this.x > near.x))) {
+              this.alarm1 = 15;
+            }
+          }
+
+          if (this.state === 0) {
+            if (Math.random() * 50 < 1) {
+              if (this.sprite === this.spr('L')) this.setSprite(this.spr('R'));
+              else if (this.sprite === this.spr('R')) this.setSprite(this.spr('L'));
+            }
+            if (Math.random() * 50 < 1) {
+              if (this.sprite === this.spr('L')) {
+                this.setSprite(this.spr('WalkL'));
+                this.alarm1 = Math.floor(20 + Math.random() * 40);
+              } else if (this.sprite === this.spr('R')) {
+                this.setSprite(this.spr('WalkR'));
+                this.alarm1 = Math.floor(20 + Math.random() * 40);
+              }
+            }
+          }
+
+          if (dist < 6) {
+            if (this.sprite === this.spr('RunL')) this.setSprite(this.spr('L'));
+            if (this.sprite === this.spr('RunR')) this.setSprite(this.spr('R'));
+            if (this.sprite === this.spr('L') && this.x < near.x) this.setSprite(this.spr('R'));
+            if (this.sprite === this.spr('R') && this.x > near.x) this.setSprite(this.spr('L'));
+            const atkChance = this.enraged ? 10 : 20;
+            if (Math.random() * atkChance < 1) {
+              if (this.sprite === this.spr('R') && this.x <= near.x + 8) this.setSprite(this.spr('AttkR'), true);
+              else if (this.sprite === this.spr('L') && this.x >= near.x - 8) this.setSprite(this.spr('AttkL'), true);
+            }
+          }
+        }
+
+        if (this.imageIndex > 4 && this.attk === 0 && !this.prison) {
+          if (this.sprite === this.spr('AttkR')) {
+            game.projectiles.push(new Ent.EnemyAttk(this.x, this.y, false, this, this.attkDmg, this.attkKnockback));
+            this.attk = 1;
+          } else if (this.sprite === this.spr('AttkL')) {
+            game.projectiles.push(new Ent.EnemyAttk(this.x, this.y, true, this, this.attkDmg, this.attkKnockback));
+            this.attk = 1;
+          }
+        }
+      }
+
+      if (this.hp > 0 && !this.prison && !this.crush) {
+        let dx = 0;
+        if (this.sprite === this.spr('RunR')) dx = this.runSpeed;
+        else if (this.sprite === this.spr('RunL')) dx = -this.runSpeed;
+        else if (this.sprite === this.spr('WalkR')) dx = this.walkSpeed;
+        else if (this.sprite === this.spr('WalkL')) dx = -this.walkSpeed;
+
+        if (dx !== 0) {
+          if (!Col.walkWithSlopes(game, this, dx)) {
+            if (this.sprite === this.spr('RunL')) this.setSprite(this.spr('RunR'));
+            else if (this.sprite === this.spr('RunR')) this.setSprite(this.spr('RunL'));
+            else if (this.sprite === this.spr('WalkL')) this.setSprite(this.spr('WalkR'));
+            else if (this.sprite === this.spr('WalkR')) this.setSprite(this.spr('WalkL'));
+          }
+        }
+      }
+
+      this.commonPostStep(game);
+    }
+  }
+
+  // ==================== 2. CRIMSON BERSERKER ====================
+  class EnemyBerserker extends EnemySwordsman {
+    constructor(x, y) {
+      super(x, y, {
+        prefix: 'sEBerserker',
+        displayName: 'Crimson Berserker',
+        hp: 4,
+        xpReward: 2,
+        runSpeed: 2.6,
+        walkSpeed: 1.0,
+        attkDmg: 2,
+        attkKnockback: true
+      });
+    }
+
+    step(game) {
+      if (this.hp > 0 && this.hp <= 2) {
+        this.enraged = true;
+        this.imageSpeed = 0.45;
+        this.runSpeed = 3.1;
+        if (Math.random() < 0.25) {
+          game.effects.push(new Ent.Particle(this.x + 16, this.y + 12, (Math.random() - 0.5) * 1.2, -1.2, '#ff4422', 10, 2, 0));
+        }
+      }
+      super.step(game);
+    }
+  }
+
+  // ==================== 3. BASIC GRAY ARCHER & SHADOW ARCHER ====================
+  class EnemyArcher extends EnemyBase {
+    constructor(x, y, opts = {}) {
+      super(x, y, {
+        prefix: opts.prefix || 'sEArcher',
+        displayName: opts.displayName || 'Enemy Archer',
+        hp: opts.hp ?? 2,
+        xpReward: opts.xpReward ?? 1
+      });
+      this.fired = false;
+      this.arrowSprite = opts.arrowSprite || 'sMArrow';
+    }
+
+    spr(suffix) {
+      const candidate = this.prefix + suffix;
+      if (window.SW_ASSETS?.sprites?.[candidate]) return candidate;
+      return 'sESwordsman' + suffix;
+    }
+
+    step(game) {
+      this.commonPreStep(game);
+      const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
+
+      if (this.hp > 0 && !grounded && this.vspeed !== 0 && !this.prison && !this.crush) {
+        this.setSprite(this.left ? this.spr('JumpL') : this.spr('JumpR'));
+      }
+
+      if (this.hp > 0 && !this.prison && !this.crush && grounded) {
+        const near = this.findNearestLivingHero(game);
+        const isHurt = this.sprite === this.spr('HurtR') || this.sprite === this.spr('HurtL');
+        const isAim = this.sprite === this.spr('AimR') || this.sprite === this.spr('AimL');
+        const isFired = this.sprite === this.spr('FiredR') || this.sprite === this.spr('FiredL');
+
+        if (near && !isAim && !isFired && !isHurt) {
+          const dist = bboxDistance(this, near);
+          const blockedLOS = Col.collisionLineSolid(game, this.x + 16, this.y + 14, near.x + 16, near.y + 14);
+          if (!blockedLOS && dist < 230) {
+            const wantLeft = near.x < this.x ? 1 : 0;
+            this.left = wantLeft;
+            if (dist < 52) {
+              // Step back from melee heroes
+              const retreatDx = wantLeft ? 2 : -2;
+              if (Col.walkWithSlopes(game, this, retreatDx)) {
+                this.setSprite(wantLeft ? this.spr('RunR') : this.spr('RunL'));
+              } else if (this.cooldown <= 0) {
+                this.fired = false;
+                this.setSprite(wantLeft ? this.spr('AimL') : this.spr('AimR'), true);
+              }
+            } else if (this.cooldown <= 0) {
+              this.fired = false;
+              this.setSprite(wantLeft ? this.spr('AimL') : this.spr('AimR'), true);
+            } else {
+              this.setSprite(wantLeft ? this.spr('L') : this.spr('R'));
+            }
+          } else {
+            this.setSprite(this.left ? this.spr('L') : this.spr('R'));
+          }
+        }
+
+        // Fire arrow at frame 7 of Aim animation
+        if (isAim && !this.fired && this.imageIndex >= 7) {
+          this.fired = true;
+          const nearT = this.findNearestLivingHero(game);
+          if (nearT) {
+            const dx = (nearT.x + 16) - (this.x + 16);
+            // Compensate slightly upward for gravity arc
+            const arcLift = Math.min(48, Math.abs(dx) * 0.2);
+            game.projectiles.push(new Ent.EnemyArrow(this.x + 16, this.y + 14, nearT.x + 16, nearT.y + 12 - arcLift, 8.5, this.arrowSprite));
+          }
+          this.cooldown = 45;
+          this.setSprite(this.left ? this.spr('FiredL') : this.spr('FiredR'), true);
+        }
+      }
+
+      this.commonPostStep(game);
+    }
+
+    onAnimationEnd(frames) {
+      if (this.sprite === this.spr('FiredR')) { this.setSprite(this.spr('R'), true); return; }
+      if (this.sprite === this.spr('FiredL')) { this.setSprite(this.spr('L'), true); return; }
+      if (this.sprite === this.spr('AimR') || this.sprite === this.spr('AimL')) {
+        this.imageIndex = 8; return;
+      }
+      super.onAnimationEnd(frames);
+    }
+  }
+
+  class EnemyShadowArcher extends EnemyArcher {
+    constructor(x, y) {
+      super(x, y, { prefix: 'sEShadowArcher', displayName: 'Shadow Archer', hp: 3, xpReward: 2, arrowSprite: 'sEDarkArrow' });
+    }
+  }
+
+  // ==================== 4. IRON SHIELD GUARD ====================
+  class EnemyGuard extends EnemyBase {
+    constructor(x, y) {
+      super(x, y, { prefix: 'sEGuard', displayName: 'Iron Guard', hp: 5, xpReward: 2 });
+      this.blocking = true;
+      this.blockCount = 0;
+      this.guardOpenTimer = 0;
+    }
+
+    spr(suffix) {
+      const candidate = this.prefix + suffix;
+      if (window.SW_ASSETS?.sprites?.[candidate]) return candidate;
+      return 'sESwordsman' + suffix;
+    }
+
+    isBlockingHit(sourceX, isBypassable) {
+      if (isBypassable || this.prison || this.crush || !this.blocking || this.guardOpenTimer > 0) return false;
+      const fromLeft = sourceX < this.x + 8;
+      const blocked = (fromLeft && this.left === 1) || (!fromLeft && this.left === 0);
+      if (blocked) {
+        this.blockCount += 1;
+        if (this.blockCount >= 2) {
+          this.blockCount = 0;
+          this.guardOpenTimer = 60; // 2s stagger opening after blocking 2 hits
+        }
+      }
+      return blocked;
+    }
+
+    step(game) {
+      this.commonPreStep(game);
+      if (this.guardOpenTimer > 0) this.guardOpenTimer -= 1;
+      const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
+      this.blocking = !this.prison && !this.crush && this.attk === 0 && this.cooldown <= 0 && this.guardOpenTimer <= 0;
+
+      if (this.hp > 0 && !grounded && this.vspeed !== 0 && !this.prison && !this.crush) {
+        this.setSprite(this.left ? this.spr('JumpL') : this.spr('JumpR'));
+      }
+
+      if (this.hp > 0 && !this.prison && !this.crush && grounded) {
+        const near = this.findNearestLivingHero(game);
+        const isHurt = this.sprite === this.spr('HurtR') || this.sprite === this.spr('HurtL');
+        const isAtk = this.sprite === this.spr('AttkR') || this.sprite === this.spr('AttkL');
+
+        if (near && !isAtk && !isHurt) {
+          const dist = bboxDistance(this, near);
+          const blockedLOS = Col.collisionLineSolid(game, this.x + 16, this.y + 16, near.x + 16, near.y + 16);
+          const wantLeft = near.x < this.x ? 1 : 0;
+
+          if (!blockedLOS && dist < 130) {
+            this.left = wantLeft;
+            if (dist < 8 && this.cooldown <= 0) {
+              this.blocking = false;
+              this.attk = 0;
+              this.setSprite(wantLeft ? this.spr('AttkL') : this.spr('AttkR'), true);
+            } else if (dist >= 8) {
+              const stepDx = wantLeft ? -1.1 : 1.1;
+              if (Col.walkWithSlopes(game, this, stepDx)) {
+                this.setSprite(wantLeft ? this.spr('BlockRunL') : this.spr('BlockRunR'));
+              } else {
+                this.setSprite(wantLeft ? this.spr('BlockL') : this.spr('BlockR'));
+              }
+            } else {
+              this.setSprite(wantLeft ? this.spr('BlockL') : this.spr('BlockR'));
+            }
+          } else {
+            this.setSprite(this.left ? this.spr('BlockL') : this.spr('BlockR'));
+          }
+        }
+
+        if (isAtk && this.imageIndex > 4 && this.attk === 0) {
+          game.projectiles.push(new Ent.EnemyAttk(this.x, this.y, this.sprite === this.spr('AttkL'), this, 1, true));
+          this.attk = 1;
+          this.cooldown = 35;
+        }
+      }
+
+      this.commonPostStep(game);
+    }
+
+    onAnimationEnd(frames) {
+      if (this.sprite === this.spr('AttkR')) {
+        this.attk = 0;
+        this.setSprite(this.spr('BlockR'), true);
+        return;
+      }
+      if (this.sprite === this.spr('AttkL')) {
+        this.attk = 0;
+        this.setSprite(this.spr('BlockL'), true);
+        return;
+      }
+      super.onAnimationEnd(frames);
+    }
+  }
+
+  // ==================== 5. PYRO MAGE ====================
+  class EnemyPyromancer extends EnemyBase {
+    constructor(x, y) {
+      super(x, y, { prefix: 'sEPyro', displayName: 'Pyro Mage', hp: 3, xpReward: 2 });
+      this.fired = false;
+    }
+
+    spr(suffix) {
+      const candidate = this.prefix + suffix;
+      if (window.SW_ASSETS?.sprites?.[candidate]) return candidate;
+      return 'sESwordsman' + suffix;
+    }
+
+    step(game) {
+      this.commonPreStep(game);
+      const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
+
+      if (this.hp > 0 && !grounded && this.vspeed !== 0 && !this.prison && !this.crush) {
+        this.setSprite(this.left ? this.spr('JumpL') : this.spr('JumpR'));
+      }
+
+      if (this.hp > 0 && !this.prison && !this.crush && grounded) {
+        const near = this.findNearestLivingHero(game);
+        const isHurt = this.sprite === this.spr('HurtR') || this.sprite === this.spr('HurtL');
+        const isCast = this.sprite === this.spr('AttkR') || this.sprite === this.spr('AttkL');
+
+        if (near && !isCast && !isHurt) {
+          const dist = bboxDistance(this, near);
+          const blockedLOS = Col.collisionLineSolid(game, this.x + 16, this.y + 16, near.x + 16, near.y + 16);
+          if (!blockedLOS && dist < 190) {
+            const wantLeft = near.x < this.x ? 1 : 0;
+            this.left = wantLeft;
+            if (dist < 45) {
+              const retreatDx = wantLeft ? 2.2 : -2.2;
+              if (Col.walkWithSlopes(game, this, retreatDx)) {
+                this.setSprite(wantLeft ? this.spr('RunR') : this.spr('RunL'));
+              } else if (this.cooldown <= 0) {
+                this.fired = false;
+                this.setSprite(wantLeft ? this.spr('AttkL') : this.spr('AttkR'), true);
+              }
+            } else if (this.cooldown <= 0) {
+              this.fired = false;
+              this.setSprite(wantLeft ? this.spr('AttkL') : this.spr('AttkR'), true);
+            } else {
+              this.setSprite(wantLeft ? this.spr('L') : this.spr('R'));
+            }
+          } else {
+            this.setSprite(this.left ? this.spr('L') : this.spr('R'));
+          }
+        }
+
+        if (isCast && !this.fired && this.imageIndex > 3) {
+          this.fired = true;
+          const castLeft = this.sprite === this.spr('AttkL');
+          game.projectiles.push(new Ent.EnemyFirebolt(this.x + (castLeft ? -5 : 5), this.y, castLeft));
+          this.cooldown = 55;
+        }
+      }
+
+      this.commonPostStep(game);
+    }
+  }
+
+  // ==================== 6. STAGE 8 BOSS: OBSIDIAN OVERLORD ====================
+  class EnemyOverlord extends EnemySwordsman {
+    constructor(x, y) {
+      super(x, y, {
+        prefix: 'sEOverlord',
+        displayName: 'Obsidian Overlord',
+        hp: 24,
+        xpReward: 12,
+        runSpeed: 2.3,
+        walkSpeed: 1.0,
+        attkDmg: 3,
+        attkKnockback: true
+      });
+      this.boltCooldown = 45;
+      this.phase2 = false;
+    }
+
+    onHitByArrow(game, arrow) {
+      if (this.hp <= 0) return;
+      const rallyBonus = game.rallyTimer > 0 ? 1 : 0;
+      const isHead = arrow.y < this.y + 32 * 0.35;
+      const dmg = (isHead ? 3 : 1) + rallyBonus;
+      this.hp -= dmg;
+      if (isHead) {
+        game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 4, `CRIT! -${dmg}`, '#ffd24c', 36));
+      }
+      if (game.stats.archerBowLvl < 5) game.stats.archerBowXp += 1;
+      window.SWAudio.play('sndArrowHit');
+      if (arrow.isFire && this.hp > 0) this.burn = 1;
+      if (!this.prison && this.hp > 0) this.setSprite(this.left ? this.spr('HurtL') : this.spr('HurtR'), true);
+    }
+
+    step(game) {
+      if (this.hp > 0 && this.hp <= 12 && !this.phase2) {
+        this.phase2 = true;
+        this.enraged = true;
+        this.runSpeed = 2.9;
+        this.imageSpeed = 0.42;
+        game.shake(10, 6);
+        game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 12, 'OVERLORD ENRAGED!', '#ff66ff', 50));
+      }
+      if (this.phase2 && this.hp > 0 && Math.random() < 0.35) {
+        game.effects.push(new Ent.Particle(this.x + 16, this.y + 12, (Math.random() - 0.5) * 1.6, -1.4, '#c44dff', 12, 2, 0));
+      }
+
+      if (this.boltCooldown > 0) this.boltCooldown -= 1;
+
+      // Ranged Obsidian Firebolt volley when hero is at mid/long range with clear LOS
+      if (this.hp > 0 && !this.prison && !this.crush && this.boltCooldown <= 0) {
+        const near = this.findNearestLivingHero(game);
+        if (near) {
+          const dist = bboxDistance(this, near);
+          const blockedLOS = Col.collisionLineSolid(game, this.x + 16, this.y + 16, near.x + 16, near.y + 16);
+          if (!blockedLOS && dist >= 48 && dist < 240) {
+            const castLeft = near.x < this.x;
+            this.left = castLeft ? 1 : 0;
+            const ox = this.x + (castLeft ? -6 : 6);
+            game.projectiles.push(new Ent.EnemyFirebolt(ox, this.y - 4, castLeft));
+            if (this.phase2) {
+              game.projectiles.push(new Ent.EnemyFirebolt(ox, this.y + 8, castLeft));
+            }
+            this.boltCooldown = this.phase2 ? 60 : 85;
+          }
+        }
+      }
+
+      super.step(game);
+    }
+  }
+
+  window.SWEnemy = {
+    EnemySwordsman,
+    EnemyBerserker,
+    EnemyArcher,
+    EnemyShadowArcher,
+    EnemyGuard,
+    EnemyPyromancer,
+    EnemyOverlord
+  };
+})();

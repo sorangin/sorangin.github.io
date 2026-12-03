@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Small World</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="fullscreen-stage" id="canvasFrame">
+    <canvas id="gameCanvas" width="480" height="272" tabindex="0"></canvas>
+  </main>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="overlay">
+    <div class="modal" style="max-width: 380px; text-align: center;">
+      <h2>Loading Small World</h2>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">Extracting sprites, stages &amp; audio...</p>
+      <div class="progress-bar"><div id="loadFill" class="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Pause / Guide & Options Modal (Esc or P) -->
+  <div id="helpOverlay" class="overlay hidden">
+    <div class="modal">
+      <h2>Small World</h2>
+      <div class="modal-grid">
+        <div class="card">
+          <h3>Controls</h3>
+          <ul style="list-style:none;padding:0;">
+            <li><strong>Move / Jump:</strong> Arrow Keys or WASD</li>
+            <li><strong>Primary / Secondary:</strong> Z / X</li>
+            <li><strong>Switch Hero:</strong> Keys 1–9 or Q / E</li>
+            <li><strong>Free Camera:</strong> Space</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Audio &amp; Options</h3>
+          <div class="audio-row">
+            <span>Music</span>
+            <input id="musicVol" type="range" min="0" max="1" step="0.05" value="0.45" />
+          </div>
+          <div class="audio-row">
+            <span>SFX</span>
+            <input id="sfxVol" type="range" min="0" max="1" step="0.05" value="0.75" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center; justify-content:flex-start;">
+            <button id="btnToggleShake" class="btn active">Shake: ON</button>
+            <button id="btnFullscreen" class="btn" title="Fullscreen" aria-label="Fullscreen" style="display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+                <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>
+              </svg>
+            </button>
+            <button id="btnRestart" class="btn" title="Restart Stage" aria-label="Restart Stage" style="display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 8a5 5 0 1 1-1.5-3.5L13 6"/>
+                <path d="M13 2v4H9"/>
+              </svg>
+            </button>
+            <button id="btnResetSave" class="btn" title="New Game" aria-label="New Game" style="display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 4h10M6 4V2.5h4V4M5 4v9h6V4"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnCloseHelp" class="btn active">Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/data/assets_manifest.js"></script>
+  <script src="src/data/rooms_data.js"></script>
+  <script src="src/engine/audio.js"></script>
+  <script src="src/engine/collision.js"></script>
+  <script src="src/entities/projectiles.js"></script>
+  <script src="src/entities/enemies.js"></script>
+  <script src="src/entities/heroes.js"></script>
+  <script src="src/engine/game.js"></script>
+  <script>
+    (function () {
+      const canvas = document.getElementById('gameCanvas');
+      const game = new window.SWGame(canvas);
+      window.__SW_GAME__ = game;
+
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      const loadFill = document.getElementById('loadFill');
+      const helpOverlay = document.getElementById('helpOverlay');
+      const btnCloseHelp = document.getElementById('btnCloseHelp');
+      const btnRestart = document.getElementById('btnRestart');
+      const btnResetSave = document.getElementById('btnResetSave');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnToggleShake = document.getElementById('btnToggleShake');
+      const musicVol = document.getElementById('musicVol');
+      const sfxVol = document.getElementById('sfxVol');
+
+      function setPauseModal(open) {
+        game.paused = open;
+        helpOverlay.classList.toggle('hidden', !open);
+        if (open) {
+          game.input.clearAll();
+        } else {
+          game.lastTime = performance.now();
+          canvas.focus();
+        }
+      }
+
+      game.onUIUpdate = () => {};
+      game.onOpenMenu = () => setPauseModal(true);
+
+      window.addEventListener('keydown', (e) => {
+        window.SWAudio.unlock();
+        if (e.code === 'Escape' || e.code === 'KeyP') {
+          e.preventDefault();
+          setPauseModal(helpOverlay.classList.contains('hidden'));
+          return;
+        }
+        if (!helpOverlay.classList.contains('hidden')) {
+          const focusables = Array.from(helpOverlay.querySelectorAll('input, button'));
+          const idx = focusables.indexOf(document.activeElement);
+          if (e.code === 'ArrowDown' || (e.code === 'ArrowRight' && document.activeElement?.type !== 'range')) {
+            e.preventDefault();
+            focusables[(idx + 1 + focusables.length) % focusables.length]?.focus();
+          } else if (e.code === 'ArrowUp' || (e.code === 'ArrowLeft' && document.activeElement?.type !== 'range')) {
+            e.preventDefault();
+            focusables[(idx - 1 + focusables.length) % focusables.length]?.focus();
+          } else if ((e.code === 'Enter' || e.code === 'Space') && document.activeElement?.tagName === 'BUTTON') {
+            e.preventDefault();
+            document.activeElement.click();
+          }
+          return;
+        }
+        if (!game.paused) {
+          game.input.onKeyDown(e);
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        game.input.onKeyUp(e);
+      });
+
+      window.addEventListener('blur', () => {
+        game.input.clearAll();
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        game.handleCanvasClick(e.clientX, e.clientY);
+      });
+
+      musicVol.addEventListener('input', () => {
+        const v = parseFloat(musicVol.value);
+        window.SWAudio.setMusicEnabled(v > 0);
+        window.SWAudio.setMusicVolume(v);
+      });
+      sfxVol.addEventListener('input', () => {
+        const v = parseFloat(sfxVol.value);
+        window.SWAudio.setSfxEnabled(v > 0);
+        window.SWAudio.setSfxVolume(v);
+      });
+
+      btnCloseHelp.addEventListener('click', () => setPauseModal(false));
+
+      btnRestart.addEventListener('click', () => {
+        window.SWAudio.unlock();
+        game.gotoRoom(game.currentRoomName === 'MMRoom' ? 'TestRoom' : game.currentRoomName);
+        setPauseModal(false);
+      });
+
+      btnResetSave.addEventListener('click', () => {
+        window.SWAudio.unlock();
+        game.resetSaveAndRestart();
+        setPauseModal(false);
+      });
+
+      btnFullscreen.addEventListener('click', () => {
+        const target = document.documentElement;
+        btnFullscreen.blur();
+        if (!document.fullscreenElement) {
+          setPauseModal(false);
+          const req = target.requestFullscreen || target.webkitRequestFullscreen;
+          if (req) Promise.resolve(req.call(target)).catch(() => {}).finally(() => canvas.focus());
+        } else {
+          setPauseModal(false);
+          document.exitFullscreen && document.exitFullscreen();
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        game.input.clearAll();
+        game.lastTime = performance.now();
+        if (document.fullscreenElement) {
+          setPauseModal(false);
+        }
+        canvas.focus();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        game.input.clearAll();
+        game.lastTime = performance.now();
+      });
+
+      btnToggleShake.addEventListener('click', () => {
+        game.shakeOption = !game.shakeOption;
+        btnToggleShake.textContent = game.shakeOption ? 'Shake: ON' : 'Shake: OFF';
+        btnToggleShake.classList.toggle('active', game.shakeOption);
+      });
+
+      game.loadAssets((p) => {
+        loadFill.style.width = Math.round(p * 100) + '%';
+      }).then(() => {
+        const saved = game.loadSavedSettings();
+        loadingOverlay.classList.add('hidden');
+        if (saved) {
+          if (typeof saved.characters === 'number') game.characters = Math.max(1, saved.characters);
+          if (saved.wingame) game.wingame = true;
+          if (saved.cheatAbilities) { game.cheatAbilities = true; game.wizardBlue = saved.wizardBlue || 1; }
+          btnToggleShake.textContent = game.shakeOption ? 'Shake: ON' : 'Shake: OFF';
+          btnToggleShake.classList.toggle('active', game.shakeOption);
+          musicVol.value = String(window.SWAudio.musicEnabled ? window.SWAudio.musicVolume : 0);
+          sfxVol.value = String(window.SWAudio.sfxEnabled ? window.SWAudio.sfxVolume : 0);
+        }
+        if (saved && saved.room && saved.room !== 'MMRoom') {
+          game.savedStartRoom = saved.room;
+        }
+        game.start();
+      });
+    })();
+  </script>
+</body>
+</html>
