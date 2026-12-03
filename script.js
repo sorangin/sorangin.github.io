@@ -201,7 +201,7 @@ function initGameGate(context) {
             const note = btn.querySelector('.gate-note') || (btn.parentElement ? btn.parentElement.querySelector('.gate-note') : null);
             if (note) {
                 note.innerHTML = ok
-                    ? '<i class="fas fa-lock-open"></i> Unlocked on this device'
+                    ? ''
                     : (tier >= 4
                         ? '<i class="fas fa-lock"></i> Rank 4 members'
                         : '<i class="fas fa-lock"></i> Rank 3+ members');
