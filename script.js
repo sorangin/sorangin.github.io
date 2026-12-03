@@ -175,7 +175,7 @@ async function gateTryUnlock(password) {
 }
 
 function gateGetAccess() {
-    try { return JSON.parse(localStorage.getItem('fw_gate_access_v2') || 'null'); } catch (e) { return null; }
+    try { return JSON.parse(localStorage.getItem('fw_gate_access_v3') || 'null'); } catch (e) { return null; }
 }
 
 function initGameGate(context) {
@@ -238,9 +238,10 @@ function initGameGate(context) {
             e.preventDefault();
             try {
                 const access = await gateTryUnlock(input.value.trim());
-                localStorage.setItem('fw_gate_access_v2', JSON.stringify(access));
+                localStorage.setItem('fw_gate_access_v3', JSON.stringify(access));
                 localStorage.removeItem('fw_gate_links');
                 localStorage.removeItem('fw_gate_access');
+                localStorage.removeItem('fw_gate_access_v2');
                 refreshButtons();
                 if (gatePending && access.level < gatePending.tier) {
                     if (error) {
