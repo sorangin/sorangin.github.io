@@ -2,14 +2,34 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Small World</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <main class="fullscreen-stage" id="canvasFrame">
     <canvas id="gameCanvas" width="480" height="272" tabindex="0"></canvas>
   </main>
+
+  <!-- Mobile Touch Controls (shown only on touch devices) -->
+  <div id="mobileControls" class="mobile-controls" aria-hidden="true">
+    <div class="touch-top-bar">
+      <button class="touch-btn touch-pill" data-key="Space" type="button">Cam</button>
+      <button class="touch-btn touch-pill" id="btnTouchCheats" type="button" style="display:none;">Cheats</button>
+      <button class="touch-btn touch-pill" id="btnTouchPause" type="button">❚❚</button>
+    </div>
+    <div class="touch-dpad" id="touchDpad">
+      <button class="touch-btn dpad-up" data-key="ArrowUp" type="button" aria-label="Up / Jump">▲</button>
+      <button class="touch-btn dpad-down" data-key="ArrowDown" type="button" aria-label="Down / Duck">▼</button>
+      <button class="touch-btn dpad-left" data-key="ArrowLeft" type="button" aria-label="Left">◀</button>
+      <button class="touch-btn dpad-right" data-key="ArrowRight" type="button" aria-label="Right">▶</button>
+    </div>
+    <div class="touch-actions">
+      <button class="touch-btn act-x" data-key="KeyX" type="button" aria-label="Special">X</button>
+      <button class="touch-btn act-z" data-key="KeyZ" type="button" aria-label="Attack">Z</button>
+    </div>
+  </div>
 
   <!-- Loading Overlay -->
   <div id="loadingOverlay" class="overlay">
@@ -100,6 +120,7 @@
       function setPauseModal(open) {
         game.paused = open;
         helpOverlay.classList.toggle('hidden', !open);
+        document.body.classList.toggle('modal-open', open);
         if (open) {
           game.input.clearAll();
         } else {
@@ -147,8 +168,123 @@
       });
 
       canvas.addEventListener('pointerdown', (e) => {
+        window.SWAudio.unlock();
         game.handleCanvasClick(e.clientX, e.clientY);
       });
+
+      // Mobile touch controls wiring (does not affect desktop mouse/keyboard)
+      (function setupMobileControls() {
+        const mobileControls = document.getElementById('mobileControls');
+        const btnTouchPause = document.getElementById('btnTouchPause');
+        const btnTouchCheats = document.getElementById('btnTouchCheats');
+        const touchButtons = Array.from(mobileControls.querySelectorAll('[data-key]'));
+        const activeTouches = new Map(); // touchId -> code
+
+        const enableTouchUI = () => {
+          if (!document.body.classList.contains('touch-device')) {
+            document.body.classList.add('touch-device');
+          }
+          if (btnTouchCheats && game.wingame) {
+            btnTouchCheats.style.display = 'inline-flex';
+          }
+        };
+
+        window.addEventListener('touchstart', () => {
+          window.SWAudio.unlock();
+          enableTouchUI();
+        }, { passive: true });
+
+        const syncTouchStates = () => {
+          const heldCodes = new Set(activeTouches.values());
+          for (const btn of touchButtons) {
+            const code = btn.dataset.key;
+            const active = heldCodes.has(code);
+            btn.classList.toggle('active', active);
+            game.input.setVirtualKey(code, active);
+          }
+        };
+
+        const resolveButtonAt = (x, y) => {
+          const el = document.elementFromPoint(x, y);
+          return el && el.closest ? el.closest('#mobileControls [data-key]') : null;
+        };
+
+        mobileControls.addEventListener('touchstart', (e) => {
+          window.SWAudio.unlock();
+          enableTouchUI();
+          let handled = false;
+          for (const t of e.changedTouches) {
+            const btn = resolveButtonAt(t.clientX, t.clientY);
+            if (btn && btn.dataset.key) {
+              activeTouches.set(t.identifier, btn.dataset.key);
+              handled = true;
+            }
+          }
+          if (handled) {
+            e.preventDefault();
+            syncTouchStates();
+          }
+        }, { passive: false });
+
+        mobileControls.addEventListener('touchmove', (e) => {
+          let handled = false;
+          for (const t of e.changedTouches) {
+            if (!activeTouches.has(t.identifier)) continue;
+            handled = true;
+            const btn = resolveButtonAt(t.clientX, t.clientY);
+            if (btn && btn.dataset.key) {
+              activeTouches.set(t.identifier, btn.dataset.key);
+            } else {
+              activeTouches.delete(t.identifier);
+            }
+          }
+          if (handled) {
+            e.preventDefault();
+            syncTouchStates();
+          }
+        }, { passive: false });
+
+        const endTouches = (e) => {
+          let handled = false;
+          for (const t of e.changedTouches) {
+            if (activeTouches.delete(t.identifier)) handled = true;
+          }
+          if (handled) {
+            e.preventDefault();
+            syncTouchStates();
+          }
+        };
+
+        mobileControls.addEventListener('touchend', endTouches, { passive: false });
+        mobileControls.addEventListener('touchcancel', endTouches, { passive: false });
+
+        btnTouchPause.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          window.SWAudio.unlock();
+          setPauseModal(helpOverlay.classList.contains('hidden'));
+        }, { passive: false });
+
+        btnTouchCheats.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          window.SWAudio.unlock();
+          game.cheatAbilities = !game.cheatAbilities;
+          game.wizardBlue = game.cheatAbilities ? 1 : 0;
+          btnTouchCheats.classList.toggle('active', game.cheatAbilities);
+          const hero = game.heroes[game.selected] || game.heroes[0];
+          if (hero) {
+            game.effects.push(new window.SWEntities.FloatingText(hero.x + 16, hero.y - 10, game.cheatAbilities ? 'Cheats ON!' : 'Cheats OFF', '#ffdd55', 40));
+          }
+        }, { passive: false });
+
+        const prevUIUpdate = game.onUIUpdate;
+        game.onUIUpdate = () => {
+          if (prevUIUpdate) prevUIUpdate();
+          if (btnTouchCheats) {
+            btnTouchCheats.style.display = game.wingame ? 'inline-flex' : 'none';
+            btnTouchCheats.classList.toggle('active', !!game.cheatAbilities);
+          }
+        };
+      })();
 
       musicVol.addEventListener('input', () => {
         const v = parseFloat(musicVol.value);

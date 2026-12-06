@@ -89,6 +89,19 @@
       this.pressed.clear();
       this.anyKeyPressed = false;
       this.gpPrev = {};
+      this.touchPrev = {};
+    }
+
+    setVirtualKey(code, active) {
+      if (!this.touchPrev) this.touchPrev = {};
+      const was = !!this.touchPrev[code];
+      if (active && !was) {
+        this.pressed.add(code);
+        this.anyKeyPressed = true;
+      }
+      if (active) this.down.add(code);
+      else if (was) this.down.delete(code);
+      this.touchPrev[code] = active;
     }
 
     pollGamepad(onMenu) {
@@ -838,8 +851,8 @@
         return;
       }
 
-      // C = Toggle Cheat Abilities & Blue Wizard
-      if (inp.isPressed('KeyC')) {
+      // Shift+C = Toggle Cheat Abilities & Blue Wizard
+      if ((inp.isDown('ShiftLeft') || inp.isDown('ShiftRight')) && inp.isPressed('KeyC')) {
         this.cheatAbilities = !this.cheatAbilities;
         this.wizardBlue = this.cheatAbilities ? 1 : 0;
         const hero = this.heroes[this.selected] || this.heroes[0];
@@ -1415,7 +1428,7 @@
         this.drawShadowText("Press 'Enter' for Next Level", 682, 18, '#88ff99', 'right', 'bold 10px Georgia, serif');
       }
       if (this.wingame) {
-        this.drawShadowText("Victory! Press 'C' to toggle Cheats", 682, 31, '#ffe066', 'right', '10px Georgia, serif');
+        this.drawShadowText("Victory! Press Shift + C to toggle Cheats", 682, 31, '#ffe066', 'right', '10px Georgia, serif');
       }
       // Dedicated Boss HP Bar (Stage 8: Obsidian Overlord)
       const boss = this.enemies.find((e) => e instanceof Enemies.EnemyOverlord && !e.dead);

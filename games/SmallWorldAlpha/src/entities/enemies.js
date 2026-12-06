@@ -41,6 +41,8 @@
       this.death = 0;
       this.dead = false;
       this.cooldown = 0;
+      this.aggroTimer = 0;
+      this.aggroTarget = null;
       this.alarm1 = -1;
       this.alarm2 = -1;
       this.alarm3 = -1;
@@ -70,6 +72,49 @@
       }
     }
 
+    triggerAggro(game, attacker = null, duration = 240) {
+      this.aggroTimer = Math.max(this.aggroTimer, duration);
+      if (attacker && !attacker.dead) {
+        this.aggroTarget = attacker;
+      } else if (game && game.heroes) {
+        const sel = game.heroes[game.selected];
+        this.aggroTarget = (sel && !sel.dead) ? sel : this.findNearestLivingHero(game);
+      }
+    }
+
+    hasLineOfSight(game, hero) {
+      if (!hero || hero.dead) return false;
+      const hx = hero.x + (hero.key === 'ogre' ? 32 : 16);
+      const hy = hero.y + (hero.key === 'ogre' ? 32 : 16);
+      return !Col.collisionLineSolid(game, this.x + 16, this.y + 16, hx, hy);
+    }
+
+    getTargetHero(game) {
+      let bestVisible = null;
+      let bestVisibleDist = Infinity;
+      for (const h of game.heroes) {
+        if (h.dead) continue;
+        if (this.hasLineOfSight(game, h)) {
+          const d = Math.hypot(h.x - this.x, h.y - this.y);
+          if (d < bestVisibleDist) {
+            bestVisibleDist = d;
+            bestVisible = h;
+          }
+        }
+      }
+      if (bestVisible) {
+        if (this.aggroTimer > 0 && this.aggroTarget && !this.aggroTarget.dead && this.hasLineOfSight(game, this.aggroTarget)) {
+          const aggroDist = Math.hypot(this.aggroTarget.x - this.x, this.aggroTarget.y - this.y);
+          return aggroDist < bestVisibleDist ? this.aggroTarget : bestVisible;
+        }
+        return bestVisible;
+      }
+      if (this.aggroTimer > 0 && this.aggroTarget && !this.aggroTarget.dead) {
+        return this.aggroTarget;
+      }
+      return null;
+    }
+
     findNearestLivingHero(game) {
       let near = null;
       let minDist = Infinity;
@@ -89,6 +134,10 @@
       else if (this.sprite.endsWith('L')) this.left = 1;
 
       if (this.cooldown > 0) this.cooldown -= 1;
+      if (this.aggroTimer > 0) {
+        this.aggroTimer -= 1;
+        if (this.aggroTimer === 0) this.aggroTarget = null;
+      }
 
       if (this.alarm1 > 0) {
         this.alarm1 -= 1;
@@ -260,6 +309,7 @@
 
     onHitByHeroAttk(game, attkObj) {
       if (this.hp <= 0) return;
+      this.triggerAggro(game, attkObj.owner || null);
       const rallyBonus = game.rallyTimer > 0 ? 1 : 0;
       const bypassShield = attkObj.attktype === 4 || attkObj.attktype === 5 || attkObj.attktype === 6;
       const srcX = attkObj.owner ? attkObj.owner.x : attkObj.x;
@@ -299,7 +349,8 @@
         game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 2, `-${dmg}`, '#ffffff', 24));
         return;
       } else if (attkObj.attktype === 5) {
-        this.hp -= (2 + rallyBonus);
+        const dmg = (2 + rallyBonus) * (game.cheatAbilities ? 2 : 1);
+        this.hp -= dmg;
         this.vspeed = -2;
         const ogre = game.getHero('ogre');
         if (ogre) this.hspeed = this.x >= ogre.x ? 2 : -2;
@@ -324,6 +375,7 @@
 
     onHitBySwordsmanFire(game) {
       if (this.hp <= 0) return;
+      this.triggerAggro(game, game.getHero('swordsman'));
       if (game.stats.swordsmanSwordLvl < 5) game.stats.swordsmanSwordXp += 10;
       window.SWAudio.choose(['sndKegExplode1', 'sndKegExplode2']);
       this.hp -= 1;
@@ -333,6 +385,7 @@
 
     onHitByArrow(game, arrow) {
       if (this.hp <= 0) return;
+      this.triggerAggro(game, game.getHero('archer'));
       if (this.isBlockingHit(arrow.x - arrow.hspeed * 5, false)) {
         window.SWAudio.play('sndArrowHit', 0.8);
         for (let i = 0; i < 4; i++) {
@@ -358,6 +411,7 @@
 
     onHitByFireball(game, fb) {
       if (this.hp <= 0) return;
+      this.triggerAggro(game, game.getHero('wizard'));
       const rallyBonus = game.rallyTimer > 0 ? 1 : 0;
       const dmg = (fb.tier >= 2 ? 2 : 1) + rallyBonus;
       this.hp -= dmg;
@@ -399,21 +453,49 @@
       }
 
       if (this.hp > 0) {
-        const near = this.findNearestLivingHero(game);
+        const near = this.getTargetHero(game);
         const isHurt = this.sprite === this.spr('HurtR') || this.sprite === this.spr('HurtL');
         const isAtk = this.sprite === this.spr('AttkR') || this.sprite === this.spr('AttkL');
         const canAct = !this.prison && !this.crush && !isHurt && !isAtk;
 
-        if (near && canAct && grounded) {
-          const dist = bboxDistance(this, near);
-          const blockedLOS = Col.collisionLineSolid(game, this.x + 16, this.y + 16, near.x + 16, near.y + 16);
+        if (canAct && grounded) {
+          if (near) {
+            const dist = bboxDistance(this, near);
+            const blockedLOS = Col.collisionLineSolid(game, this.x + 16, this.y + 16, near.x + 16, near.y + 16);
+            const chaseRange = this.aggroTimer > 0 ? 320 : 115;
+            const dxHero = near.x - this.x;
+            const dyHero = near.y - this.y;
+            const directlyAboveOrBelow = Math.abs(dyHero) > 24 && Math.abs(dxHero) < 20;
 
-          if (!blockedLOS && dist < 115 && dist > 4) {
-            if (this.x > near.x) { this.setSprite(this.spr('RunL')); this.state = 1; }
-            else { this.setSprite(this.spr('RunR')); this.state = 1; }
-            if (this.alarm1 < 0 && ((this.sprite === this.spr('RunL') && this.x < near.x) || (this.sprite === this.spr('RunR') && this.x > near.x))) {
-              this.alarm1 = 15;
+            if (blockedLOS && this.aggroTimer > 0) {
+              this.aggroTimer = Math.max(0, this.aggroTimer - 2);
+              if (this.aggroTimer === 0) this.state = 0;
             }
+            if ((!blockedLOS || this.aggroTimer > 0) && dist < chaseRange && dist > 4 && !directlyAboveOrBelow) {
+              if (this.x > near.x) { this.setSprite(this.spr('RunL')); this.state = 1; }
+              else { this.setSprite(this.spr('RunR')); this.state = 1; }
+              if (this.alarm1 < 0 && ((this.sprite === this.spr('RunL') && this.x < near.x) || (this.sprite === this.spr('RunR') && this.x > near.x))) {
+                this.alarm1 = 15;
+              }
+            } else if (directlyAboveOrBelow && this.state === 1) {
+              this.state = 0;
+              this.setSprite(dxHero < 0 ? this.spr('L') : this.spr('R'));
+            }
+
+            if (dist < 6) {
+              if (this.sprite === this.spr('RunL')) this.setSprite(this.spr('L'));
+              if (this.sprite === this.spr('RunR')) this.setSprite(this.spr('R'));
+              if (this.sprite === this.spr('L') && this.x < near.x) this.setSprite(this.spr('R'));
+              if (this.sprite === this.spr('R') && this.x > near.x) this.setSprite(this.spr('L'));
+              const atkChance = this.enraged ? 10 : 20;
+              if (Math.random() * atkChance < 1) {
+                if (this.sprite === this.spr('R') && this.x <= near.x + 8) this.setSprite(this.spr('AttkR'), true);
+                else if (this.sprite === this.spr('L') && this.x >= near.x - 8) this.setSprite(this.spr('AttkL'), true);
+              }
+            }
+          } else if (this.state === 1) {
+            this.state = 0;
+            this.setSprite(this.left ? this.spr('L') : this.spr('R'));
           }
 
           if (this.state === 0) {
@@ -429,18 +511,6 @@
                 this.setSprite(this.spr('WalkR'));
                 this.alarm1 = Math.floor(20 + Math.random() * 40);
               }
-            }
-          }
-
-          if (dist < 6) {
-            if (this.sprite === this.spr('RunL')) this.setSprite(this.spr('L'));
-            if (this.sprite === this.spr('RunR')) this.setSprite(this.spr('R'));
-            if (this.sprite === this.spr('L') && this.x < near.x) this.setSprite(this.spr('R'));
-            if (this.sprite === this.spr('R') && this.x > near.x) this.setSprite(this.spr('L'));
-            const atkChance = this.enraged ? 10 : 20;
-            if (Math.random() * atkChance < 1) {
-              if (this.sprite === this.spr('R') && this.x <= near.x + 8) this.setSprite(this.spr('AttkR'), true);
-              else if (this.sprite === this.spr('L') && this.x >= near.x - 8) this.setSprite(this.spr('AttkL'), true);
             }
           }
         }
@@ -465,10 +535,14 @@
 
         if (dx !== 0) {
           if (!Col.walkWithSlopes(game, this, dx)) {
-            if (this.sprite === this.spr('RunL')) this.setSprite(this.spr('RunR'));
-            else if (this.sprite === this.spr('RunR')) this.setSprite(this.spr('RunL'));
-            else if (this.sprite === this.spr('WalkL')) this.setSprite(this.spr('WalkR'));
-            else if (this.sprite === this.spr('WalkR')) this.setSprite(this.spr('WalkL'));
+            if (this.aggroTimer > 0) {
+              this.setSprite(this.left ? this.spr('L') : this.spr('R'));
+            } else {
+              if (this.sprite === this.spr('RunL')) this.setSprite(this.spr('RunR'));
+              else if (this.sprite === this.spr('RunR')) this.setSprite(this.spr('RunL'));
+              else if (this.sprite === this.spr('WalkL')) this.setSprite(this.spr('WalkR'));
+              else if (this.sprite === this.spr('WalkR')) this.setSprite(this.spr('WalkL'));
+            }
           }
         }
       }
@@ -533,15 +607,20 @@
       }
 
       if (this.hp > 0 && !this.prison && !this.crush && grounded) {
-        const near = this.findNearestLivingHero(game);
+        const near = this.getTargetHero(game);
         const isHurt = this.sprite === this.spr('HurtR') || this.sprite === this.spr('HurtL');
         const isAim = this.sprite === this.spr('AimR') || this.sprite === this.spr('AimL');
         const isFired = this.sprite === this.spr('FiredR') || this.sprite === this.spr('FiredL');
 
-        if (near && !isAim && !isFired && !isHurt) {
+        if (!isAim && !isFired && !isHurt) {
+          if (near) {
           const dist = bboxDistance(this, near);
           const blockedLOS = Col.collisionLineSolid(game, this.x + 16, this.y + 14, near.x + 16, near.y + 14);
-          if (!blockedLOS && dist < 230) {
+          if (blockedLOS && this.aggroTimer > 0) {
+            this.aggroTimer = Math.max(0, this.aggroTimer - 2);
+          }
+          const detectRange = this.aggroTimer > 0 ? 360 : 230;
+          if (!blockedLOS && dist < detectRange) {
             const wantLeft = near.x < this.x ? 1 : 0;
             this.left = wantLeft;
             if (dist < 52) {
@@ -559,6 +638,18 @@
             } else {
               this.setSprite(wantLeft ? this.spr('L') : this.spr('R'));
             }
+          } else if (this.aggroTimer > 0 && dist < 360 && dist > 60 && (Math.abs(near.x - this.x) >= 16 || Math.abs(near.y - this.y) <= 24)) {
+            const wantLeft = near.x < this.x ? 1 : 0;
+            this.left = wantLeft;
+            const chaseDx = wantLeft ? -1.8 : 1.8;
+            if (Col.walkWithSlopes(game, this, chaseDx)) {
+              this.setSprite(wantLeft ? this.spr('RunL') : this.spr('RunR'));
+            } else {
+              this.setSprite(wantLeft ? this.spr('L') : this.spr('R'));
+            }
+          } else {
+            this.setSprite(this.left ? this.spr('L') : this.spr('R'));
+          }
           } else {
             this.setSprite(this.left ? this.spr('L') : this.spr('R'));
           }
@@ -567,7 +658,7 @@
         // Fire arrow at frame 7 of Aim animation
         if (isAim && !this.fired && this.imageIndex >= 7) {
           this.fired = true;
-          const nearT = this.findNearestLivingHero(game);
+          const nearT = this.getTargetHero(game);
           if (nearT) {
             const dx = (nearT.x + 16) - (this.x + 16);
             // Compensate slightly upward for gravity arc
@@ -638,22 +729,28 @@
       }
 
       if (this.hp > 0 && !this.prison && !this.crush && grounded) {
-        const near = this.findNearestLivingHero(game);
+        const near = this.getTargetHero(game);
         const isHurt = this.sprite === this.spr('HurtR') || this.sprite === this.spr('HurtL');
         const isAtk = this.sprite === this.spr('AttkR') || this.sprite === this.spr('AttkL');
 
-        if (near && !isAtk && !isHurt) {
+        if (!isAtk && !isHurt) {
+          if (near) {
           const dist = bboxDistance(this, near);
           const blockedLOS = Col.collisionLineSolid(game, this.x + 16, this.y + 16, near.x + 16, near.y + 16);
+          if (blockedLOS && this.aggroTimer > 0) {
+            this.aggroTimer = Math.max(0, this.aggroTimer - 2);
+          }
           const wantLeft = near.x < this.x ? 1 : 0;
+          const detectRange = this.aggroTimer > 0 ? 320 : 130;
 
-          if (!blockedLOS && dist < 130) {
+          if ((!blockedLOS || this.aggroTimer > 0) && dist < detectRange) {
             this.left = wantLeft;
+            const directlyAboveOrBelow = Math.abs(near.y - this.y) > 24 && Math.abs(near.x - this.x) < 16;
             if (dist < 8 && this.cooldown <= 0) {
               this.blocking = false;
               this.attk = 0;
               this.setSprite(wantLeft ? this.spr('AttkL') : this.spr('AttkR'), true);
-            } else if (dist >= 8) {
+            } else if (dist >= 8 && !directlyAboveOrBelow) {
               const stepDx = wantLeft ? -1.1 : 1.1;
               if (Col.walkWithSlopes(game, this, stepDx)) {
                 this.setSprite(wantLeft ? this.spr('BlockRunL') : this.spr('BlockRunR'));
@@ -663,6 +760,9 @@
             } else {
               this.setSprite(wantLeft ? this.spr('BlockL') : this.spr('BlockR'));
             }
+          } else {
+            this.setSprite(this.left ? this.spr('BlockL') : this.spr('BlockR'));
+          }
           } else {
             this.setSprite(this.left ? this.spr('BlockL') : this.spr('BlockR'));
           }
@@ -715,14 +815,19 @@
       }
 
       if (this.hp > 0 && !this.prison && !this.crush && grounded) {
-        const near = this.findNearestLivingHero(game);
+        const near = this.getTargetHero(game);
         const isHurt = this.sprite === this.spr('HurtR') || this.sprite === this.spr('HurtL');
         const isCast = this.sprite === this.spr('AttkR') || this.sprite === this.spr('AttkL');
 
-        if (near && !isCast && !isHurt) {
+        if (!isCast && !isHurt) {
+          if (near) {
           const dist = bboxDistance(this, near);
           const blockedLOS = Col.collisionLineSolid(game, this.x + 16, this.y + 16, near.x + 16, near.y + 16);
-          if (!blockedLOS && dist < 190) {
+          if (blockedLOS && this.aggroTimer > 0) {
+            this.aggroTimer = Math.max(0, this.aggroTimer - 2);
+          }
+          const detectRange = this.aggroTimer > 0 ? 320 : 190;
+          if (!blockedLOS && dist < detectRange) {
             const wantLeft = near.x < this.x ? 1 : 0;
             this.left = wantLeft;
             if (dist < 45) {
@@ -739,6 +844,18 @@
             } else {
               this.setSprite(wantLeft ? this.spr('L') : this.spr('R'));
             }
+          } else if (this.aggroTimer > 0 && dist < 320 && dist > 60 && (Math.abs(near.x - this.x) >= 16 || Math.abs(near.y - this.y) <= 24)) {
+            const wantLeft = near.x < this.x ? 1 : 0;
+            this.left = wantLeft;
+            const chaseDx = wantLeft ? -2.0 : 2.0;
+            if (Col.walkWithSlopes(game, this, chaseDx)) {
+              this.setSprite(wantLeft ? this.spr('RunL') : this.spr('RunR'));
+            } else {
+              this.setSprite(wantLeft ? this.spr('L') : this.spr('R'));
+            }
+          } else {
+            this.setSprite(this.left ? this.spr('L') : this.spr('R'));
+          }
           } else {
             this.setSprite(this.left ? this.spr('L') : this.spr('R'));
           }
@@ -747,7 +864,15 @@
         if (isCast && !this.fired && this.imageIndex > 3) {
           this.fired = true;
           const castLeft = this.sprite === this.spr('AttkL');
-          game.projectiles.push(new Ent.EnemyFirebolt(this.x + (castLeft ? -5 : 5), this.y, castLeft));
+          const ox = this.x + (castLeft ? -5 : 5);
+          const target = this.getTargetHero(game);
+          if (target) {
+            const tx = target.x + (target.key === 'ogre' ? 32 : 16);
+            const ty = target.y + (target.key === 'ogre' ? 32 : 16);
+            game.projectiles.push(new Ent.EnemyFirebolt(ox, this.y, castLeft, tx, ty));
+          } else {
+            game.projectiles.push(new Ent.EnemyFirebolt(ox, this.y, castLeft));
+          }
           this.cooldown = 55;
         }
       }
@@ -775,6 +900,7 @@
 
     onHitByArrow(game, arrow) {
       if (this.hp <= 0) return;
+      this.triggerAggro(game, game.getHero('archer'));
       const rallyBonus = game.rallyTimer > 0 ? 1 : 0;
       const isHead = arrow.y < this.y + 32 * 0.35;
       const dmg = (isHead ? 3 : 1) + rallyBonus;
@@ -809,13 +935,18 @@
         if (near) {
           const dist = bboxDistance(this, near);
           const blockedLOS = Col.collisionLineSolid(game, this.x + 16, this.y + 16, near.x + 16, near.y + 16);
+          if (blockedLOS && this.aggroTimer > 0) {
+            this.aggroTimer = Math.max(0, this.aggroTimer - 2);
+          }
           if (!blockedLOS && dist >= 48 && dist < 240) {
             const castLeft = near.x < this.x;
             this.left = castLeft ? 1 : 0;
             const ox = this.x + (castLeft ? -6 : 6);
-            game.projectiles.push(new Ent.EnemyFirebolt(ox, this.y - 4, castLeft));
+            const tx = near.x + (near.key === 'ogre' ? 32 : 16);
+            const ty = near.y + (near.key === 'ogre' ? 32 : 16);
+            game.projectiles.push(new Ent.EnemyFirebolt(ox, this.y - 4, castLeft, tx, ty));
             if (this.phase2) {
-              game.projectiles.push(new Ent.EnemyFirebolt(ox, this.y + 8, castLeft));
+              game.projectiles.push(new Ent.EnemyFirebolt(ox, this.y + 8, castLeft, tx, ty));
             }
             this.boltCooldown = this.phase2 ? 60 : 85;
           }

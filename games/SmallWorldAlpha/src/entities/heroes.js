@@ -206,8 +206,9 @@
         return false;
       }
 
-      if (selected && (input.isDown('ArrowUp') || input.isDown('ArrowDown'))) {
-        if (this.climb === 0 && (input.isDown('ArrowUp') || !Col.placeFree(game, this, this.x, this.y + 1))) {
+      const attacking = this.attk > 0 || this.sprite.includes('Attk') || this.sprite.includes('Thrust') || input.isDown('KeyZ');
+      if (selected && !attacking && (input.isDown('ArrowUp') || (input.isDown('ArrowDown') && Col.placeFree(game, this, this.x, this.y + 3)))) {
+        if (this.climb === 0) {
           this.climb = 1;
           this.vspeed = 0;
           this.hspeed = 0;
@@ -417,13 +418,25 @@
           if (this.sprite === 'sMSwordsmanRunR') this.setSprite('sMSwordsmanR');
         }
 
-        // Duck
-        if (input.isDown('ArrowDown') && this.attk === 0 && !Col.placeMeetingList(this, this.x, this.y, game.ladders)) {
-          if (this.sprite === 'sMSwordsmanR' || this.sprite === 'sMSwordsmanRunR') {
+        // Duck (can cancel ground attacks into duck anytime)
+        if (input.isDown('ArrowDown') && grounded) {
+          if (
+            this.sprite === 'sMSwordsmanR' || this.sprite === 'sMSwordsmanRunR' ||
+            this.sprite === 'sMSwordsmanAttk1R' || this.sprite === 'sMSwordsmanAttk2R' ||
+            this.sprite === 'sMSwordsmanAttk3R' || this.sprite === 'sMSwordsmanThrustR' ||
+            this.sprite === 'sMSwordsmanUnDuckingR'
+          ) {
+            this.attk = 0; this.combo = 0; this.move = 0; this.imageSpeed = 0.3;
             this.setSprite('sMSwordsmanDuckingR', true);
             this.mask = 'sMaskDuck';
           }
-          if (this.sprite === 'sMSwordsmanL' || this.sprite === 'sMSwordsmanRunL') {
+          if (
+            this.sprite === 'sMSwordsmanL' || this.sprite === 'sMSwordsmanRunL' ||
+            this.sprite === 'sMSwordsmanAttk1L' || this.sprite === 'sMSwordsmanAttk2L' ||
+            this.sprite === 'sMSwordsmanAttk3L' || this.sprite === 'sMSwordsmanThrustL' ||
+            this.sprite === 'sMSwordsmanUnDuckingL'
+          ) {
+            this.attk = 0; this.combo = 0; this.move = 0; this.imageSpeed = 0.3;
             this.setSprite('sMSwordsmanDuckingL', true);
             this.mask = 'sMaskDuck';
           }
@@ -726,8 +739,8 @@
             this.setSprite(this.left ? 'sMArcherL' : 'sMArcherR');
           }
         }
-      } else if (selected && this.aim === 0) {
-        if (input.isDown('ArrowUp') || input.isDown('ArrowDown')) {
+      } else if (selected && this.aim === 0 && !input.isDown('KeyZ')) {
+        if (input.isDown('ArrowUp') || (input.isDown('ArrowDown') && Col.placeFree(game, this, this.x, this.y + 3))) {
           this.climb = 1;
           this.vspeed = 0;
           this.hspeed = 0;
@@ -886,12 +899,22 @@
             if (this.sprite === 'sMArcherAimRunR') { this.setSprite('sMArcherAimR'); this.imageIndex = 8; }
           }
 
-          // Duck
-          if (input.isDown('ArrowDown') && this.aim === 0 && !onLadder) {
-            if (this.sprite === 'sMArcherR' || this.sprite === 'sMArcherRunR') {
+          // Duck (can cancel aim/fired into duck anytime on ground)
+          if (input.isDown('ArrowDown') && grounded) {
+            if (
+              this.sprite === 'sMArcherR' || this.sprite === 'sMArcherRunR' ||
+              this.sprite === 'sMArcherAimR' || this.sprite === 'sMArcherAimRunR' ||
+              this.sprite === 'sMArcherFiredR' || this.sprite === 'sMArcherUnDuckingR'
+            ) {
+              this.aim = 0; this.target = null; this.fired = 0;
               this.setSprite('sMArcherDuckingR', true); this.mask = 'sMaskDuck';
             }
-            if (this.sprite === 'sMArcherL' || this.sprite === 'sMArcherRunL') {
+            if (
+              this.sprite === 'sMArcherL' || this.sprite === 'sMArcherRunL' ||
+              this.sprite === 'sMArcherAimL' || this.sprite === 'sMArcherAimRunL' ||
+              this.sprite === 'sMArcherFiredL' || this.sprite === 'sMArcherUnDuckingL'
+            ) {
+              this.aim = 0; this.target = null; this.fired = 0;
               this.setSprite('sMArcherDuckingL', true); this.mask = 'sMaskDuck';
             }
           }
@@ -1326,7 +1349,7 @@
           for (const e of game.enemies) {
             if (!e.dead && e.hp > 0 && e.crush === 0 && Col.entitiesCollideAt(this, this.x, this.y + 2, e, e.x, e.y)) {
               if (selected && (input.isDown('ArrowDown') || input.isDown('KeyX'))) {
-                e.hp -= 1;
+                e.hp -= game.cheatAbilities ? 2 : 1;
               }
               e.crush = 1;
             }
@@ -1854,30 +1877,33 @@
           } else {
             if (this.sprite === 'sMWoodsmanRunR') this.setSprite('sMWoodsmanR');
           }
-          // Duck
-          if (input.isDown('ArrowDown') && !Col.placeMeetingList(this, this.x, this.y, game.ladders)) {
-            if (this.sprite === 'sMWoodsmanR' || this.sprite === 'sMWoodsmanRunR') {
-              this.setSprite('sMWoodsmanDuckingR', true);
-              this.mask = 'sMaskDuck';
-            }
-            if (this.sprite === 'sMWoodsmanL' || this.sprite === 'sMWoodsmanRunL') {
-              this.setSprite('sMWoodsmanDuckingL', true);
-              this.mask = 'sMaskDuck';
-            }
-          }
-          if (!input.isDown('ArrowDown')) {
-            if (this.sprite === 'sMWoodsmanDuckR' || this.sprite === 'sMWoodsmanDuckingR') {
-              this.setSprite('sMWoodsmanUnDuckingR', true);
-              this.mask = 'sMask';
-            }
-            if (this.sprite === 'sMWoodsmanDuckL' || this.sprite === 'sMWoodsmanDuckingL') {
-              this.setSprite('sMWoodsmanUnDuckingL', true);
-              this.mask = 'sMask';
-            }
-          }
         } else {
           if (input.isDown('ArrowLeft') && this.sprite === 'sMWoodsmanAttk1R') this.setSprite('sMWoodsmanAttk1L');
           else if (input.isDown('ArrowRight') && this.sprite === 'sMWoodsmanAttk1L') this.setSprite('sMWoodsmanAttk1R');
+        }
+
+        // Duck (can cancel attack into duck anytime on ground)
+        if (input.isDown('ArrowDown') && grounded) {
+          if (this.sprite === 'sMWoodsmanR' || this.sprite === 'sMWoodsmanRunR' || this.sprite === 'sMWoodsmanAttk1R' || this.sprite === 'sMWoodsmanUnDuckingR') {
+            this.attk = 0; this.imageSpeed = 0.3;
+            this.setSprite('sMWoodsmanDuckingR', true);
+            this.mask = 'sMaskDuck';
+          }
+          if (this.sprite === 'sMWoodsmanL' || this.sprite === 'sMWoodsmanRunL' || this.sprite === 'sMWoodsmanAttk1L' || this.sprite === 'sMWoodsmanUnDuckingL') {
+            this.attk = 0; this.imageSpeed = 0.3;
+            this.setSprite('sMWoodsmanDuckingL', true);
+            this.mask = 'sMaskDuck';
+          }
+        }
+        if (!input.isDown('ArrowDown')) {
+          if (this.sprite === 'sMWoodsmanDuckR' || this.sprite === 'sMWoodsmanDuckingR') {
+            this.setSprite('sMWoodsmanUnDuckingR', true);
+            this.mask = 'sMask';
+          }
+          if (this.sprite === 'sMWoodsmanDuckL' || this.sprite === 'sMWoodsmanDuckingL') {
+            this.setSprite('sMWoodsmanUnDuckingL', true);
+            this.mask = 'sMask';
+          }
         }
 
         if (this.sprite === 'sMWoodsmanRunR' || this.sprite === 'sMWoodsmanRollR') Col.walkWithSlopes(game, this, spd);
@@ -2041,27 +2067,6 @@
           } else {
             if (this.sprite === 'sMLeaderRunR') this.setSprite('sMLeaderR');
           }
-          // Duck
-          if (input.isDown('ArrowDown') && !Col.placeMeetingList(this, this.x, this.y, game.ladders)) {
-            if (this.sprite === 'sMLeaderR' || this.sprite === 'sMLeaderRunR') {
-              this.setSprite('sMLeaderDuckingR', true);
-              this.mask = 'sMaskDuck';
-            }
-            if (this.sprite === 'sMLeaderL' || this.sprite === 'sMLeaderRunL') {
-              this.setSprite('sMLeaderDuckingL', true);
-              this.mask = 'sMaskDuck';
-            }
-          }
-          if (!input.isDown('ArrowDown')) {
-            if (this.sprite === 'sMLeaderDuckR' || this.sprite === 'sMLeaderDuckingR') {
-              this.setSprite('sMLeaderUnDuckingR', true);
-              this.mask = 'sMask';
-            }
-            if (this.sprite === 'sMLeaderDuckL' || this.sprite === 'sMLeaderDuckingL') {
-              this.setSprite('sMLeaderUnDuckingL', true);
-              this.mask = 'sMask';
-            }
-          }
         } else {
           if (input.isDown('ArrowLeft')) {
             if (this.sprite === 'sMLeaderAttk1R') this.setSprite('sMLeaderAttk1L');
@@ -2069,6 +2074,30 @@
           } else if (input.isDown('ArrowRight')) {
             if (this.sprite === 'sMLeaderAttk1L') this.setSprite('sMLeaderAttk1R');
             else if (this.sprite === 'sMLeaderAttk2L') this.setSprite('sMLeaderAttk2R');
+          }
+        }
+
+        // Duck (can cancel attack into duck anytime on ground)
+        if (input.isDown('ArrowDown') && grounded) {
+          if (this.sprite === 'sMLeaderR' || this.sprite === 'sMLeaderRunR' || this.sprite === 'sMLeaderAttk1R' || this.sprite === 'sMLeaderAttk2R' || this.sprite === 'sMLeaderUnDuckingR') {
+            this.attk = 0; this.combo = 0; this.imageSpeed = 0.3;
+            this.setSprite('sMLeaderDuckingR', true);
+            this.mask = 'sMaskDuck';
+          }
+          if (this.sprite === 'sMLeaderL' || this.sprite === 'sMLeaderRunL' || this.sprite === 'sMLeaderAttk1L' || this.sprite === 'sMLeaderAttk2L' || this.sprite === 'sMLeaderUnDuckingL') {
+            this.attk = 0; this.combo = 0; this.imageSpeed = 0.3;
+            this.setSprite('sMLeaderDuckingL', true);
+            this.mask = 'sMaskDuck';
+          }
+        }
+        if (!input.isDown('ArrowDown')) {
+          if (this.sprite === 'sMLeaderDuckR' || this.sprite === 'sMLeaderDuckingR') {
+            this.setSprite('sMLeaderUnDuckingR', true);
+            this.mask = 'sMask';
+          }
+          if (this.sprite === 'sMLeaderDuckL' || this.sprite === 'sMLeaderDuckingL') {
+            this.setSprite('sMLeaderUnDuckingL', true);
+            this.mask = 'sMask';
           }
         }
 

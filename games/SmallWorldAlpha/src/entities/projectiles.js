@@ -948,13 +948,26 @@
   }
 
   class EnemyFirebolt {
-    constructor(x, y, left) {
+    constructor(x, y, left, targetX = null, targetY = null) {
       this.x = x; this.y = y;
       this.left = !!left;
-      this.hspeed = this.left ? -4.5 : 4.5;
-      this.vspeed = 0;
-      this.baseSprite = this.left ? 'sEFireboltL' : 'sEFireboltR';
-      this.expSprite = this.left ? 'sEFireboltExpL' : 'sEFireboltExpR';
+      const spd = 4.5;
+      if (targetX !== null && targetY !== null) {
+        const dx = targetX - (x + 16);
+        const dy = targetY - (y + 16);
+        const dist = Math.hypot(dx, dy) || 1;
+        this.hspeed = (dx / dist) * spd;
+        this.vspeed = (dy / dist) * spd;
+        this.aimed = true;
+        this.angle = (-Math.atan2(this.vspeed, this.hspeed) * 180 / Math.PI + 360) % 360;
+      } else {
+        this.hspeed = this.left ? -spd : spd;
+        this.vspeed = 0;
+        this.aimed = false;
+        this.angle = 0;
+      }
+      this.baseSprite = (!this.aimed && this.left) ? 'sEFireboltL' : 'sEFireboltR';
+      this.expSprite = (!this.aimed && this.left) ? 'sEFireboltExpL' : 'sEFireboltExpR';
       this.sprite = this.baseSprite;
       this.mask = this.baseSprite;
       this.imageIndex = 0;
@@ -997,7 +1010,7 @@
             break;
           }
         }
-        if (this.explode === 0 && (!Col.placeFree(game, this, this.x, this.y) || this.x < 0 || this.x > game.room.w)) {
+        if (this.explode === 0 && (!Col.placeFree(game, this, this.x, this.y) || this.x < 0 || this.x > game.room.w || this.y < -32 || this.y > game.room.h + 32)) {
           this.triggerExplode();
         }
       }
