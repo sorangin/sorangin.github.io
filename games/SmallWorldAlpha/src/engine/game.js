@@ -145,7 +145,7 @@
     constructor(canvas) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
-      this.isTouchDevice = false;
+      this.isTouchDevice = (typeof window !== 'undefined') && !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
       this.restartBtnRect = null;
       this.input = new InputManager();
       this.sprites = {};
@@ -182,6 +182,7 @@
       this.mouseXDown = false;
       this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
       this.canvas.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return;
         if (e.button === 2) e.preventDefault();
         window.SWAudio.unlock();
         if (this.paused || this.currentRoomName === 'MMRoom') return;
@@ -447,6 +448,7 @@
       this.mouseXDown = false;
       this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
       this.canvas.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return;
         if (e.button === 2) e.preventDefault();
         window.SWAudio.unlock();
         if (this.paused || this.currentRoomName === 'MMRoom') return;
@@ -1502,11 +1504,12 @@
         ctx.restore();
       }
 
-      // Bottom Hero Strip (lowered to sy=342, selected hero info neatly above it)
+      // Bottom Hero Strip (lowered to sy=342, shifted toward center on mobile to avoid D-pad overlap)
       this.hudHotspots = [];
+      const stripStartX = this.isTouchDevice ? 155 : 16;
       if (activeIdx >= 0 && activeIdx < HERO_ROSTER.length) {
         const selInfo = HERO_ROSTER[activeIdx];
-        this.drawShadowText(`[${activeIdx + 1}] ${selInfo.name}`, 16, 334, '#ffe066', 'left', 'bold 10px Georgia, serif');
+        this.drawShadowText(`[${activeIdx + 1}] ${selInfo.name}`, stripStartX, 334, '#ffe066', 'left', 'bold 10px Georgia, serif');
       }
 
       for (let i = 0; i < HERO_ROSTER.length; i++) {
@@ -1514,7 +1517,7 @@
         const info = HERO_ROSTER[i];
         const hero = this.heroes.find((h) => h.slotIndex === i);
         if (!hero) continue;
-        const sx = 16 + i * 37;
+        const sx = stripStartX + i * 37;
         const sy = 342;
         this.hudHotspots.push({ slot: i, x: sx, y: sy, w: 32, h: 34 });
 
@@ -1875,9 +1878,16 @@
     }
 
     isHudPoint(cx, cy) {
+      if (this.restartBtnRect) {
+        const rb = this.restartBtnRect;
+        if (cx >= rb.x && cx <= rb.x + rb.w && cy >= rb.y && cy <= rb.y + rb.h) return true;
+      }
       if (!this.showHud) return false;
       if (cx >= 690 && cx <= 712 && cy >= 8 && cy <= 26) return true;
-      if (this.selected >= 0 && cx >= 644 && cx <= 708 && cy >= 342 && cy <= 377) return true;
+      if (this.selected >= 0) {
+        const sk = this.getSkillFrameLayout();
+        if (cx >= sk.px && cx <= sk.px + sk.w && cy >= sk.py && cy <= sk.py + sk.h) return true;
+      }
       for (const hs of this.hudHotspots) {
         if (cx >= hs.x && cx <= hs.x + hs.w && cy >= hs.y && cy <= hs.y + hs.h) return true;
       }

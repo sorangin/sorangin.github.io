@@ -19,11 +19,8 @@
       <button class="touch-btn touch-pill" id="btnTouchCheats" type="button" style="display:none;">Cheats</button>
       <button class="touch-btn touch-pill" id="btnTouchPause" type="button">❚❚</button>
     </div>
-    <div class="touch-dpad" id="touchDpad">
-      <button class="touch-btn dpad-up" data-key="ArrowUp" type="button" aria-label="Up / Jump">▲</button>
-      <button class="touch-btn dpad-down" data-key="ArrowDown" type="button" aria-label="Down / Duck">▼</button>
-      <button class="touch-btn dpad-left" data-key="ArrowLeft" type="button" aria-label="Left">◀</button>
-      <button class="touch-btn dpad-right" data-key="ArrowRight" type="button" aria-label="Right">▶</button>
+    <div class="touch-joystick" id="touchJoystick" aria-label="Movement Joystick">
+      <div class="touch-joystick-knob" id="touchJoystickKnob"></div>
     </div>
   </div>
 
@@ -191,11 +188,44 @@
       // Mobile touch controls wiring (does not affect desktop mouse/keyboard)
       (function setupMobileControls() {
         const mobileControls = document.getElementById('mobileControls');
+        const touchJoystick = document.getElementById('touchJoystick');
+        const touchJoystickKnob = document.getElementById('touchJoystickKnob');
         const btnTouchPause = document.getElementById('btnTouchPause');
         const btnTouchCheats = document.getElementById('btnTouchCheats');
         const touchButtons = Array.from(mobileControls.querySelectorAll('[data-key]'));
         const activeTouches = new Map(); // touchId -> code (UI buttons)
         const canvasSkillTouches = new Map(); // touchId -> code (HUD Z/X boxes)
+        let joyTouchId = null;
+        const joyDirs = new Set();
+
+        const updateJoystick = (clientX, clientY) => {
+          const rect = touchJoystick.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const dx = clientX - cx;
+          const dy = clientY - cy;
+          const maxR = 44;
+          const dist = Math.hypot(dx, dy);
+          const scale = dist > maxR ? maxR / dist : 1;
+          const kx = dx * scale;
+          const ky = dy * scale;
+          touchJoystickKnob.style.transform = `translate(${kx}px, ${ky}px)`;
+          touchJoystick.classList.add('active');
+
+          joyDirs.clear();
+          if (dx < -14) joyDirs.add('ArrowLeft');
+          else if (dx > 14) joyDirs.add('ArrowRight');
+          // Require a deliberate high upward swipe so horizontal movement doesn't accidentally jump
+          if (dy < -30 && Math.abs(dy) > Math.abs(dx) * 0.65) joyDirs.add('ArrowUp');
+          else if (dy > 26 && Math.abs(dy) > Math.abs(dx) * 0.6) joyDirs.add('ArrowDown');
+        };
+
+        const resetJoystick = () => {
+          joyTouchId = null;
+          joyDirs.clear();
+          touchJoystick.classList.remove('active');
+          touchJoystickKnob.style.transform = 'translate(0px, 0px)';
+        };
 
         const tryMobileFullscreen = () => {
           if (!document.fullscreenElement && document.body.classList.contains('touch-device')) {
@@ -222,7 +252,7 @@
         }, { passive: true });
 
         const syncTouchStates = () => {
-          const heldCodes = new Set([...activeTouches.values(), ...canvasSkillTouches.values()]);
+          const heldCodes = new Set([...activeTouches.values(), ...canvasSkillTouches.values(), ...joyDirs]);
           for (const btn of touchButtons) {
             const code = btn.dataset.key;
             const active = heldCodes.has(code);
@@ -234,6 +264,7 @@
         };
 
         canvas.addEventListener('touchstart', (e) => {
+          e.preventDefault();
           window.SWAudio.unlock();
           enableTouchUI();
           tryMobileFullscreen();
@@ -244,7 +275,6 @@
             const skillKey = game.getSkillAtClientPos(t.clientX, t.clientY);
             if (skillKey) {
               canvasSkillTouches.set(t.identifier, skillKey);
-              e.preventDefault();
             } else {
               game.handleCanvasClick(t.clientX, t.clientY);
             }
@@ -290,6 +320,12 @@
           enableTouchUI();
           let handled = false;
           for (const t of e.changedTouches) {
+            if (joyTouchId === null && (t.target === touchJoystick || touchJoystick.contains(t.target))) {
+              joyTouchId = t.identifier;
+              updateJoystick(t.clientX, t.clientY);
+              handled = true;
+              continue;
+            }
             const btn = resolveButtonAt(t.clientX, t.clientY);
             if (btn && btn.dataset.key) {
               activeTouches.set(t.identifier, btn.dataset.key);
@@ -305,6 +341,11 @@
         mobileControls.addEventListener('touchmove', (e) => {
           let handled = false;
           for (const t of e.changedTouches) {
+            if (t.identifier === joyTouchId) {
+              updateJoystick(t.clientX, t.clientY);
+              handled = true;
+              continue;
+            }
             if (!activeTouches.has(t.identifier)) continue;
             handled = true;
             const btn = resolveButtonAt(t.clientX, t.clientY);
@@ -323,6 +364,10 @@
         const endTouches = (e) => {
           let handled = false;
           for (const t of e.changedTouches) {
+            if (t.identifier === joyTouchId) {
+              resetJoystick();
+              handled = true;
+            }
             if (activeTouches.delete(t.identifier)) handled = true;
           }
           if (handled) {
