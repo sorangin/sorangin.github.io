@@ -145,6 +145,8 @@
     constructor(canvas) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
+      this.isTouchDevice = false;
+      this.restartBtnRect = null;
       this.input = new InputManager();
       this.sprites = {};
       this.backgrounds = {};
@@ -1479,14 +1481,24 @@
         this.drawShadowText(LEVEL_NAMES[this.currentRoomName] || this.currentRoomName, 360, 72, '#ffe066', 'center', 'bold 11px Georgia, serif');
         ctx.restore();
       }
+      this.restartBtnRect = null;
       if (allDead) {
+        const hoverRestart = this.hoverPos &&
+          this.hoverPos.x >= 290 && this.hoverPos.x <= 430 &&
+          this.hoverPos.y >= 197 && this.hoverPos.y <= 219;
+        this.restartBtnRect = { x: 290, y: 197, w: 140, h: 22 };
         ctx.save();
-        ctx.fillStyle = 'rgba(20, 0, 0, 0.72)';
-        ctx.fillRect(235, 150, 250, 58);
+        ctx.fillStyle = 'rgba(20, 0, 0, 0.78)';
+        ctx.fillRect(235, 142, 250, 86);
         ctx.strokeStyle = '#ff5555';
-        ctx.strokeRect(235.5, 150.5, 249, 57);
-        this.drawShadowText('ALL HEROES FALLEN', 360, 173, '#ff6666', 'center', 'bold 13px Georgia, serif');
-        this.drawShadowText("Press 'Shift + R' to Restart", 360, 193, '#ffffff', 'center', '11px Georgia, serif');
+        ctx.strokeRect(235.5, 142.5, 249, 85);
+        this.drawShadowText('ALL HEROES FALLEN', 360, 165, '#ff6666', 'center', 'bold 13px Georgia, serif');
+        this.drawShadowText("Press 'Shift + R' to Restart", 360, 185, '#ffffff', 'center', '11px Georgia, serif');
+        ctx.fillStyle = hoverRestart ? 'rgba(255, 102, 102, 0.38)' : 'rgba(180, 40, 40, 0.55)';
+        ctx.fillRect(290, 197, 140, 22);
+        ctx.strokeStyle = hoverRestart ? '#ffe066' : '#ff8888';
+        ctx.strokeRect(290.5, 197.5, 139, 21);
+        this.drawShadowText('Restart', 360, 212, hoverRestart ? '#ffe066' : '#ffffff', 'center', 'bold 11px Georgia, serif');
         ctx.restore();
       }
 
@@ -1569,46 +1581,49 @@
         }
       }
 
-      // Z/X Portrait Frame in bottom-right corner (x=644, y=342)
+      // Z/X Portrait Frame in bottom-right corner (enlarged on mobile touch devices)
       if (activeIdx >= 0 && activeIdx < HERO_ROSTER.length) {
         const info = HERO_ROSTER[activeIdx];
         const hero = this.heroes.find((h) => h.slotIndex === activeIdx);
-        const px = 644;
-        const py = 342;
+        const sk = this.getSkillFrameLayout();
+        const px = sk.px;
+        const py = sk.py;
+        const sc = sk.scale;
+        const drawOpts = sc !== 1 ? { xscale: sc, yscale: sc } : {};
 
-        this.drawSprite('sPortraitFrame', 0, px, py);
+        this.drawSprite('sPortraitFrame', 0, px, py, drawOpts);
         if (info.key === 'swordsman') {
-          this.drawSprite('sMSwordsmanPortrait', 0, px, py);
+          this.drawSprite('sMSwordsmanPortrait', 0, px, py, drawOpts);
         } else if (info.key === 'archer') {
-          this.drawSprite('sMArcherPortrait', s.archerHp > 0 ? 0 : 1, px, py);
+          this.drawSprite('sMArcherPortrait', s.archerHp > 0 ? 0 : 1, px, py, drawOpts);
           if (this.canOfOil) {
-            this.drawShadowText('FIRE', px + 47, py + 11, '#ff8822', 'center', 'bold 8px monospace');
+            this.drawShadowText('FIRE', px + 47 * sc, py + 11 * sc, '#ff8822', 'center', `bold ${Math.round(8 * sc)}px monospace`);
           }
         } else if (info.key === 'defender') {
-          this.drawSprite('sMDefenderPortrait', 0, px, py);
+          this.drawSprite('sMDefenderPortrait', 0, px, py, drawOpts);
         } else if (info.key === 'ogre') {
-          this.drawSprite('sMOgrePortrait', 0, px, py);
+          this.drawSprite('sMOgrePortrait', 0, px, py, drawOpts);
         } else if (info.key === 'wizard') {
-          this.drawSprite(this.wizardBlue ? 'sMWizardPortrait' : 'sMRWizardPortrait', 0, px, py);
+          this.drawSprite(this.wizardBlue ? 'sMWizardPortrait' : 'sMRWizardPortrait', 0, px, py, drawOpts);
         } else if (info.key === 'priest') {
-          this.drawSprite('sMPriestPortrait', 0, px, py);
+          this.drawSprite('sMPriestPortrait', 0, px, py, drawOpts);
           if (s.priestEnergy >= s.priestEnergyMax) {
-            this.drawShadowText('READY', px - 6, py + 22, '#88ff99', 'right', 'bold 8px monospace');
+            this.drawShadowText('READY', px - 6, py + 22 * sc, '#88ff99', 'right', 'bold 8px monospace');
           }
         } else if (info.key === 'demolitioner') {
-          this.drawSprite('sMDemolitionerPortrait', 0, px, py);
+          this.drawSprite('sMDemolitionerPortrait', 0, px, py, drawOpts);
           const hasKeg = this.kegs.some((k) => !k.destroyed);
           if (hero && hero.keg === 0) {
-            if (hero.touchkeg === 0 && hasKeg) this.drawSprite('sMDemolitionerPortrait', 1, px, py);
-            else if (hero.touchkeg === 1) this.drawSprite('sMDemolitionerPortrait', 2, px, py);
-            else if (!hasKeg) this.drawSprite('sMDemolitionerPortrait', 3, px, py);
+            if (hero.touchkeg === 0 && hasKeg) this.drawSprite('sMDemolitionerPortrait', 1, px, py, drawOpts);
+            else if (hero.touchkeg === 1) this.drawSprite('sMDemolitionerPortrait', 2, px, py, drawOpts);
+            else if (!hasKeg) this.drawSprite('sMDemolitionerPortrait', 3, px, py, drawOpts);
           } else {
-            this.drawSprite('sMDemolitionerPortrait', 1, px, py);
+            this.drawSprite('sMDemolitionerPortrait', 1, px, py, drawOpts);
           }
         } else if (info.key === 'woodsman') {
-          this.drawSprite('sMWoodsmanPortrait', 0, px, py);
+          this.drawSprite('sMWoodsmanPortrait', 0, px, py, drawOpts);
         } else if (info.key === 'leader') {
-          this.drawSprite('sMLeaderPortrait', 0, px, py);
+          this.drawSprite('sMLeaderPortrait', 0, px, py, drawOpts);
         }
 
         // Highlight Z / X bottom-right skill icon frames when activated/held or hovered
@@ -1619,26 +1634,47 @@
         if (zLit || zHover) {
           ctx.save();
           ctx.fillStyle = zLit ? 'rgba(255, 224, 90, 0.30)' : 'rgba(255, 224, 90, 0.16)';
-          ctx.fillRect(px + 1, py + 1, 30, 33);
+          ctx.fillRect(px + 1, py + 1, 30 * sc, 33 * sc);
           ctx.strokeStyle = '#ffe066';
           ctx.lineWidth = zLit ? 2 : 1;
-          ctx.strokeRect(px + 0.5, py + 0.5, 31, 34);
+          ctx.strokeRect(px + 0.5, py + 0.5, 31 * sc, 34 * sc);
           ctx.restore();
         }
         if (xLit || xHover) {
           ctx.save();
           ctx.fillStyle = xLit ? 'rgba(110, 235, 255, 0.30)' : 'rgba(110, 235, 255, 0.16)';
-          ctx.fillRect(px + 33, py + 1, 30, 33);
+          ctx.fillRect(px + 32 * sc + 1, py + 1, 30 * sc, 33 * sc);
           ctx.strokeStyle = '#7ef9ff';
           ctx.lineWidth = xLit ? 2 : 1;
-          ctx.strokeRect(px + 32.5, py + 0.5, 31, 34);
+          ctx.strokeRect(px + 32 * sc + 0.5, py + 0.5, 31 * sc, 34 * sc);
           ctx.restore();
         }
 
         // Clean stacked Z / X ability labels right-aligned under the bottom-right frame
-        this.drawShadowText(`Z: ${info.zDesc}`, px + 64, py + 46, (zLit || zHover) ? '#ffe066' : '#c6d2ea', 'right', (zLit || zHover) ? 'bold 9px Georgia, serif' : '9px Georgia, serif');
-        this.drawShadowText(`X: ${info.xDesc}`, px + 64, py + 57, (xLit || xHover) ? '#7ef9ff' : '#c6d2ea', 'right', (xLit || xHover) ? 'bold 9px Georgia, serif' : '9px Georgia, serif');
+        const labelOffset1 = sc > 1 ? Math.round(35 * sc) + 10 : 46;
+        const labelOffset2 = sc > 1 ? Math.round(35 * sc) + 21 : 57;
+        this.drawShadowText(`Z: ${info.zDesc}`, px + 64 * sc, py + labelOffset1, (zLit || zHover) ? '#ffe066' : '#c6d2ea', 'right', (zLit || zHover) ? 'bold 9px Georgia, serif' : '9px Georgia, serif');
+        this.drawShadowText(`X: ${info.xDesc}`, px + 64 * sc, py + labelOffset2, (xLit || xHover) ? '#7ef9ff' : '#c6d2ea', 'right', (xLit || xHover) ? 'bold 9px Georgia, serif' : '9px Georgia, serif');
       }
+    }
+
+    getSkillFrameLayout() {
+      if (this.isTouchDevice) {
+        return { px: 594, py: 314, w: 112, h: 61.25, scale: 1.75 };
+      }
+      return { px: 644, py: 342, w: 64, h: 35, scale: 1 };
+    }
+
+    getSkillAtClientPos(clientX, clientY) {
+      if (!this.showHud || this.currentRoomName === 'MMRoom') return null;
+      if (this.selected < 0 || this.selected >= HERO_ROSTER.length) return null;
+      const { x: cx, y: cy } = this.clientToCanvas(clientX, clientY);
+      const sk = this.getSkillFrameLayout();
+      if (cy >= sk.py && cy <= sk.py + sk.h) {
+        if (cx >= sk.px && cx < sk.px + sk.w / 2) return 'KeyZ';
+        if (cx >= sk.px + sk.w / 2 && cx <= sk.px + sk.w) return 'KeyX';
+      }
+      return null;
     }
 
     getHoverTarget() {
@@ -1652,13 +1688,16 @@
         if (cx >= 690 && cx <= 712 && cy >= 8 && cy <= 26) {
           return { kind: 'menu' };
         }
-        if (this.selected >= 0 && this.selected < HERO_ROSTER.length && cy >= 342 && cy <= 377) {
-          const info = HERO_ROSTER[this.selected];
-          if (cx >= 644 && cx <= 675) {
-            return { kind: 'skill', skill: 'Z', label: `Z: ${info.zDesc}`, screenX: 660, screenY: 342 };
-          }
-          if (cx >= 676 && cx <= 708) {
-            return { kind: 'skill', skill: 'X', label: `X: ${info.xDesc}`, screenX: 692, screenY: 342 };
+        if (this.selected >= 0 && this.selected < HERO_ROSTER.length) {
+          const sk = this.getSkillFrameLayout();
+          if (cy >= sk.py && cy <= sk.py + sk.h) {
+            const info = HERO_ROSTER[this.selected];
+            if (cx >= sk.px && cx < sk.px + sk.w / 2) {
+              return { kind: 'skill', skill: 'Z', label: `Z: ${info.zDesc}`, screenX: sk.px + sk.w * 0.25, screenY: sk.py };
+            }
+            if (cx >= sk.px + sk.w / 2 && cx <= sk.px + sk.w) {
+              return { kind: 'skill', skill: 'X', label: `X: ${info.xDesc}`, screenX: sk.px + sk.w * 0.75, screenY: sk.py };
+            }
           }
         }
         for (const hs of this.hudHotspots) {
@@ -1851,6 +1890,13 @@
         return;
       }
       const { x: cx, y: cy } = this.clientToCanvas(clientX, clientY);
+      if (this.restartBtnRect) {
+        const rb = this.restartBtnRect;
+        if (cx >= rb.x && cx <= rb.x + rb.w && cy >= rb.y && cy <= rb.y + rb.h) {
+          this.restartGame();
+          return;
+        }
+      }
       if (this.showHud && cx >= 690 && cx <= 712 && cy >= 8 && cy <= 26) {
         if (this.onOpenMenu) this.onOpenMenu();
         return;

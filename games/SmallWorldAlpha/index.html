@@ -25,10 +25,6 @@
       <button class="touch-btn dpad-left" data-key="ArrowLeft" type="button" aria-label="Left">◀</button>
       <button class="touch-btn dpad-right" data-key="ArrowRight" type="button" aria-label="Right">▶</button>
     </div>
-    <div class="touch-actions">
-      <button class="touch-btn act-x" data-key="KeyX" type="button" aria-label="Special">X</button>
-      <button class="touch-btn act-z" data-key="KeyZ" type="button" aria-label="Attack">Z</button>
-    </div>
   </div>
 
   <!-- Loading Overlay -->
@@ -167,9 +163,29 @@
         game.input.clearAll();
       });
 
+      let activeMouseSkill = null;
       canvas.addEventListener('pointerdown', (e) => {
         window.SWAudio.unlock();
+        if (e.pointerType === 'touch') return;
+        const skillKey = game.getSkillAtClientPos(e.clientX, e.clientY);
+        if (skillKey) {
+          activeMouseSkill = skillKey;
+          game.input.setVirtualKey(skillKey, true);
+          return;
+        }
         game.handleCanvasClick(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointerup', () => {
+        if (activeMouseSkill) {
+          game.input.setVirtualKey(activeMouseSkill, false);
+          activeMouseSkill = null;
+        }
+      });
+      window.addEventListener('pointercancel', () => {
+        if (activeMouseSkill) {
+          game.input.setVirtualKey(activeMouseSkill, false);
+          activeMouseSkill = null;
+        }
       });
 
       // Mobile touch controls wiring (does not affect desktop mouse/keyboard)
@@ -178,12 +194,22 @@
         const btnTouchPause = document.getElementById('btnTouchPause');
         const btnTouchCheats = document.getElementById('btnTouchCheats');
         const touchButtons = Array.from(mobileControls.querySelectorAll('[data-key]'));
-        const activeTouches = new Map(); // touchId -> code
+        const activeTouches = new Map(); // touchId -> code (UI buttons)
+        const canvasSkillTouches = new Map(); // touchId -> code (HUD Z/X boxes)
+
+        const tryMobileFullscreen = () => {
+          if (!document.fullscreenElement && document.body.classList.contains('touch-device')) {
+            const target = document.documentElement;
+            const req = target.requestFullscreen || target.webkitRequestFullscreen;
+            if (req) Promise.resolve(req.call(target)).catch(() => {});
+          }
+        };
 
         const enableTouchUI = () => {
           if (!document.body.classList.contains('touch-device')) {
             document.body.classList.add('touch-device');
           }
+          game.isTouchDevice = true;
           if (btnTouchCheats && game.wingame) {
             btnTouchCheats.style.display = 'inline-flex';
           }
@@ -192,17 +218,67 @@
         window.addEventListener('touchstart', () => {
           window.SWAudio.unlock();
           enableTouchUI();
+          tryMobileFullscreen();
         }, { passive: true });
 
         const syncTouchStates = () => {
-          const heldCodes = new Set(activeTouches.values());
+          const heldCodes = new Set([...activeTouches.values(), ...canvasSkillTouches.values()]);
           for (const btn of touchButtons) {
             const code = btn.dataset.key;
             const active = heldCodes.has(code);
             btn.classList.toggle('active', active);
-            game.input.setVirtualKey(code, active);
+          }
+          for (const code of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyZ', 'KeyX']) {
+            game.input.setVirtualKey(code, heldCodes.has(code));
           }
         };
+
+        canvas.addEventListener('touchstart', (e) => {
+          window.SWAudio.unlock();
+          enableTouchUI();
+          tryMobileFullscreen();
+          if (game.currentRoomName === 'MMRoom') {
+            game.input.anyKeyPressed = true;
+          }
+          for (const t of e.changedTouches) {
+            const skillKey = game.getSkillAtClientPos(t.clientX, t.clientY);
+            if (skillKey) {
+              canvasSkillTouches.set(t.identifier, skillKey);
+              e.preventDefault();
+            } else {
+              game.handleCanvasClick(t.clientX, t.clientY);
+            }
+          }
+          syncTouchStates();
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+          let changed = false;
+          for (const t of e.changedTouches) {
+            if (!canvasSkillTouches.has(t.identifier)) continue;
+            const skillKey = game.getSkillAtClientPos(t.clientX, t.clientY);
+            if (skillKey) canvasSkillTouches.set(t.identifier, skillKey);
+            else canvasSkillTouches.delete(t.identifier);
+            changed = true;
+          }
+          if (changed) {
+            e.preventDefault();
+            syncTouchStates();
+          }
+        }, { passive: false });
+
+        const endCanvasTouches = (e) => {
+          let changed = false;
+          for (const t of e.changedTouches) {
+            if (canvasSkillTouches.delete(t.identifier)) changed = true;
+          }
+          if (changed) {
+            e.preventDefault();
+            syncTouchStates();
+          }
+        };
+        canvas.addEventListener('touchend', endCanvasTouches, { passive: false });
+        canvas.addEventListener('touchcancel', endCanvasTouches, { passive: false });
 
         const resolveButtonAt = (x, y) => {
           const el = document.elementFromPoint(x, y);

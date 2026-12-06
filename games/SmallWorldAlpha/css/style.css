@@ -9,6 +9,7 @@
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
@@ -49,6 +50,7 @@ canvas#gameCanvas {
   image-rendering: crisp-edges;
   cursor: pointer;
   touch-action: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .btn {
@@ -240,10 +242,10 @@ body.touch-device.modal-open .mobile-controls {
 .touch-dpad {
   position: absolute;
   left: max(14px, env(safe-area-inset-left));
-  bottom: max(14px, env(safe-area-inset-bottom));
+  bottom: max(78px, calc(env(safe-area-inset-bottom) + 78px));
   width: 138px;
   height: 138px;
-  pointer-events: auto;
+  pointer-events: none;
   touch-action: none;
 }
 
@@ -275,34 +277,6 @@ body.touch-device.modal-open .mobile-controls {
 .touch-dpad .dpad-down  { left: 46px; bottom: 0; width: 46px; height: 46px; }
 .touch-dpad .dpad-left  { left: 0; top: 46px; width: 46px; height: 46px; }
 .touch-dpad .dpad-right { right: 0; top: 46px; width: 46px; height: 46px; }
-
-.touch-actions {
-  position: absolute;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: max(18px, env(safe-area-inset-bottom));
-  width: 132px;
-  height: 112px;
-  pointer-events: none;
-  touch-action: none;
-}
-
-.touch-actions .act-z {
-  right: 0;
-  bottom: 0;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  font-size: 18px;
-}
-
-.touch-actions .act-x {
-  left: 0;
-  top: 0;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  font-size: 16px;
-}
 
 .touch-top-bar {
   position: absolute;
