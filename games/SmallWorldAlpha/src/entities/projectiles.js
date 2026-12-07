@@ -247,6 +247,52 @@
     }
   }
 
+  class LegendaryItem extends Orb {
+    constructor(x, y) {
+      super(x, y);
+      this.vspeed = -3.2;
+      this.pulse = 0;
+    }
+    step(game) {
+      this.pulse += 0.12;
+      if (Math.random() < 0.35) {
+        game.effects.push(new Particle(this.x + 16 + (Math.random() - 0.5) * 14, this.y + 16 + (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 0.8, -0.8 - Math.random() * 0.6, '#ffe066', 16, 2, 0.04));
+      }
+      super.step(game);
+    }
+    collect(game) {
+      if (this.destroyed) return;
+      this.destroyed = true;
+      window.SWAudio.play('sndHeal1');
+      game.cheatAbilities = true;
+      game.wizardBlue = 1;
+      game.wingame = true;
+      game.saveProgress();
+      game.notifyUI();
+      game.effects.push(new FloatingText(this.x + 16, this.y - 8, 'LEGENDARY! CHEATS ON!', '#ffe066', 65));
+      for (let i = 0; i < 20; i++) {
+        const ang = (Math.PI * 2 * i) / 20;
+        game.effects.push(new Particle(this.x + 16, this.y + 16, Math.cos(ang) * 2.8, Math.sin(ang) * 2.8, i % 2 === 0 ? '#ffd700' : '#7ef9ff', 28, 3, 0.02));
+      }
+    }
+    draw(ctx, game) {
+      const cx = Math.round(this.x + 16);
+      const cy = Math.round(this.y + 16);
+      const r = 13 + Math.sin(this.pulse) * 2.5;
+      ctx.save();
+      const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, r);
+      grad.addColorStop(0, 'rgba(255, 245, 150, 0.85)');
+      grad.addColorStop(0.6, 'rgba(255, 200, 40, 0.35)');
+      grad.addColorStop(1, 'rgba(255, 180, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      game.drawSprite(this.sprite, Math.floor(this.imageIndex), this.x, this.y);
+    }
+  }
+
   class SwordsmanAttk {
     constructor(x, y, attktype = 0, owner = null) {
       this.x = x; this.y = y;
@@ -1126,6 +1172,7 @@
     BreakGroundDebris,
     BurnEffect,
     Orb,
+    LegendaryItem,
     SwordsmanAttk,
     SwordsmanFire,
     Arrow,

@@ -1684,6 +1684,7 @@
       if (!this.showHud || this.currentRoomName === 'MMRoom') return null;
       if (this.selected < 0 || this.selected >= HERO_ROSTER.length) return null;
       const { x: cx, y: cy } = this.clientToCanvas(clientX, clientY);
+      this.hoverPos = { x: cx, y: cy };
       const sk = this.getSkillFrameLayout();
       if (cy >= sk.py && cy <= sk.py + sk.h) {
         if (cx >= sk.px && cx < sk.px + sk.w / 2) return 'KeyZ';
@@ -1788,11 +1789,45 @@
           target.xpMax = Math.max(1, this.stats[info.xpMaxKey] ?? 1);
         }
       }
+      if (!target) {
+        for (const item of this.items) {
+          if (item.destroyed || !(item instanceof Ent.Orb)) continue;
+          const box = Col.getEntityAABB(item);
+          if (wx >= box.left - 6 && wx <= box.right + 6 && wy >= box.top - 6 && wy <= box.bottom + 6) {
+            const isLegend = item instanceof Ent.LegendaryItem;
+            target = {
+              kind: 'item',
+              label: isLegend ? 'Legendary Relic' : 'Hero Orb',
+              desc: isLegend ? 'Activates Cheats!' : 'Unlocks Next Hero',
+              color: isLegend ? '#ffe066' : '#7ef9ff',
+              screenX: (box.left + box.right) / 2 - this.viewX,
+              screenY: box.top - this.viewY
+            };
+            break;
+          }
+        }
+      }
       return target;
     }
 
     renderHoverHUD(ctx, target) {
       if (!target || target.kind === 'menu') return;
+      if (target.kind === 'item') {
+        const cardW = Math.max(112, Math.round(Math.max(target.label.length, target.desc.length) * 5.6 + 16));
+        const cardH = 30;
+        const boxX = Math.round(Math.max(4, Math.min(this.logicalW - cardW - 4, target.screenX - cardW / 2)));
+        const boxY = Math.round(Math.max(4, target.screenY - cardH - 5));
+        ctx.save();
+        ctx.fillStyle = 'rgba(10, 14, 26, 0.92)';
+        ctx.fillRect(boxX, boxY, cardW, cardH);
+        ctx.strokeStyle = target.color;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(boxX + 0.5, boxY + 0.5, cardW - 1, cardH - 1);
+        this.drawShadowText(target.label, boxX + cardW / 2, boxY + 11, target.color, 'center', 'bold 9px Georgia, serif');
+        this.drawShadowText(target.desc, boxX + cardW / 2, boxY + 23, '#e2e8f0', 'center', '8px Georgia, serif');
+        ctx.restore();
+        return;
+      }
       if (target.kind === 'skill') {
         const cardW = Math.max(88, Math.round(target.label.length * 5.6 + 16));
         const cardH = 18;
@@ -1916,6 +1951,7 @@
         return;
       }
       const { x: cx, y: cy } = this.clientToCanvas(clientX, clientY);
+      this.hoverPos = { x: cx, y: cy };
       if (this.restartBtnRect) {
         const rb = this.restartBtnRect;
         if (cx >= rb.x && cx <= rb.x + rb.w && cy >= rb.y && cy <= rb.y + rb.h) {
@@ -1938,6 +1974,20 @@
         if (cx >= hs.x && cx <= hs.x + hs.w && cy >= hs.y && cy <= hs.y + hs.h) {
           this.selectHero(hs.slot);
           return;
+        }
+      }
+      if (this.isTouchDevice) {
+        const wx = cx + this.viewX;
+        const wy = cy + this.viewY;
+        const pad = 8;
+        for (const h of this.heroes) {
+          if (h.dead) continue;
+          const hw = h.key === 'ogre' ? 64 : 32;
+          const hh = h.key === 'ogre' ? 64 : 32;
+          if (wx >= h.x - pad && wx <= h.x + hw + pad && wy >= h.y - pad && wy <= h.y + hh + pad) {
+            this.selectHero(h.slotIndex);
+            return;
+          }
         }
       }
     }

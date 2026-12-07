@@ -898,6 +898,12 @@
       this.phase2 = false;
     }
 
+    triggerDeath(game) {
+      if (this.dead) return;
+      super.triggerDeath(game);
+      game.items.push(new Ent.LegendaryItem(this.x, this.y));
+    }
+
     onHitByArrow(game, arrow) {
       if (this.hp <= 0) return;
       this.triggerAggro(game, game.getHero('archer'));

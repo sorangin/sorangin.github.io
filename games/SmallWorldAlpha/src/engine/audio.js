@@ -29,8 +29,7 @@
     }
 
     unlock() {
-      if (this.unlocked) return;
-      this.unlocked = true;
+      if (this.unlocked && (!this.ctx || this.ctx.state === 'running')) return;
       if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
@@ -40,7 +39,11 @@
         }
       }
       if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
+        this.ctx.resume().then(() => {
+          if (this.ctx && this.ctx.state === 'running') this.unlocked = true;
+        }).catch(() => {});
+      } else {
+        this.unlocked = true;
       }
       if (this.musicEnabled && this.currentMusicName && this.currentMusicEl && this.currentMusicEl.paused) {
         this.currentMusicEl.play().catch(() => {});

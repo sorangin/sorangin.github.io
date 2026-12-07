@@ -248,7 +248,6 @@
         window.addEventListener('touchstart', () => {
           window.SWAudio.unlock();
           enableTouchUI();
-          tryMobileFullscreen();
         }, { passive: true });
 
         const syncTouchStates = () => {
@@ -265,9 +264,7 @@
 
         canvas.addEventListener('touchstart', (e) => {
           e.preventDefault();
-          window.SWAudio.unlock();
           enableTouchUI();
-          tryMobileFullscreen();
           if (game.currentRoomName === 'MMRoom') {
             game.input.anyKeyPressed = true;
           }
@@ -298,6 +295,8 @@
         }, { passive: false });
 
         const endCanvasTouches = (e) => {
+          window.SWAudio.unlock();
+          tryMobileFullscreen();
           let changed = false;
           for (const t of e.changedTouches) {
             if (canvasSkillTouches.delete(t.identifier)) changed = true;
@@ -362,6 +361,8 @@
         }, { passive: false });
 
         const endTouches = (e) => {
+          window.SWAudio.unlock();
+          tryMobileFullscreen();
           let handled = false;
           for (const t of e.changedTouches) {
             if (t.identifier === joyTouchId) {
