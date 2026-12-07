@@ -147,6 +147,7 @@
       this.ctx = canvas.getContext('2d');
       this.isTouchDevice = (typeof window !== 'undefined') && !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
       this.restartBtnRect = null;
+      this.nextLevelBtnRect = null;
       this.input = new InputManager();
       this.sprites = {};
       this.backgrounds = {};
@@ -1428,8 +1429,19 @@
       ctx.fillRect(695, 20, 12, 2);
       ctx.restore();
 
+      this.nextLevelBtnRect = null;
       if (aliveEnemies === 0) {
         this.drawShadowText("Press 'Enter' for Next Level", 682, 18, '#88ff99', 'right', 'bold 10px Georgia, serif');
+        const nbx = 592, nby = 23, nbw = 90, nbh = 18;
+        const hoverNext = this.hoverPos && this.hoverPos.x >= nbx && this.hoverPos.x <= nbx + nbw && this.hoverPos.y >= nby && this.hoverPos.y <= nby + nbh;
+        this.nextLevelBtnRect = { x: nbx, y: nby, w: nbw, h: nbh };
+        ctx.save();
+        ctx.fillStyle = hoverNext ? 'rgba(60, 160, 80, 0.78)' : 'rgba(20, 80, 35, 0.72)';
+        ctx.fillRect(nbx, nby, nbw, nbh);
+        ctx.strokeStyle = hoverNext ? '#ffe066' : '#88ff99';
+        ctx.strokeRect(nbx + 0.5, nby + 0.5, nbw - 1, nbh - 1);
+        this.drawShadowText('Next Level ▶', nbx + nbw / 2, nby + 12, hoverNext ? '#ffe066' : '#88ff99', 'center', 'bold 9px Georgia, serif');
+        ctx.restore();
       }
       if (this.wingame) {
         this.drawShadowText("Victory! Press Shift + C to toggle Cheats", 682, 31, '#ffe066', 'right', '10px Georgia, serif');
@@ -1882,6 +1894,10 @@
         const rb = this.restartBtnRect;
         if (cx >= rb.x && cx <= rb.x + rb.w && cy >= rb.y && cy <= rb.y + rb.h) return true;
       }
+      if (this.nextLevelBtnRect) {
+        const nb = this.nextLevelBtnRect;
+        if (cx >= nb.x && cx <= nb.x + nb.w && cy >= nb.y && cy <= nb.y + nb.h) return true;
+      }
       if (!this.showHud) return false;
       if (cx >= 690 && cx <= 712 && cy >= 8 && cy <= 26) return true;
       if (this.selected >= 0) {
@@ -1904,6 +1920,13 @@
         const rb = this.restartBtnRect;
         if (cx >= rb.x && cx <= rb.x + rb.w && cy >= rb.y && cy <= rb.y + rb.h) {
           this.restartGame();
+          return;
+        }
+      }
+      if (this.nextLevelBtnRect) {
+        const nb = this.nextLevelBtnRect;
+        if (cx >= nb.x && cx <= nb.x + nb.w && cy >= nb.y && cy <= nb.y + nb.h) {
+          this.advanceLevel();
           return;
         }
       }

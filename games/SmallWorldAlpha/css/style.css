@@ -231,11 +231,18 @@ body.touch-device.modal-open .mobile-controls {
   display: none;
 }
 
+body.touch-device .controls-card {
+  display: none;
+}
+
 @media (hover: none) and (pointer: coarse) {
   .mobile-controls {
     display: block;
   }
   body.modal-open .mobile-controls {
+    display: none;
+  }
+  .controls-card {
     display: none;
   }
   canvas#gameCanvas {
