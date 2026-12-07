@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Small World</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="fullscreen-stage" id="canvasFrame">
+    <canvas id="gameCanvas" width="1920" height="1080" tabindex="0"></canvas>
+  </main>
+
+  <!-- Mobile Touch Controls (shown only on touch devices) -->
+  <div id="mobileControls" class="mobile-controls" aria-hidden="true">
+    <div class="touch-top-bar">
+      <button class="touch-btn touch-pill" data-key="Space" type="button">Cam</button>
+      <button class="touch-btn touch-pill" id="btnTouchCheats" type="button" style="display:none;">Cheats</button>
+      <button class="touch-btn touch-pill" id="btnTouchPause" type="button">❚❚</button>
+    </div>
+    <div class="touch-joystick" id="touchJoystick" aria-label="Movement Joystick">
+      <div class="touch-joystick-knob" id="touchJoystickKnob"></div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="overlay">
+    <div class="modal" style="max-width: 380px; text-align: center;">
+      <h2>Loading Small World</h2>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">Extracting sprites, stages &amp; audio...</p>
+      <div class="progress-bar"><div id="loadFill" class="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Pause / Guide & Options Modal (Esc or P) -->
+  <div id="helpOverlay" class="overlay hidden">
+    <div class="modal">
+      <h2>Small World</h2>
+      <div class="modal-grid">
+        <div class="card controls-card">
+          <h3>Controls</h3>
+          <ul style="list-style:none;padding:0;">
+            <li><strong>Move / Jump:</strong> Arrow Keys or WASD</li>
+            <li><strong>Primary / Secondary:</strong> Z / X</li>
+            <li><strong>Switch Hero:</strong> Keys 1–9 or Q / E</li>
+            <li><strong>Free Camera:</strong> Space</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Audio &amp; Options</h3>
+          <div class="audio-row">
+            <span>Music</span>
+            <input id="musicVol" type="range" min="0" max="1" step="0.05" value="0.45" />
+          </div>
+          <div class="audio-row">
+            <span>SFX</span>
+            <input id="sfxVol" type="range" min="0" max="1" step="0.05" value="0.75" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center; justify-content:flex-start;">
+            <button id="btnToggleShake" class="btn active">Shake: ON</button>
+            <button id="btnFullscreen" class="btn" title="Fullscreen" aria-label="Fullscreen" style="display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+                <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>
+              </svg>
+            </button>
+            <button id="btnRestart" class="btn" title="Restart Stage" aria-label="Restart Stage" style="display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 8a5 5 0 1 1-1.5-3.5L13 6"/>
+                <path d="M13 2v4H9"/>
+              </svg>
+            </button>
+            <button id="btnResetSave" class="btn" title="New Game" aria-label="New Game" style="display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 4h10M6 4V2.5h4V4M5 4v9h6V4"/>
+              </svg>
+            </button>
+            <button id="btnWorldMap" class="btn" title="World Map" aria-label="World Map">World Map</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnCloseHelp" class="btn active">Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- World Map Stage Select Overlay -->
+  <div id="worldMapOverlay" class="overlay hidden">
+    <div class="modal world-map-modal">
+      <h2>World Map — Stage Select</h2>
+      <div class="world-map-canvas-wrap" id="worldMapNodes"></div>
+      <div class="modal-actions">
+        <button id="btnCloseWorldMap" class="btn active">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/data/assets_manifest.js"></script>
+  <script src="src/data/rooms_data.js"></script>
+  <script src="src/engine/audio.js"></script>
+  <script src="src/engine/collision.js"></script>
+  <script src="src/entities/projectiles.js"></script>
+  <script src="src/entities/enemies.js"></script>
+  <script src="src/entities/heroes.js"></script>
+  <script src="src/engine/game.js"></script>
+  <script>
+    (function () {
+      const canvas = document.getElementById('gameCanvas');
+      const game = new window.SWGame(canvas);
+      window.__SW_GAME__ = game;
+
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      const loadFill = document.getElementById('loadFill');
+      const helpOverlay = document.getElementById('helpOverlay');
+      const btnCloseHelp = document.getElementById('btnCloseHelp');
+      const btnRestart = document.getElementById('btnRestart');
+      const btnResetSave = document.getElementById('btnResetSave');
+      const btnWorldMap = document.getElementById('btnWorldMap');
+      const worldMapOverlay = document.getElementById('worldMapOverlay');
+      const worldMapNodes = document.getElementById('worldMapNodes');
+      const btnCloseWorldMap = document.getElementById('btnCloseWorldMap');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnToggleShake = document.getElementById('btnToggleShake');
+      const musicVol = document.getElementById('musicVol');
+      const sfxVol = document.getElementById('sfxVol');
+
+      function setPauseModal(open) {
+        game.paused = open;
+        helpOverlay.classList.toggle('hidden', !open);
+        document.body.classList.toggle('modal-open', open);
+        if (open) {
+          game.input.clearAll();
+        } else {
+          game.lastTime = performance.now();
+          canvas.focus();
+        }
+      }
+
+      game.onUIUpdate = () => {};
+      game.onOpenMenu = () => setPauseModal(true);
+
+      window.addEventListener('keydown', (e) => {
+        window.SWAudio.unlock();
+        if (e.code === 'Escape' || e.code === 'KeyP') {
+          e.preventDefault();
+          setPauseModal(helpOverlay.classList.contains('hidden'));
+          return;
+        }
+        if (!helpOverlay.classList.contains('hidden')) {
+          const focusables = Array.from(helpOverlay.querySelectorAll('input, button'));
+          const idx = focusables.indexOf(document.activeElement);
+          if (e.code === 'ArrowDown' || (e.code === 'ArrowRight' && document.activeElement?.type !== 'range')) {
+            e.preventDefault();
+            focusables[(idx + 1 + focusables.length) % focusables.length]?.focus();
+          } else if (e.code === 'ArrowUp' || (e.code === 'ArrowLeft' && document.activeElement?.type !== 'range')) {
+            e.preventDefault();
+            focusables[(idx - 1 + focusables.length) % focusables.length]?.focus();
+          } else if ((e.code === 'Enter' || e.code === 'Space') && document.activeElement?.tagName === 'BUTTON') {
+            e.preventDefault();
+            document.activeElement.click();
+          }
+          return;
+        }
+        if (!game.paused) {
+          game.input.onKeyDown(e);
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        game.input.onKeyUp(e);
+      });
+
+      window.addEventListener('blur', () => {
+        game.input.clearAll();
+      });
+
+      let activeMouseSkill = null;
+      canvas.addEventListener('pointerdown', (e) => {
+        window.SWAudio.unlock();
+        if (e.pointerType === 'touch') return;
+        const skillKey = game.getSkillAtClientPos(e.clientX, e.clientY);
+        if (skillKey) {
+          activeMouseSkill = skillKey;
+          game.input.setVirtualKey(skillKey, true);
+          return;
+        }
+        game.handleCanvasClick(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointerup', () => {
+        if (activeMouseSkill) {
+          game.input.setVirtualKey(activeMouseSkill, false);
+          activeMouseSkill = null;
+        }
+      });
+      window.addEventListener('pointercancel', () => {
+        if (activeMouseSkill) {
+          game.input.setVirtualKey(activeMouseSkill, false);
+          activeMouseSkill = null;
+        }
+      });
+
+      // Mobile touch controls wiring (does not affect desktop mouse/keyboard)
+      (function setupMobileControls() {
+        const mobileControls = document.getElementById('mobileControls');
+        const touchJoystick = document.getElementById('touchJoystick');
+        const touchJoystickKnob = document.getElementById('touchJoystickKnob');
+        const btnTouchPause = document.getElementById('btnTouchPause');
+        const btnTouchCheats = document.getElementById('btnTouchCheats');
+        const touchButtons = Array.from(mobileControls.querySelectorAll('[data-key]'));
+        const activeTouches = new Map(); // touchId -> code (UI buttons)
+        const canvasSkillTouches = new Map(); // touchId -> code (HUD Z/X boxes)
+        let joyTouchId = null;
+        const joyDirs = new Set();
+
+        const updateJoystick = (clientX, clientY) => {
+          const rect = touchJoystick.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const dx = clientX - cx;
+          const dy = clientY - cy;
+          const maxR = 44;
+          const dist = Math.hypot(dx, dy);
+          const scale = dist > maxR ? maxR / dist : 1;
+          const kx = dx * scale;
+          const ky = dy * scale;
+          touchJoystickKnob.style.transform = `translate(${kx}px, ${ky}px)`;
+          touchJoystick.classList.add('active');
+
+          joyDirs.clear();
+          if (dx < -14) joyDirs.add('ArrowLeft');
+          else if (dx > 14) joyDirs.add('ArrowRight');
+          // Allow easier upward jump/climb while still avoiding accidental jumps on horizontal movement
+          if (dy < -20 && Math.abs(dy) > Math.abs(dx) * 0.4) joyDirs.add('ArrowUp');
+          else if (dy > 26 && Math.abs(dy) > Math.abs(dx) * 0.6) joyDirs.add('ArrowDown');
+        };
+
+        const resetJoystick = () => {
+          joyTouchId = null;
+          joyDirs.clear();
+          touchJoystick.classList.remove('active');
+          touchJoystickKnob.style.transform = 'translate(0px, 0px)';
+        };
+
+        const tryMobileFullscreen = () => {
+          if (!document.fullscreenElement && document.body.classList.contains('touch-device')) {
+            const target = document.documentElement;
+            const req = target.requestFullscreen || target.webkitRequestFullscreen;
+            if (req) Promise.resolve(req.call(target)).catch(() => {});
+          }
+        };
+
+        const enableTouchUI = () => {
+          if (!document.body.classList.contains('touch-device')) {
+            document.body.classList.add('touch-device');
+          }
+          game.isTouchDevice = true;
+          if (btnTouchCheats && game.wingame) {
+            btnTouchCheats.style.display = 'inline-flex';
+          }
+        };
+
+        window.addEventListener('touchstart', () => {
+          window.SWAudio.unlock();
+          enableTouchUI();
+        }, { passive: true });
+
+        const syncTouchStates = () => {
+          const heldCodes = new Set([...activeTouches.values(), ...canvasSkillTouches.values(), ...joyDirs]);
+          for (const btn of touchButtons) {
+            const code = btn.dataset.key;
+            const active = heldCodes.has(code);
+            btn.classList.toggle('active', active);
+          }
+          for (const code of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyZ', 'KeyX']) {
+            game.input.setVirtualKey(code, heldCodes.has(code));
+          }
+        };
+
+        canvas.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          enableTouchUI();
+          if (game.currentRoomName === 'MMRoom') {
+            game.input.anyKeyPressed = true;
+          }
+          for (const t of e.changedTouches) {
+            const skillKey = game.getSkillAtClientPos(t.clientX, t.clientY);
+            if (skillKey) {
+              canvasSkillTouches.set(t.identifier, skillKey);
+            } else {
+              game.handleCanvasClick(t.clientX, t.clientY);
+            }
+          }
+          syncTouchStates();
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+          let changed = false;
+          for (const t of e.changedTouches) {
+            if (!canvasSkillTouches.has(t.identifier)) continue;
+            const skillKey = game.getSkillAtClientPos(t.clientX, t.clientY);
+            if (skillKey) canvasSkillTouches.set(t.identifier, skillKey);
+            else canvasSkillTouches.delete(t.identifier);
+            changed = true;
+          }
+          if (changed) {
+            e.preventDefault();
+            syncTouchStates();
+          }
+        }, { passive: false });
+
+        const endCanvasTouches = (e) => {
+          window.SWAudio.unlock();
+          tryMobileFullscreen();
+          let changed = false;
+          for (const t of e.changedTouches) {
+            if (canvasSkillTouches.delete(t.identifier)) changed = true;
+          }
+          if (changed) {
+            e.preventDefault();
+            syncTouchStates();
+          }
+        };
+        canvas.addEventListener('touchend', endCanvasTouches, { passive: false });
+        canvas.addEventListener('touchcancel', endCanvasTouches, { passive: false });
+
+        const resolveButtonAt = (x, y) => {
+          const el = document.elementFromPoint(x, y);
+          return el && el.closest ? el.closest('#mobileControls [data-key]') : null;
+        };
+
+        mobileControls.addEventListener('touchstart', (e) => {
+          window.SWAudio.unlock();
+          enableTouchUI();
+          let handled = false;
+          for (const t of e.changedTouches) {
+            if (joyTouchId === null && (t.target === touchJoystick || touchJoystick.contains(t.target))) {
+              joyTouchId = t.identifier;
+              updateJoystick(t.clientX, t.clientY);
+              handled = true;
+              continue;
+            }
+            const btn = resolveButtonAt(t.clientX, t.clientY);
+            if (btn && btn.dataset.key) {
+              activeTouches.set(t.identifier, btn.dataset.key);
+              handled = true;
+            }
+          }
+          if (handled) {
+            e.preventDefault();
+            syncTouchStates();
+          }
+        }, { passive: false });
+
+        mobileControls.addEventListener('touchmove', (e) => {
+          let handled = false;
+          for (const t of e.changedTouches) {
+            if (t.identifier === joyTouchId) {
+              updateJoystick(t.clientX, t.clientY);
+              handled = true;
+              continue;
+            }
+            if (!activeTouches.has(t.identifier)) continue;
+            handled = true;
+            const btn = resolveButtonAt(t.clientX, t.clientY);
+            if (btn && btn.dataset.key) {
+              activeTouches.set(t.identifier, btn.dataset.key);
+            } else {
+              activeTouches.delete(t.identifier);
+            }
+          }
+          if (handled) {
+            e.preventDefault();
+            syncTouchStates();
+          }
+        }, { passive: false });
+
+        const endTouches = (e) => {
+          window.SWAudio.unlock();
+          tryMobileFullscreen();
+          let handled = false;
+          for (const t of e.changedTouches) {
+            if (t.identifier === joyTouchId) {
+              resetJoystick();
+              handled = true;
+            }
+            if (activeTouches.delete(t.identifier)) handled = true;
+          }
+          if (handled) {
+            e.preventDefault();
+            syncTouchStates();
+          }
+        };
+
+        mobileControls.addEventListener('touchend', endTouches, { passive: false });
+        mobileControls.addEventListener('touchcancel', endTouches, { passive: false });
+
+        btnTouchPause.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          window.SWAudio.unlock();
+          setPauseModal(helpOverlay.classList.contains('hidden'));
+        }, { passive: false });
+
+        btnTouchCheats.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          window.SWAudio.unlock();
+          game.cheatAbilities = !game.cheatAbilities;
+          game.wizardBlue = game.cheatAbilities ? 1 : 0;
+          btnTouchCheats.classList.toggle('active', game.cheatAbilities);
+          const hero = game.heroes[game.selected] || game.heroes[0];
+          if (hero) {
+            game.effects.push(new window.SWEntities.FloatingText(hero.x + 16, hero.y - 10, game.cheatAbilities ? 'Cheats ON!' : 'Cheats OFF', '#ffdd55', 40));
+          }
+        }, { passive: false });
+
+        const prevUIUpdate = game.onUIUpdate;
+        game.onUIUpdate = () => {
+          if (prevUIUpdate) prevUIUpdate();
+          if (btnTouchCheats) {
+            btnTouchCheats.style.display = game.wingame ? 'inline-flex' : 'none';
+            btnTouchCheats.classList.toggle('active', !!game.cheatAbilities);
+          }
+        };
+      })();
+
+      musicVol.addEventListener('input', () => {
+        const v = parseFloat(musicVol.value);
+        window.SWAudio.setMusicEnabled(v > 0);
+        window.SWAudio.setMusicVolume(v);
+      });
+      sfxVol.addEventListener('input', () => {
+        const v = parseFloat(sfxVol.value);
+        window.SWAudio.setSfxEnabled(v > 0);
+        window.SWAudio.setSfxVolume(v);
+      });
+
+      btnCloseHelp.addEventListener('click', () => setPauseModal(false));
+
+      btnRestart.addEventListener('click', () => {
+        window.SWAudio.unlock();
+        game.gotoRoom(game.currentRoomName === 'MMRoom' ? 'TestRoom' : game.currentRoomName);
+        setPauseModal(false);
+      });
+
+      btnResetSave.addEventListener('click', () => {
+        window.SWAudio.unlock();
+        game.resetSaveAndRestart();
+        setPauseModal(false);
+      });
+
+      btnFullscreen.addEventListener('click', () => {
+        const target = document.documentElement;
+        btnFullscreen.blur();
+        if (!document.fullscreenElement) {
+          setPauseModal(false);
+          const req = target.requestFullscreen || target.webkitRequestFullscreen;
+          if (req) Promise.resolve(req.call(target)).catch(() => {}).finally(() => canvas.focus());
+        } else {
+          setPauseModal(false);
+          document.exitFullscreen && document.exitFullscreen();
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        game.input.clearAll();
+        game.lastTime = performance.now();
+        if (document.fullscreenElement) {
+          setPauseModal(false);
+        }
+        canvas.focus();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        game.input.clearAll();
+        game.lastTime = performance.now();
+      });
+
+      btnToggleShake.addEventListener('click', () => {
+        game.shakeOption = !game.shakeOption;
+        btnToggleShake.textContent = game.shakeOption ? 'Shake: ON' : 'Shake: OFF';
+        btnToggleShake.classList.toggle('active', game.shakeOption);
+      });
+
+      const MAP_POSITIONS = [
+        { x: 16, y: 74 }, { x: 28, y: 56 }, { x: 42, y: 68 }, { x: 54, y: 46 },
+        { x: 66, y: 60 }, { x: 75, y: 38 }, { x: 84, y: 24 }, { x: 88, y: 12 }
+      ];
+
+      function renderWorldMap() {
+        worldMapNodes.innerHTML = '';
+        const order = window.SW_LEVEL_ORDER || [];
+        const names = window.SW_LEVEL_NAMES || {};
+        const maxUnlocked = (game.wingame || game.cheatAbilities) ? order.length - 1 : (game.highestUnlockedStage || 0);
+        order.forEach((roomKey, idx) => {
+          const pos = MAP_POSITIONS[idx] || { x: 15 + idx * 10, y: 50 };
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'map-node' + (game.currentRoomName === roomKey ? ' current' : '');
+          btn.style.left = pos.x + '%';
+          btn.style.top = pos.y + '%';
+          const unlocked = idx <= maxUnlocked;
+          btn.disabled = !unlocked;
+          btn.textContent = unlocked ? `${idx + 1}. ${(names[roomKey] || roomKey).replace(/^Stage \d+:\s*/, '')}` : `🔒 Stage ${idx + 1}`;
+          btn.addEventListener('click', () => {
+            window.SWAudio.unlock();
+            worldMapOverlay.classList.add('hidden');
+            setPauseModal(false);
+            game.gotoRoom(roomKey);
+          });
+          worldMapNodes.appendChild(btn);
+        });
+      }
+
+      btnWorldMap.addEventListener('click', () => {
+        renderWorldMap();
+        helpOverlay.classList.add('hidden');
+        worldMapOverlay.classList.remove('hidden');
+      });
+
+      btnCloseWorldMap.addEventListener('click', () => {
+        worldMapOverlay.classList.add('hidden');
+        helpOverlay.classList.remove('hidden');
+      });
+
+      game.loadAssets((p) => {
+        loadFill.style.width = Math.round(p * 100) + '%';
+      }).then(() => {
+        const saved = game.loadSavedSettings();
+        loadingOverlay.classList.add('hidden');
+        if (saved) {
+          if (typeof saved.characters === 'number') game.characters = Math.max(1, Math.min(6, saved.characters));
+          if (typeof saved.highestUnlockedStage === 'number') game.highestUnlockedStage = Math.max(0, saved.highestUnlockedStage);
+          if (saved.wingame) game.wingame = true;
+          if (saved.cheatAbilities) { game.cheatAbilities = true; game.wizardBlue = saved.wizardBlue || 1; }
+          btnToggleShake.textContent = game.shakeOption ? 'Shake: ON' : 'Shake: OFF';
+          btnToggleShake.classList.toggle('active', game.shakeOption);
+          musicVol.value = String(window.SWAudio.musicEnabled ? window.SWAudio.musicVolume : 0);
+          sfxVol.value = String(window.SWAudio.sfxEnabled ? window.SWAudio.sfxVolume : 0);
+        }
+        if (saved && saved.room && saved.room !== 'MMRoom') {
+          game.savedStartRoom = saved.room;
+        }
+        game.start();
+      });
+    })();
+  </script>
+</body>
+</html>

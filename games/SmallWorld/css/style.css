@@ -1,0 +1,390 @@
+:root {
+  --bg: #000000;
+  --panel: #141928;
+  --panel-border: #2a3452;
+  --gold: #ffd45c;
+  --text: #e8eefc;
+  --muted: #9aa7c7;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: #000000;
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.fullscreen-stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+}
+
+canvas#gameCanvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  object-fit: contain;
+  image-rendering: auto;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn {
+  background: #1c243a;
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 6px 11px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn:hover {
+  background: #273252;
+  border-color: #4f6499;
+}
+
+.btn.active {
+  background: #2e4578;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+select.btn {
+  padding-right: 6px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 8, 15, 0.82);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.modal {
+  background: rgba(16, 20, 34, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 212, 92, 0.35);
+  border-radius: 14px;
+  padding: 20px 24px;
+  max-width: 340px;
+  width: 92vw;
+  max-height: 88vh;
+  overflow-y: auto;
+  touch-action: pan-y;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  text-align: left;
+}
+
+.modal h2 {
+  margin: 0 0 12px;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: var(--gold);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 10px;
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.card ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.hero-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.79rem;
+  margin-top: 8px;
+}
+
+.hero-table th, .hero-table td {
+  text-align: left;
+  padding: 5px 8px;
+  border-bottom: 1px solid #232c46;
+}
+
+.hero-table th {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.audio-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  font-size: 0.84rem;
+}
+
+.audio-row span {
+  width: 48px;
+  text-align: left;
+}
+
+.audio-row input[type="range"] {
+  width: 140px;
+  flex: 0 0 140px;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 10px;
+  background: #1a2135;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #324066;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4c8dff, #ffd45c);
+  transition: width 0.1s;
+}
+
+/* Mobile Touch Controls (hidden on desktop, shown only on touch devices) */
+.mobile-controls {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  touch-action: none;
+}
+
+body.touch-device .mobile-controls {
+  display: block;
+}
+
+body.touch-device.modal-open .mobile-controls {
+  display: none;
+}
+
+body.touch-device .controls-card {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .mobile-controls {
+    display: block;
+  }
+  body.modal-open .mobile-controls {
+    display: none;
+  }
+  .controls-card {
+    display: none;
+  }
+  canvas#gameCanvas {
+    cursor: default;
+  }
+}
+
+body.touch-device canvas#gameCanvas {
+  cursor: default;
+}
+
+.touch-joystick {
+  position: absolute;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: rgba(20, 26, 42, 0.42);
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(2px);
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-joystick.active {
+  border-color: rgba(255, 212, 92, 0.65);
+}
+
+.touch-joystick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54px;
+  height: 54px;
+  margin-left: -27px;
+  margin-top: -27px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transition: transform 0.06s ease-out;
+}
+
+.touch-joystick.active .touch-joystick-knob {
+  background: rgba(255, 212, 92, 0.42);
+  border-color: #ffd45c;
+  transition: none;
+}
+
+.touch-btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 26, 42, 0.48);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 700;
+  font-size: 16px;
+  border-radius: 12px;
+  backdrop-filter: blur(2px);
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-btn.active {
+  background: rgba(255, 212, 92, 0.36);
+  border-color: rgba(255, 212, 92, 0.85);
+  color: #ffd45c;
+  transform: scale(0.95);
+}
+
+.touch-top-bar {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.touch-pill {
+  position: static;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+
+/* World Map Overlay */
+.world-map-modal {
+  max-width: 680px;
+  width: 94vw;
+  padding: 16px 18px;
+}
+
+.world-map-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 900 / 700;
+  max-height: 62vh;
+  margin: 8px auto;
+  border: 2px solid #d4af37;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #0c1220 url('../assets/backgrounds/bgWorldMap.png') center/cover no-repeat;
+}
+
+.map-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: rgba(14, 20, 38, 0.9);
+  border: 2px solid #ffd45c;
+  color: #ffe066;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+  transition: transform 0.12s, background 0.12s;
+}
+
+.map-node:hover:not(:disabled) {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: #2e4578;
+}
+
+.map-node.current {
+  border-color: #88ff99;
+  color: #88ff99;
+}
+
+.map-node:disabled {
+  opacity: 0.45;
+  border-color: #64748b;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
