@@ -38,7 +38,7 @@
     <div class="modal">
       <h2>Small World</h2>
       <div class="modal-grid">
-        <div class="card">
+        <div class="card controls-card">
           <h3>Controls</h3>
           <ul style="list-style:none;padding:0;">
             <li><strong>Move / Jump:</strong> Arrow Keys or WASD</li>
@@ -215,8 +215,8 @@
           joyDirs.clear();
           if (dx < -14) joyDirs.add('ArrowLeft');
           else if (dx > 14) joyDirs.add('ArrowRight');
-          // Require a deliberate high upward swipe so horizontal movement doesn't accidentally jump
-          if (dy < -30 && Math.abs(dy) > Math.abs(dx) * 0.65) joyDirs.add('ArrowUp');
+          // Allow easier upward jump/climb while still avoiding accidental jumps on horizontal movement
+          if (dy < -20 && Math.abs(dy) > Math.abs(dx) * 0.4) joyDirs.add('ArrowUp');
           else if (dy > 26 && Math.abs(dy) > Math.abs(dx) * 0.6) joyDirs.add('ArrowDown');
         };
 
