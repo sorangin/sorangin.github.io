@@ -149,8 +149,19 @@
       this.isTouchDevice = (typeof window !== 'undefined') && !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
       this.restartBtnRect = null;
       this.nextLevelBtnRect = null;
-      this.introTimer = 75;
+      this.introTimer = 0;
       this.input = new InputManager();
+      this.nullInput = window.SWMultiplayer ? window.SWMultiplayer.NULL_INPUT : this.input;
+      this.mp = window.SWMultiplayer ? new window.SWMultiplayer.MultiplayerManager(this) : null;
+      this.net = window.SWNetwork ? new window.SWNetwork(this) : null;
+      this.netProjectiles = [];
+      this.netKegs = [];
+      this.netItems = [];
+      this.netFloatingTexts = [];
+      this.netHurtFlashes = new Set();
+      this.netWoodBoxes = [];
+      this.savedCharacters = 1;
+      this.onMenuState = null;
       this.sprites = {};
       this.backgrounds = {};
       this.loaded = false;
@@ -188,10 +199,12 @@
         if (e.pointerType === 'touch') return;
         if (e.button === 2) e.preventDefault();
         window.SWAudio.unlock();
-        if (this.paused || this.currentRoomName === 'MMRoom') return;
+        if (this.paused || this.currentRoomName === 'MMRoom' || (this.mp && this.mp.setupOpen)) return;
         const pos = this.clientToCanvas(e.clientX, e.clientY);
         this.hoverPos = pos;
-        if (this.selected === -1 && this.cameraObj) {
+
+        const isMP = this.mp && this.mp.isMultiplayer();
+        if (!isMP && this.selected === -1 && this.cameraObj) {
           this.panDragging = true;
           this.panLast = pos;
           return;
@@ -199,7 +212,11 @@
         // Ignore clicks on HUD buttons/portraits
         if (this.isHudPoint(pos.x, pos.y)) return;
 
-        // Left-clicking directly on any living hero's sprite box selects that hero without triggering attack
+        // In multiplayer, only the designated mouse owner uses mouse click/aim
+        const mousePlayer = isMP ? this.mp.getMousePlayer() : null;
+        if (isMP && !mousePlayer) return;
+
+        // Left-clicking directly on any living hero's sprite box selects/claims it (never steals!)
         if (e.button === 0) {
           const wxClick = pos.x + this.viewX;
           const wyClick = pos.y + this.viewY;
@@ -207,7 +224,15 @@
             if (h.dead) continue;
             const box = Col.getEntityAABB(h);
             if (wxClick >= box.left && wxClick <= box.right && wyClick >= box.top && wyClick <= box.bottom) {
-              if (h.slotIndex !== this.selected) {
+              if (isMP) {
+                if (this.net && this.net.isGuest() && mousePlayer.claimedSlotIndex === null && h.ownerId && h.ownerId !== mousePlayer.id) {
+                  this.spectateTargetPlayerId = h.ownerId;
+                } else if (this.net && this.net.isGuest()) {
+                  this.net.sendClaimRequest(h.slotIndex);
+                } else {
+                  this.mp.requestClaim(mousePlayer.id, h.slotIndex);
+                }
+              } else if (h.slotIndex !== this.selected) {
                 this.selectHero(h.slotIndex);
               }
               return;
@@ -215,8 +240,11 @@
           }
         }
 
-        // Face selected hero toward mouse click X before triggering Z / X
-        const selHero = this.selected >= 0 ? this.heroes.find((h) => h.slotIndex === this.selected && !h.dead) : null;
+        // Face owned/selected hero toward mouse click X before triggering Z / X
+        const targetSlot = isMP ? mousePlayer.claimedSlotIndex : this.selected;
+        const selHero = (targetSlot !== null && targetSlot >= 0)
+          ? this.heroes.find((h) => h.slotIndex === targetSlot && !h.dead)
+          : null;
         if (selHero) {
           const wx = pos.x + this.viewX;
           const cx = selHero.x + (selHero.key === 'ogre' ? 32 : 16);
@@ -231,20 +259,41 @@
           }
         }
 
-        if (e.button === 0) {
-          this.mouseZDown = true;
-          this.lastMouseWorld = { x: pos.x + this.viewX, y: pos.y + this.viewY };
-          this.input.pressed.add('KeyZ');
-          this.input.down.add('KeyZ');
-        } else if (e.button === 2) {
-          this.mouseXDown = true;
-          this.input.pressed.add('KeyX');
-          this.input.down.add('KeyX');
+        if (isMP) {
+          mousePlayer.input.hoverPos = pos;
+          if (e.button === 0) {
+            mousePlayer.input.mouseZDown = true;
+            mousePlayer.input.mouseWorld = { x: pos.x + this.viewX, y: pos.y + this.viewY };
+            mousePlayer.input.pressed.add('KeyZ');
+            mousePlayer.input.down.add('KeyZ');
+          } else if (e.button === 2) {
+            mousePlayer.input.mouseXDown = true;
+            mousePlayer.input.pressed.add('KeyX');
+            mousePlayer.input.down.add('KeyX');
+          }
+        } else {
+          if (e.button === 0) {
+            this.mouseZDown = true;
+            this.lastMouseWorld = { x: pos.x + this.viewX, y: pos.y + this.viewY };
+            this.input.pressed.add('KeyZ');
+            this.input.down.add('KeyZ');
+          } else if (e.button === 2) {
+            this.mouseXDown = true;
+            this.input.pressed.add('KeyX');
+            this.input.down.add('KeyX');
+          }
         }
       });
       this.canvas.addEventListener('pointermove', (e) => {
         const pos = this.clientToCanvas(e.clientX, e.clientY);
         this.hoverPos = pos;
+        if (this.mp && this.mp.isMultiplayer()) {
+          const mp = this.mp.getMousePlayer();
+          if (mp) {
+            mp.input.hoverPos = pos;
+            mp.input.mouseWorld = { x: pos.x + this.viewX, y: pos.y + this.viewY };
+          }
+        }
         if (this.panDragging && this.selected === -1 && this.cameraObj && !this.paused && this.panLast) {
           const dx = pos.x - this.panLast.x;
           const dy = pos.y - this.panLast.y;
@@ -260,6 +309,20 @@
       });
       const releaseMouseButtons = (e) => {
         this.panDragging = false;
+        if (this.mp && this.mp.isMultiplayer()) {
+          for (const p of this.mp.players) {
+            if (e && e.button === 0 && p.input.mouseZDown) {
+              p.input.mouseZDown = false;
+              p.input.down.delete('KeyZ');
+            } else if (e && e.button === 2 && p.input.mouseXDown) {
+              p.input.mouseXDown = false;
+              p.input.down.delete('KeyX');
+            } else if (!e) {
+              if (p.input.mouseZDown) { p.input.mouseZDown = false; p.input.down.delete('KeyZ'); }
+              if (p.input.mouseXDown) { p.input.mouseXDown = false; p.input.down.delete('KeyX'); }
+            }
+          }
+        }
         if (e && e.button === 0 && this.mouseZDown) {
           this.mouseZDown = false;
           this.input.down.delete('KeyZ');
@@ -300,7 +363,11 @@
       // Camera
       this.viewX = 0;
       this.viewY = 0;
+      this.cameraZoom = 1;
+      this.prevCameraZoom = 1;
+      this.minCameraZoom = 0.55;
       this.cameraObj = null;
+      this.spectateTargetPlayerId = null;
       this.shakeTimer = 0;
       this.shakeMag = 0;
 
@@ -320,6 +387,55 @@
       this.rafId = null;
       this.hudHotspots = [];
       this.onUIUpdate = null;
+      if (this.mp) this.mp.initSinglePlayer();
+    }
+
+    // Input routing helpers consumed by HeroBase.resolveControl() and Archer.draw()
+    getHeroInput(hero) {
+      if (this.mp) return this.mp.getHeroInput(hero);
+      return (this.selected === hero.slotIndex && !hero.dead) ? this.input : null;
+    }
+
+    isHeroControlled(hero) {
+      if (this.mp) return this.mp.isHeroControlled(hero);
+      return this.selected === hero.slotIndex && !hero.dead;
+    }
+
+    isLocal2P() {
+      return !!(this.mp && this.mp.mode === 'local');
+    }
+
+    isMultiplayer() {
+      return !!(this.mp && this.mp.isMultiplayer());
+    }
+
+    startSinglePlayer(roomName) {
+      if (this.mp) this.mp.initSinglePlayer();
+      this.characters = Math.max(1, Math.min(6, this.savedCharacters || 1));
+      this.paused = false;
+      this.gotoRoom(roomName || this.savedStartRoom || 'TestRoom');
+      this.notifyUI();
+    }
+
+    startLocalGame(roomName) {
+      if (!this.mp) return false;
+      if (!this.mp.startLocalGame()) return false;
+      // Use the host-selected local hero count without overwriting the single-player save
+      this.characters = Math.max(1, Math.min(6, this.mp.localHeroCount || 6));
+      this.paused = false;
+      this.healAllStatsOnly();
+      this.gotoRoom(roomName || 'TestRoom');
+      this.notifyUI();
+      return true;
+    }
+
+    returnToMainMenu() {
+      if (this.net && this.net.isActive()) this.net.shutdown(true);
+      if (this.mp) this.mp.initSinglePlayer();
+      this.characters = Math.max(1, Math.min(6, this.savedCharacters || 1));
+      this.paused = false;
+      this.gotoRoom('MMRoom');
+      this.notifyUI();
     }
 
     resetGlobalState() {
@@ -399,6 +515,19 @@
           if (onProgress) onProgress(done / total);
         }));
       }
+      // Upgraded main menu splash screen art
+      this.menuArt = {};
+      const menuFiles = [
+        ['bg', 'assets/backgrounds/MainMenu BG.jpeg'],
+        ['title', 'assets/sprites/Title.png'],
+        ['chars', 'assets/sprites/Characters Splash Screen.png'],
+        ['sora', 'assets/sprites/Sora Ngin.png']
+      ];
+      for (const [key, file] of menuFiles) {
+        jobs.push(loadImg(file).then((img) => {
+          if (img) this.menuArt[key] = img;
+        }));
+      }
       await Promise.all(jobs);
       for (const name of Object.keys(sprMeta)) {
         this.sprites[name] = sheets[sprMeta[name].sheet || name] || null;
@@ -414,11 +543,19 @@
         const dt = Math.min(100, now - this.lastTime);
         this.lastTime = now;
         try {
+          // Always poll gamepads while remapping or in Local Setup (even if paused)
+          if (this.mp && (this.mp.remapCapture || this.mp.setupOpen)) {
+            this.mp.pollDevices(this.onOpenMenu);
+          }
           if (!this.paused) {
             this.accum += dt;
             let steps = 0;
             while (this.accum >= this.stepMs && steps < 4) {
-              this.input.pollGamepad(this.onOpenMenu);
+              if (this.mp && this.mp.isMultiplayer()) {
+                this.mp.pollDevices(this.onOpenMenu);
+              } else {
+                this.input.pollGamepad(this.onOpenMenu);
+              }
               if (this.hitStop > 0) {
                 this.hitStop -= 1;
                 if (this.shakeTimer > 0) this.shakeTimer -= 1;
@@ -426,7 +563,9 @@
                 this.capturePrevPositions();
                 this.step();
                 this.input.clearFrame();
+                if (this.mp) this.mp.clearFrameInputs();
               }
+              if (this.mp) this.mp.tickToast();
               this.accum -= this.stepMs;
               steps++;
             }
@@ -445,7 +584,10 @@
     }
 
     restartGame() {
+      const keepLocal = this.isMultiplayer();
+      const prevChars = this.characters;
       this.resetGlobalState();
+      if (keepLocal) this.characters = prevChars;
       this.paused = false;
       this.gotoRoom('TestRoom');
       this.notifyUI();
@@ -509,10 +651,12 @@
           ],
           tick: 0
         };
+        if (this.onMenuState) this.onMenuState(false);
         this.notifyUI();
         return;
       }
 
+      if (this.onMenuState) this.onMenuState(false);
       this.mmState = null;
       this.logicalW = 480;
       this.logicalH = 270;
@@ -521,10 +665,10 @@
       this.canvas.height = 1080;
       this.stageBannerTimer = 75;
       const lvlIdx = LEVEL_ORDER.indexOf(roomName);
-      if (lvlIdx >= 0) {
+      if (!this.isMultiplayer() && lvlIdx >= 0) {
         this.highestUnlockedStage = Math.max(this.highestUnlockedStage || 0, lvlIdx);
       }
-      this.saveProgress();
+      if (!this.isMultiplayer()) this.saveProgress();
       if (!this.songStarted) {
         const tracks = ['BattleMusic1', 'BattleMusic2', 'BattleMusic3', 'BattleMusic4'];
         const pick = tracks[Math.floor(Math.random() * tracks.length)];
@@ -581,12 +725,18 @@
       Col.buildSpatialGrid(this);
 
       this.spawnUnlockedHeroes();
-      // Select first living unlocked hero
-      if (this.selected < 0 || !this.heroes[this.selected] || this.heroes[this.selected].dead) {
+      if (this.mp) {
+        this.mp.onRoomEntered(true);
+      }
+      // Select first living unlocked hero (single player)
+      if (!this.isMultiplayer() && (this.selected < 0 || !this.heroes[this.selected] || this.heroes[this.selected].dead)) {
         this.selected = 0;
         this.pselected = 0;
+        if (this.mp) this.mp.syncSinglePlayerOwner();
       }
-      const focusHero = this.heroes[this.selected];
+      const focusHero = this.isMultiplayer()
+        ? (this.mp.getClaimedHeroes()[0]?.hero || this.heroes[0])
+        : (this.heroes.find((h) => h.slotIndex === this.selected) || this.heroes[0]);
       if (focusHero) {
         this.viewX = Math.max(0, Math.min(this.room.w - this.logicalW, focusHero.x + 16 - this.logicalW / 2));
         this.viewY = Math.max(0, Math.min(this.room.h - this.logicalH, focusHero.y + 16 - this.logicalH / 2));
@@ -650,11 +800,27 @@
           this.effects.push(new Ent.FloatingText(fxX, fxY - 10, `Unlocked ${unlocked.name}! Press ${this.characters}`, '#7ef9ff', 75));
         }
         this.notifyUI();
-        this.saveProgress();
+        if (!this.isMultiplayer()) this.saveProgress();
       }
     }
 
     selectHero(slotIdx) {
+      if (this.net && this.net.isGuest()) {
+        const me = this.mp && this.mp.getPlayer(this.net.myPlayerId);
+        const target = this.heroes.find((h) => h.slotIndex === slotIdx);
+        // If spectating and tapping/clicking an already-owned hero portrait, switch camera to watch that player
+        if (me && me.claimedSlotIndex === null && target && target.ownerId && target.ownerId !== me.id) {
+          this.spectateTargetPlayerId = target.ownerId;
+          return;
+        }
+        this.net.sendClaimRequest(slotIdx);
+        return;
+      }
+      if (this.isMultiplayer()) {
+        const mp = this.mp.getMousePlayer();
+        if (mp) this.mp.requestClaim(mp.id, slotIdx);
+        return;
+      }
       if (slotIdx < 0 || slotIdx >= this.characters || slotIdx >= HERO_ROSTER.length) return;
       const target = this.heroes.find((h) => h.slotIndex === slotIdx);
       if (!target || target.dead) return;
@@ -662,6 +828,7 @@
       this.selected = slotIdx;
       this.pselected = slotIdx;
       this.charPointerTimer = 0;
+      if (this.mp) this.mp.syncSinglePlayerOwner();
       const selVoices = {
         swordsman: ['sndSwordSel1', 'sndSwordSel2', 'sndSwordSel3'],
         archer: ['sndArcherSel1', 'sndArcherSel2', 'sndArcherSel3', 'sndArcherSel4'],
@@ -734,6 +901,7 @@
     capturePrevPositions() {
       this.prevViewX = this.viewX;
       this.prevViewY = this.viewY;
+      this.prevCameraZoom = this.cameraZoom;
       const snap = (arr) => {
         for (let i = 0; i < arr.length; i++) {
           const e = arr[i];
@@ -755,31 +923,68 @@
       }
 
       const inp = this.input;
+      const isMP = this.isMultiplayer();
 
-      // Global shortcuts (preserving GM8 shortcuts + intuitive improvements)
-      if (inp.isPressed('Digit1')) this.selectHero(0);
-      if (inp.isPressed('Digit2')) this.selectHero(1);
-      if (inp.isPressed('Digit3')) this.selectHero(2);
-      if (inp.isPressed('Digit4')) this.selectHero(3);
-      if (inp.isPressed('Digit5')) this.selectHero(4);
-      if (inp.isPressed('Digit6')) this.selectHero(5);
-      if (inp.isPressed('Digit7')) this.selectHero(6);
-      if (inp.isPressed('Digit8')) this.selectHero(7);
-      if (inp.isPressed('Digit9')) this.selectHero(8);
-      if (inp.isPressed('KeyQ')) this.cycleHero(-1);
-      if (inp.isPressed('KeyE') || inp.isPressed('Tab')) this.cycleHero(1);
-
-      // Space = Free Camera toggle (oCamera)
-      if (inp.isPressed('Space')) {
-        if (this.selected === -1) {
-          this.selected = this.pselected;
-          this.cameraObj = null;
-        } else {
-          this.pselected = this.selected;
-          this.selected = -1;
-          this.cameraObj = { x: this.viewX + 300, y: this.viewY + 200 };
+      // Online Guest mode: poll/send local input + claim/cycle requests, interpolate snapshots
+      if (this.net && this.net.isGuest()) {
+        const me = this.mp.getPlayer(this.net.myPlayerId);
+        if (me) {
+          if (me.claimedSlotIndex === null) {
+            // Spectator camera cycling: Left/Right (or A/D) cycles which player the camera follows
+            if (me.input.isPressed('ArrowRight')) this.cycleSpectateTarget(1);
+            else if (me.input.isPressed('ArrowLeft')) this.cycleSpectateTarget(-1);
+          }
+          if (me.input.isPressed('KeyZ')) this.zUseTimer = 3;
+          else if (this.zUseTimer > 0) this.zUseTimer -= 1;
+          if (me.input.isPressed('KeyX')) this.xUseTimer = 3;
+          else if (this.xUseTimer > 0) this.xUseTimer -= 1;
+          for (const slotIdx of me.input.claimRequests) {
+            this.net.sendClaimRequest(slotIdx);
+          }
+          if (me.input.cycleDir !== 0) {
+            this.net.sendCycleRequest(me.input.cycleDir);
+          }
+          this.net.sendGuestInput(me.input);
         }
-        this.notifyUI();
+        // Smooth interpolation toward latest host snapshot targets
+        for (const h of this.heroes) {
+          if (h.netTargetX !== undefined) {
+            h.x += (h.netTargetX - h.x) * 0.35;
+            h.y += (h.netTargetY - h.y) * 0.35;
+          }
+        }
+        this.updateCamera();
+        if (this.stageBannerTimer > 0) this.stageBannerTimer -= 1;
+        return;
+      }
+
+      if (!isMP) {
+        // Single-player shortcuts (preserving GM8 shortcuts + intuitive improvements)
+        if (inp.isPressed('Digit1')) this.selectHero(0);
+        if (inp.isPressed('Digit2')) this.selectHero(1);
+        if (inp.isPressed('Digit3')) this.selectHero(2);
+        if (inp.isPressed('Digit4')) this.selectHero(3);
+        if (inp.isPressed('Digit5')) this.selectHero(4);
+        if (inp.isPressed('Digit6')) this.selectHero(5);
+        if (inp.isPressed('Digit7')) this.selectHero(6);
+        if (inp.isPressed('Digit8')) this.selectHero(7);
+        if (inp.isPressed('Digit9')) this.selectHero(8);
+        if (inp.isPressed('KeyQ')) this.cycleHero(-1);
+        if (inp.isPressed('KeyE') || inp.isPressed('Tab')) this.cycleHero(1);
+
+        // Space = Free Camera toggle (oCamera)
+        if (inp.isPressed('Space')) {
+          if (this.selected === -1) {
+            this.selected = this.pselected;
+            this.cameraObj = null;
+          } else {
+            this.pselected = this.selected;
+            this.selected = -1;
+            this.cameraObj = { x: this.viewX + 300, y: this.viewY + 200 };
+          }
+          if (this.mp) this.mp.syncSinglePlayerOwner();
+          this.notifyUI();
+        }
       }
 
       // Shift+F = Next level (or Enter when stage cleared)
@@ -897,11 +1102,18 @@
       }
 
       // Track Z / X skill activation highlight timers (snappy 3-frame flash on press, plus held)
-      const selHeroStep = this.selected >= 0 ? this.heroes.find((h) => h.slotIndex === this.selected) : null;
+      const skillInput = isMP
+        ? (this.mp.players[0] ? this.mp.players[0].input : this.nullInput)
+        : inp;
+      const selHeroStep = isMP
+        ? (this.mp.players[0] && this.mp.players[0].claimedSlotIndex !== null
+            ? this.heroes.find((h) => h.slotIndex === this.mp.players[0].claimedSlotIndex)
+            : null)
+        : (this.selected >= 0 ? this.heroes.find((h) => h.slotIndex === this.selected) : null);
       if (selHeroStep && !selHeroStep.dead) {
-        if (inp.isPressed('KeyZ')) this.zUseTimer = 3;
+        if (skillInput.isPressed('KeyZ')) this.zUseTimer = 3;
         else if (this.zUseTimer > 0) this.zUseTimer -= 1;
-        if (inp.isPressed('KeyX')) this.xUseTimer = 3;
+        if (skillInput.isPressed('KeyX')) this.xUseTimer = 3;
         else if (this.xUseTimer > 0) this.xUseTimer -= 1;
       } else {
         this.zUseTimer = 0;
@@ -1004,10 +1216,106 @@
       }
     }
 
+    cycleSpectateTarget(dir = 1) {
+      if (!this.mp) return;
+      const targets = this.mp.players.filter((p) => {
+        if (!p.connected || p.claimedSlotIndex === null) return false;
+        const h = this.heroes.find((x) => x.slotIndex === p.claimedSlotIndex && !x.dead);
+        return !!h;
+      });
+      if (targets.length === 0) {
+        this.spectateTargetPlayerId = null;
+        return;
+      }
+      const curIdx = targets.findIndex((p) => p.id === this.spectateTargetPlayerId);
+      const nextIdx = curIdx < 0
+        ? 0
+        : (curIdx + dir + targets.length) % targets.length;
+      this.spectateTargetPlayerId = targets[nextIdx].id;
+    }
+
     updateCamera() {
       const inp = this.input;
       const hw = this.logicalW / 2;
       const hh = this.logicalH / 2;
+
+      if (this.isLocal2P()) {
+        const claimed = this.mp.getClaimedHeroes().filter((x) => !x.hero.dead);
+        let focusX = null, focusY = null;
+        let targetZoom = 1;
+        if (claimed.length > 0) {
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (const { hero } of claimed) {
+            const w = hero.key === 'ogre' ? 64 : 32;
+            const h = hero.key === 'ogre' ? 64 : 32;
+            minX = Math.min(minX, hero.x);
+            maxX = Math.max(maxX, hero.x + w);
+            minY = Math.min(minY, hero.y);
+            maxY = Math.max(maxY, hero.y + h);
+          }
+          focusX = (minX + maxX) / 2;
+          focusY = (minY + maxY) / 2;
+          if (claimed.length >= 2) {
+            const padX = 110;
+            const padY = 90;
+            const spanW = (maxX - minX) + padX * 2;
+            const spanH = (maxY - minY) + padY * 2;
+            const zoomX = this.logicalW / Math.max(this.logicalW, spanW);
+            const zoomY = this.logicalH / Math.max(this.logicalH, spanH);
+            const roomMinZoom = Math.max(this.logicalW / this.room.w, this.logicalH / this.room.h);
+            const floorZoom = Math.max(this.minCameraZoom, roomMinZoom);
+            targetZoom = Math.max(floorZoom, Math.min(1, Math.min(zoomX, zoomY)));
+          }
+        } else {
+          // All players spectating: follow first living hero (or first hero)
+          const fallback = this.heroes.find((h) => !h.dead) || this.heroes[0];
+          if (!fallback) return;
+          focusX = fallback.x + (fallback.key === 'ogre' ? 32 : 16);
+          focusY = fallback.y + (fallback.key === 'ogre' ? 32 : 16);
+        }
+        this.cameraZoom += (targetZoom - this.cameraZoom) * 0.14;
+        const viewW = this.logicalW / this.cameraZoom;
+        const viewH = this.logicalH / this.cameraZoom;
+        const targetX = Math.max(0, Math.min(this.room.w - viewW, focusX - viewW / 2));
+        const targetY = Math.max(0, Math.min(this.room.h - viewH, focusY - viewH / 2));
+        const spd = 15 / Math.max(0.5, this.cameraZoom);
+        this.viewX += Math.sign(targetX - this.viewX) * Math.min(spd, Math.abs(targetX - this.viewX));
+        this.viewY += Math.sign(targetY - this.viewY) * Math.min(spd, Math.abs(targetY - this.viewY));
+        this.viewX = Math.max(0, Math.min(this.room.w - viewW, this.viewX));
+        this.viewY = Math.max(0, Math.min(this.room.h - viewH, this.viewY));
+        return;
+      }
+      this.cameraZoom = 1;
+      if (this.isMultiplayer() && !this.isLocal2P()) {
+        const me = this.net && this.net.isGuest() ? this.mp.getPlayer(this.net.myPlayerId) : this.mp.players[0];
+        const host = this.mp.getPlayer('p1');
+        const myHero = (me && me.claimedSlotIndex !== null)
+          ? this.heroes.find((h) => h.slotIndex === me.claimedSlotIndex)
+          : null;
+        let spectateHero = null;
+        if (!myHero && this.spectateTargetPlayerId) {
+          const sp = this.mp.getPlayer(this.spectateTargetPlayerId);
+          if (sp && sp.claimedSlotIndex !== null) {
+            const sh = this.heroes.find((h) => h.slotIndex === sp.claimedSlotIndex && !h.dead);
+            if (sh) spectateHero = sh;
+          }
+        }
+        const hostHero = (host && host.claimedSlotIndex !== null)
+          ? this.heroes.find((h) => h.slotIndex === host.claimedSlotIndex)
+          : null;
+        const focus = myHero || spectateHero || hostHero || this.heroes.find((h) => !h.dead) || this.heroes[0];
+        if (focus) {
+          const w = focus.key === 'ogre' ? 64 : 32;
+          const h = focus.key === 'ogre' ? 64 : 32;
+          const targetX = Math.max(0, Math.min(this.room.w - this.logicalW, focus.x + w / 2 - hw));
+          const targetY = Math.max(0, Math.min(this.room.h - this.logicalH, focus.y + h / 2 - hh));
+          const spd = 15;
+          this.viewX += Math.sign(targetX - this.viewX) * Math.min(spd, Math.abs(targetX - this.viewX));
+          this.viewY += Math.sign(targetY - this.viewY) * Math.min(spd, Math.abs(targetY - this.viewY));
+        }
+        return;
+      }
+
       if (this.selected === -1 && this.cameraObj) {
         if (inp.isDown('ArrowLeft') && this.cameraObj.x > hw) this.cameraObj.x -= 15;
         if (inp.isDown('ArrowRight') && this.cameraObj.x < this.room.w - hw) this.cameraObj.x += 15;
@@ -1035,14 +1343,24 @@
     }
 
     stepMainMenu() {
-      if (this.introTimer > 0) {
-        this.introTimer -= 1;
-        if (this.input.anyKeyPressed) {
-          this.introTimer = 0;
+      const mm = this.mmState;
+      // Pressing any key on the starting screen skips intro + title animations straight to the buttons
+      if (this.input.anyKeyPressed && !this.mp?.setupOpen) {
+        this.introTimer = 0;
+        if (mm) {
+          mm.titleY = 5;
+          mm.titleV = 0;
+          mm.charsY = 115;
+          mm.charsV = 0;
+          mm.soraAlpha = 1;
         }
+        if (this.onMenuState) this.onMenuState(true);
         return;
       }
-      const mm = this.mmState;
+      if (this.introTimer > 0) {
+        this.introTimer -= 1;
+        return;
+      }
       mm.tick += 1;
 
       if (mm.titleY + mm.titleV < 5) {
@@ -1073,9 +1391,8 @@
       for (const cl of mm.clouds) cl.x += 0.5;
       mm.clouds = mm.clouds.filter((cl) => cl.x < 620);
 
-      if (this.input.anyKeyPressed) {
-        window.SWAudio.unlock();
-        this.gotoRoom(this.savedStartRoom || 'TestRoom');
+      if (mm.titleV === 0 && !this.mp?.setupOpen && this.onMenuState) {
+        this.onMenuState(true);
       }
     }
 
@@ -1148,10 +1465,16 @@
       const a = this.renderAlpha;
       const interpViewX = this.prevViewX + (this.viewX - this.prevViewX) * a;
       const interpViewY = this.prevViewY + (this.viewY - this.prevViewY) * a;
+      const interpZoom = this.isLocal2P()
+        ? (this.prevCameraZoom + (this.cameraZoom - this.prevCameraZoom) * a)
+        : 1;
+      const viewW = this.logicalW / interpZoom;
+      const viewH = this.logicalH / interpZoom;
       const camX = Math.round(interpViewX) + shakeX;
       const camY = Math.round(interpViewY) + shakeY;
 
       ctx.save();
+      if (interpZoom !== 1) ctx.scale(interpZoom, interpZoom);
       ctx.translate(-camX, -camY);
 
       // Parallax Backgrounds (Jungle stages & SkyBastion clouds)
@@ -1178,7 +1501,7 @@
 
       // Static tile layers (only visible viewport slice for speed)
       const vx = Math.max(0, camX), vy = Math.max(0, camY);
-      const vw = Math.min(this.logicalW, this.room.w - vx), vh = Math.min(this.logicalH, this.room.h - vy);
+      const vw = Math.min(Math.ceil(viewW), this.room.w - vx), vh = Math.min(Math.ceil(viewH), this.room.h - vy);
       if (vw > 0 && vh > 0) {
         for (const layer of this.tileLayers) {
           ctx.drawImage(layer.canvas, vx, vy, vw, vh, vx, vy, vw, vh);
@@ -1187,7 +1510,14 @@
 
       // Breakable ground blocks & Woodsman crates
       for (const bg of this.breakGrounds) bg.draw(ctx, this);
-      for (const wb of this.woodBoxes) wb.draw(ctx, this);
+      if (this.net && this.net.isGuest()) {
+        for (const wb of this.netWoodBoxes) {
+          const spr = this.currentRoomName === 'SkyBastion' ? 'sBreakGroundSky' : this.currentRoomName === 'ObsidianSanctum' ? 'sBreakGroundObs' : 'sWoodBox';
+          this.drawSprite(spr, 0, wb.x, wb.y);
+        }
+      } else {
+        for (const wb of this.woodBoxes) wb.draw(ctx, this);
+      }
 
       // Helper to draw moving entities at integer-snapped interpolated 60fps positions (eliminates motion blur/desync)
       const drawAtInterp = (ent) => {
@@ -1198,27 +1528,108 @@
         ent.x = ox; ent.y = oy;
       };
 
-      // Collectibles (Orbs)
-      for (const it of this.items) drawAtInterp(it);
+      // Collectibles (Orbs), Enemies, Heroes, Kegs, Projectiles
+      const isGuest = !!(this.net && this.net.isGuest());
+      if (isGuest) {
+        for (const it of this.netItems) this.drawSprite(it.sprite, Math.floor(it.img || 0), it.x, it.y);
+      } else {
+        for (const it of this.items) drawAtInterp(it);
+      }
 
       // Enemies
       for (const e of this.enemies) drawAtInterp(e);
 
-      // Heroes (draw unselected first, selected on top!)
+      // Heroes (draw unclaimed first, claimed/selected on top!)
+      const isMP = this.isMultiplayer();
       const activeSlot = this.selected >= 0 ? this.selected : this.pselected;
-      for (const h of this.heroes) {
-        if (h.slotIndex !== activeSlot) drawAtInterp(h);
+      if (isMP) {
+        for (const h of this.heroes) {
+          if (!h.ownerId) drawAtInterp(h);
+        }
+        for (const h of this.heroes) {
+          if (h.ownerId) drawAtInterp(h);
+        }
+      } else {
+        for (const h of this.heroes) {
+          if (h.slotIndex !== activeSlot) drawAtInterp(h);
+        }
+        const selHero = this.heroes.find((h) => h.slotIndex === activeSlot);
+        if (selHero) drawAtInterp(selHero);
       }
-      const selHero = this.heroes.find((h) => h.slotIndex === activeSlot);
-      if (selHero) drawAtInterp(selHero);
 
       // Archer aiming target & arms
-      if (this.archerTarget) this.archerTarget.draw(ctx, this);
+      if (isGuest && this.netArcherTarget) {
+        const at = this.netArcherTarget;
+        if (at.armsSprite) this.drawSprite(at.armsSprite, 0, at.armsX, at.armsY, { angle: at.armsAngle || 0 });
+        this.drawSprite(at.sprite, at.img || 0, at.x, at.y);
+      } else if (this.archerTarget) {
+        this.archerTarget.draw(ctx, this);
+      }
 
       // Kegs, Projectiles, Effects
-      for (const k of this.kegs) drawAtInterp(k);
-      for (const p of this.projectiles) drawAtInterp(p);
+      if (isGuest) {
+        for (const k of this.netKegs) this.drawSprite(k.sprite, Math.floor(k.img || 0), k.x, k.y);
+        for (const p of this.netProjectiles) this.drawSprite(p.sprite, Math.floor(p.img || 0), p.x, p.y, { angle: p.angle || 0 });
+      } else {
+        for (const k of this.kegs) drawAtInterp(k);
+        for (const p of this.projectiles) drawAtInterp(p);
+      }
       for (const fx of this.effects) fx.draw && fx.draw(ctx, this);
+      if (isGuest && this.netFloatingTexts) {
+        for (const ft of this.netFloatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = ft.alpha ?? 1;
+          ctx.font = 'bold 10px Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#000000';
+          ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+          ctx.fillStyle = ft.color || '#ffe066';
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+      }
+
+      // Multiplayer owner name tags & unclaimed slot numbers above heroes
+      if (isMP) {
+        for (const h of this.heroes) {
+          const hx = h.prevX !== undefined ? Math.round(h.prevX + (h.x - h.prevX) * a) : Math.round(h.x);
+          const hy = h.prevY !== undefined ? Math.round(h.prevY + (h.y - h.prevY) * a) : Math.round(h.y);
+          const cx = hx + (h.key === 'ogre' ? 32 : 16);
+          const topY = hy - (h.dead ? 2 : 7);
+          const owner = h.ownerId ? this.mp.getPlayer(h.ownerId) : null;
+          if (owner) {
+            const label = owner.name.length > 10 ? owner.name.slice(0, 9) + '…' : owner.name;
+            ctx.save();
+            ctx.font = 'bold 5.8px system-ui, sans-serif';
+            const tw = Math.ceil(ctx.measureText(label).width) + 6;
+            ctx.fillStyle = 'rgba(10, 14, 26, 0.85)';
+            ctx.beginPath();
+            ctx.roundRect(cx - tw / 2, topY - 9, tw, 9, 3);
+            ctx.fill();
+            ctx.strokeStyle = owner.color;
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = owner.color;
+            ctx.fillText(label, cx, topY - 2.3);
+            ctx.restore();
+          } else if (!h.dead && h.slotIndex < 6) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(10, 14, 26, 0.65)';
+            ctx.beginPath();
+            ctx.roundRect(cx - 5.5, topY - 8.5, 11, 8, 2.5);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+            ctx.font = 'bold 5.5px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+            ctx.fillText(String(h.slotIndex + 1), cx, topY - 2.5);
+            ctx.restore();
+          }
+        }
+      }
 
       // Compute mouseover target once per frame for world/portrait/button highlights + overhead HUD
       const hover = this.getHoverTarget();
@@ -1234,15 +1645,45 @@
         ctx.restore();
       }
 
-      // Character Pointer Arrow (oCharPointer)
-      if (this.charPointerTimer < 120 && this.selected >= 0 && selHero) {
-        const ptrFrame = Math.floor((this.charPointerTimer * 0.2)) % 6;
-        const px = selHero.key === 'ogre' ? selHero.x + 16 : selHero.x;
-        const py = selHero.key === 'ogre' ? selHero.y - 20 : selHero.y - 30;
-        this.drawSprite('sBigArrow', ptrFrame, px, py);
+      // Character Pointer Arrow (oCharPointer) in Single Player
+      if (!isMP && this.charPointerTimer < 120 && this.selected >= 0) {
+        const selHero = this.heroes.find((h) => h.slotIndex === activeSlot);
+        if (selHero) {
+          const ptrFrame = Math.floor((this.charPointerTimer * 0.2)) % 6;
+          const px = selHero.key === 'ogre' ? selHero.x + 16 : selHero.x;
+          const py = selHero.key === 'ogre' ? selHero.y - 20 : selHero.y - 30;
+          this.drawSprite('sBigArrow', ptrFrame, px, py);
+        }
       }
 
       ctx.restore();
+
+      // Off-screen indicators for claimed heroes outside the shared camera view
+      if (isMP) {
+        for (const { player, hero } of this.mp.getClaimedHeroes()) {
+          if (hero.dead) continue;
+          const sx = hero.x + (hero.key === 'ogre' ? 32 : 16) - interpViewX;
+          const sy = hero.y + (hero.key === 'ogre' ? 32 : 16) - interpViewY;
+          if (sx < 6 || sx > this.logicalW - 6 || sy < 6 || sy > this.logicalH - 6) {
+            const ix = Math.max(12, Math.min(this.logicalW - 12, sx));
+            const iy = Math.max(24, Math.min(this.logicalH - 46, sy));
+            ctx.save();
+            ctx.fillStyle = 'rgba(10, 14, 26, 0.85)';
+            ctx.beginPath();
+            ctx.arc(ix, iy, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = player.color;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.fillStyle = player.color;
+            ctx.font = 'bold 5.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            const tag = player.name.length > 3 ? player.name.slice(0, 2).toUpperCase() : player.name;
+            ctx.fillText(tag, ix, iy + 2);
+            ctx.restore();
+          }
+        }
+      }
 
       // HUD Overlay (screen space 600x400)
       if (this.showHud) {
@@ -1265,42 +1706,64 @@
     }
 
     renderMainMenu(ctx) {
-      if (this.introTimer > 0 && this.backgrounds['bgIntroCred']) {
-        const bgIntro = this.backgrounds['bgIntroCred'];
-        const alpha = this.introTimer > 60 ? (75 - this.introTimer) / 15 : (this.introTimer < 15 ? this.introTimer / 15 : 1);
-        ctx.save();
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(0, 0, this.logicalW, this.logicalH);
-        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-        ctx.drawImage(bgIntro, 0, 0, this.logicalW, this.logicalH);
-        ctx.restore();
-        return;
-      }
       const mm = this.mmState;
-      const bg = this.backgrounds['bgMainMenu'];
-      if (bg) ctx.drawImage(bg, 0, 0, this.logicalW, this.logicalH);
-
-      for (const cl of mm.clouds) {
-        this.drawSprite('sMMClouds', 0, cl.x, cl.y);
-      }
-      if (mm.charsY !== null) {
-        this.drawSprite('sMMSwordsman', 0, 130, mm.charsY);
-      }
-      this.drawSprite('sMMSmallWorld', 0, 0, mm.titleY);
-      if (mm.soraAlpha !== null) {
-        this.drawSprite('sMMSora', 0, 370, 250, { alpha: mm.soraAlpha });
-      }
-
-      // Prompt once title finishes sliding in
-      if (mm.titleV === 0 && Math.floor(mm.tick / 18) % 2 === 0) {
+      const drawContain = (img, cx, cy, maxW, maxH, alpha = 1) => {
+        if (!img || !img.naturalWidth || !img.naturalHeight) return;
+        const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+        const w = img.naturalWidth * scale;
+        const h = img.naturalHeight * scale;
         ctx.save();
-        ctx.font = 'bold 12px Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(0,0,0,0.7)';
-        ctx.fillText('Press Any Key to Play', 241, 256);
-        ctx.fillStyle = '#fff4b8';
-        ctx.fillText('Press Any Key to Play', 240, 255);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        if (alpha < 1) ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.drawImage(img, cx - w / 2, cy - h / 2, w, h);
         ctx.restore();
+      };
+
+      const art = this.menuArt || {};
+      if (art.bg && art.bg.naturalWidth) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(art.bg, 0, 0, this.logicalW, this.logicalH);
+        ctx.restore();
+      } else {
+        const bg = this.backgrounds['bgMainMenu'];
+        if (bg) ctx.drawImage(bg, 0, 0, this.logicalW, this.logicalH);
+        for (const cl of mm.clouds) {
+          this.drawSprite('sMMClouds', 0, cl.x, cl.y);
+        }
+      }
+
+      if (mm.charsY !== null) {
+        if (art.chars) {
+          const prog = Math.max(0, Math.min(1, (272 - mm.charsY) / (272 - 115)));
+          const targetY = 175 + (1 - prog) * 110;
+          drawContain(art.chars, this.logicalW / 2, targetY, 390, 170, Math.min(1, 0.4 + prog * 0.6));
+        } else {
+          this.drawSprite('sMMSwordsman', 0, 130, mm.charsY);
+        }
+      }
+
+      if (art.title) {
+        const prog = Math.max(0, Math.min(1, (272 - mm.titleY) / (272 - 5)));
+        const targetY = 58 + (1 - prog) * 190;
+        drawContain(art.title, this.logicalW / 2, targetY, 360, 98, 1);
+      } else {
+        this.drawSprite('sMMSmallWorld', 0, 0, mm.titleY);
+      }
+
+      if (mm.soraAlpha !== null) {
+        if (art.sora) {
+          drawContain(art.sora, 422, 248, 108, 36, mm.soraAlpha);
+        } else {
+          this.drawSprite('sMMSora', 0, 370, 250, { alpha: mm.soraAlpha });
+        }
+      }
+
+      // Prompt handled cleanly by DOM mode buttons once title finishes sliding in
+      if (mm.titleV === 0 && !this.mp?.setupOpen && this.onMenuState) {
+        this.onMenuState(true);
       }
     }
 
@@ -1328,26 +1791,132 @@
 
     renderHUD(ctx, hover = null) {
       const s = this.stats;
-      const activeIdx = this.selected;
+      const isMP = this.isMultiplayer();
+      const isLocal2P = this.isLocal2P();
+      const myOnlinePlayer = (isMP && !isLocal2P)
+        ? (this.net && this.net.isGuest() ? this.mp.getPlayer(this.net.myPlayerId) : this.mp.players[0])
+        : null;
+      const activeIdx = isLocal2P
+        ? (this.mp.players[0] && this.mp.players[0].claimedSlotIndex !== null ? this.mp.players[0].claimedSlotIndex : -1)
+        : (myOnlinePlayer
+            ? (myOnlinePlayer.claimedSlotIndex !== null ? myOnlinePlayer.claimedSlotIndex : -1)
+            : this.selected);
       const aliveEnemies = this.enemies.filter((e) => !e.dead).length;
       const allDead = this.heroes.length > 0 && this.heroes.every((h) => h.dead);
 
       // Cheats / Rally status badges (top-left)
+      let topLeftY = 8;
       ctx.save();
       if (this.cheatAbilities) {
         ctx.fillStyle = 'rgba(255, 180, 0, 0.25)';
         ctx.beginPath();
-        ctx.roundRect(8, 8, 64, 15, 5);
+        ctx.roundRect(8, topLeftY, 64, 15, 5);
         ctx.fill();
-        this.drawShadowText('CHEATS ON', 40, 18, '#ffd700', 'center', 'bold 8px system-ui, sans-serif');
+        this.drawShadowText('CHEATS ON', 40, topLeftY + 10, '#ffd700', 'center', 'bold 8px system-ui, sans-serif');
+        topLeftY += 18;
       }
       if (this.rallyTimer > 0) {
-        const ry = this.cheatAbilities ? 26 : 8;
         ctx.fillStyle = 'rgba(255, 215, 0, 0.22)';
         ctx.beginPath();
-        ctx.roundRect(8, ry, 72, 14, 5);
+        ctx.roundRect(8, topLeftY, 72, 14, 5);
         ctx.fill();
-        this.drawShadowText(`RALLY ${(this.rallyTimer / 30).toFixed(1)}s`, 44, ry + 10, '#ffe066', 'center', 'bold 8px system-ui, sans-serif');
+        this.drawShadowText(`RALLY ${(this.rallyTimer / 30).toFixed(1)}s`, 44, topLeftY + 10, '#ffe066', 'center', 'bold 8px system-ui, sans-serif');
+        topLeftY += 17;
+      }
+      // Multiplayer HUD: Online player list with colors & latency (Local 2P stays clean without top-left chips)
+      if (isMP && !isLocal2P) {
+        const roomLabel = this.net && this.net.roomId
+          ? `ROOM ${this.net.roomId}  ·  ${this.mp.players.length}/8`
+          : `ONLINE  ·  ${this.mp.players.length}/8`;
+        const rowH = 10.5;
+        const listW = 132;
+        const listH = 14 + this.mp.players.length * rowH;
+        ctx.fillStyle = 'rgba(10, 14, 26, 0.80)';
+        ctx.beginPath();
+        ctx.roundRect(8, topLeftY, listW, listH, 5);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+
+        this.drawShadowText(roomLabel, 14, topLeftY + 9, '#ffd45c', 'left', 'bold 6px monospace');
+        let ry = topLeftY + 13;
+        for (const p of this.mp.players) {
+          const heroInfo = p.claimedSlotIndex !== null ? HERO_ROSTER[p.claimedSlotIndex] : null;
+          const isMe = myOnlinePlayer && p.id === myOnlinePlayer.id;
+          const nameTxt = p.name.length > 9 ? p.name.slice(0, 8) + '…' : p.name;
+          const roleTxt = heroInfo ? heroInfo.name : 'Spec';
+          const pingTxt = p.id === 'p1' ? 'Host' : `${p.latencyMs || 0}ms`;
+          const pingCol = p.id === 'p1' ? '#ffe066' : (p.latencyMs > 150 ? '#f87171' : (p.latencyMs > 80 ? '#facc15' : '#4ade80'));
+
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(14, ry + 5.2, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          this.drawShadowText(`${nameTxt}${isMe ? '*' : ''}`, 19, ry + 7.4, '#e8eefc', 'left', 'bold 5.8px system-ui, sans-serif');
+          this.drawShadowText(roleTxt, 98, ry + 7.4, heroInfo ? '#cbd5e1' : '#fde68a', 'right', '5.5px system-ui, sans-serif');
+          this.drawShadowText(pingTxt, 134, ry + 7.4, pingCol, 'right', 'bold 5.3px monospace');
+          ry += rowH;
+        }
+        topLeftY += listH + 4;
+      }
+
+      // Spectator hint banner
+      if (isMP) {
+        let hint = null;
+        let hintColor = '#fde68a';
+        if (!isLocal2P) {
+          // Online: show hint specifically when YOU are spectating, including who camera follows
+          if (myOnlinePlayer && myOnlinePlayer.connected && myOnlinePlayer.claimedSlotIndex === null) {
+            const specTarget = this.spectateTargetPlayerId ? this.mp.getPlayer(this.spectateTargetPlayerId) : this.mp.getPlayer('p1');
+            const watchName = (specTarget && specTarget.claimedSlotIndex !== null) ? specTarget.name : null;
+            hint = watchName
+              ? `Spectating ${watchName} (←/→ switch cam) · Press 1–6 to claim`
+              : 'Spectating, press 1 to 6 to claim a character';
+            hintColor = myOnlinePlayer.color;
+          }
+        } else {
+          const spectators = [];
+          for (const p of this.mp.players) {
+            const heroInfo = p.claimedSlotIndex !== null ? HERO_ROSTER[p.claimedSlotIndex] : null;
+            if (p.connected && !heroInfo) spectators.push(p);
+          }
+          if (spectators.length > 0) {
+            hint = spectators.length === 1 && this.mp.players.length === 1
+              ? 'Spectating, press 1 to 6 to claim a character'
+              : `${spectators.map((x) => x.name).join(', ')}: Spectating, press 1 to 6 to claim a character`;
+            hintColor = spectators[0].color;
+          }
+        }
+        if (hint) {
+          ctx.font = 'bold 7.2px system-ui, sans-serif';
+          const hw = Math.min(340, Math.ceil(ctx.measureText(hint).width) + 18);
+          ctx.fillStyle = 'rgba(12, 16, 28, 0.88)';
+          ctx.beginPath();
+          ctx.roundRect(240 - hw / 2, 24, hw, 15, 5);
+          ctx.fill();
+          ctx.strokeStyle = hintColor;
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+          this.drawShadowText(hint, 240, 34, '#fde68a', 'center', 'bold 7.2px system-ui, sans-serif');
+        }
+      }
+      // Multiplayer status toast (gamepad disconnect/reconnect, etc.)
+      if (this.mp && this.mp.statusToast) {
+        const toast = this.mp.statusToast;
+        const ta = Math.min(1, toast.timer / 20);
+        ctx.globalAlpha = ta;
+        ctx.font = 'bold 7.2px system-ui, sans-serif';
+        const tw = Math.min(360, Math.ceil(ctx.measureText(toast.text).width) + 20);
+        ctx.fillStyle = 'rgba(12, 16, 28, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(240 - tw / 2, 180, tw, 17, 6);
+        ctx.fill();
+        ctx.strokeStyle = toast.color || '#ffe066';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        this.drawShadowText(toast.text, 240, 191, toast.color || '#ffe066', 'center', 'bold 7.2px system-ui, sans-serif');
+        ctx.globalAlpha = 1;
       }
       ctx.restore();
 
@@ -1390,7 +1959,7 @@
       }
       // Dedicated Boss HP Bar (Stage 8: Obsidian Overlord)
       const boss = this.enemies.find((e) => e instanceof Enemies.EnemyOverlord && !e.dead);
-      if (this.selected === -1) {
+      if (!isMP && this.selected === -1) {
         this.drawShadowText('FREE CAMERA (Arrows pan, Space return)', 240, boss ? 42 : 18, '#7ef9ff', 'center', 'bold 9px Georgia, serif');
       }
       if (boss) {
@@ -1473,10 +2042,14 @@
         ctx.restore();
       }
 
-      // Bottom Hero Strip (6 main heroes, shifted toward center on mobile; selected portrait enlarged with outer glow)
+      // Bottom Hero Strip (centered in Local 2P, standard left layout in Single Player & Online)
       this.hudHotspots = [];
-      const stripStartX = this.isTouchDevice ? 112 : 14;
-      const stripStep = this.isTouchDevice ? 36 : 38;
+      const visibleCount = HERO_ROSTER.slice(0, this.characters).length;
+      const stripStep = this.isTouchDevice ? 36 : (isLocal2P ? 36 : 38);
+      const totalStripW = visibleCount > 0 ? ((visibleCount - 1) * stripStep + 32) : 0;
+      const stripStartX = isLocal2P
+        ? Math.round((this.logicalW - totalStripW) / 2)
+        : (this.isTouchDevice ? 112 : 14);
 
       for (let i = 0; i < HERO_ROSTER.length; i++) {
         if (this.characters <= i) continue;
@@ -1529,13 +2102,25 @@
         } else if (info.key === 'wizard' && this.wizardBlue === 1) {
           frame = 1;
         }
-        const isHurtFlash = !hero.dead && this.effects.some((fx) => fx instanceof Ent.AttackedOutline && fx.heroKey === info.key && Math.floor(fx.timer / 2) % 2 === 0);
+        const isHurtFlash = !hero.dead && (
+          (this.net && this.net.isGuest())
+            ? (this.netHurtFlashes && this.netHurtFlashes.has(info.key))
+            : this.effects.some((fx) => fx instanceof Ent.AttackedOutline && fx.heroKey === info.key && Math.floor(fx.timer / 2) % 2 === 0)
+        );
+        const ownerPlayer = isMP && hero.ownerId ? this.mp.getPlayer(hero.ownerId) : null;
         if (hero.dead) {
           ctx.save();
           ctx.filter = 'grayscale(100%) brightness(0.55)';
           this.drawSprite(iconName, frame, sx, sy, { alpha: 0.8 });
           ctx.restore();
-        } else if (activeIdx === i) {
+        } else if (ownerPlayer) {
+          ctx.save();
+          if (isHurtFlash) ctx.filter = 'sepia(100%) saturate(400%) hue-rotate(-50deg) brightness(1.1)';
+          ctx.shadowColor = isHurtFlash ? '#ff2222' : (isHovered ? '#ffffff' : ownerPlayer.color);
+          ctx.shadowBlur = isHurtFlash ? 12 : 10;
+          this.drawSprite(iconName, frame, sx - 2, sy - 4, { xscale: 1.14, yscale: 1.14 });
+          ctx.restore();
+        } else if (!isMP && activeIdx === i) {
           ctx.save();
           if (isHurtFlash) ctx.filter = 'sepia(100%) saturate(400%) hue-rotate(-50deg) brightness(1.1)';
           ctx.shadowColor = isHurtFlash ? '#ff2222' : (isHovered ? '#7ef9ff' : '#ffe066');
@@ -1558,6 +2143,30 @@
           ctx.restore();
         } else {
           this.drawSprite(iconName, frame, sx, sy);
+        }
+
+        // Multiplayer slot index & owner badge on each hero portrait
+        if (isMP && i < 6) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(10, 14, 26, 0.85)';
+          ctx.beginPath();
+          ctx.roundRect(sx - 1, sy - 1, 9, 8.5, 2);
+          ctx.fill();
+          ctx.font = 'bold 5.5px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ownerPlayer ? ownerPlayer.color : '#cbd5e1';
+          ctx.fillText(String(i + 1), sx + 3.5, sy + 5.5);
+          if (ownerPlayer) {
+            const pTag = ownerPlayer.id.toUpperCase();
+            ctx.fillStyle = ownerPlayer.color;
+            ctx.beginPath();
+            ctx.roundRect(sx + 18, sy - 2, 14, 8, 2.5);
+            ctx.fill();
+            ctx.font = 'bold 5px system-ui, sans-serif';
+            ctx.fillStyle = '#090d16';
+            ctx.fillText(pTag, sx + 25, sy + 4);
+          }
+          ctx.restore();
         }
 
         // Secondary bars under every hero portrait: Vibrant Red Stamina or Blue Mana + Gold XP (all with outlined numbers)
@@ -1587,11 +2196,11 @@
         }
       }
 
-      // Z/X Portrait Frame in bottom-right corner (enlarged on mobile touch devices)
-      if (activeIdx >= 0 && activeIdx < HERO_ROSTER.length) {
-        const info = HERO_ROSTER[activeIdx];
-        const hero = this.heroes.find((h) => h.slotIndex === activeIdx);
-        const sk = this.getSkillFrameLayout();
+      // Z/X Portrait Frame: P1 on left & P2 on right in Local 2P; bottom-right in Single Player
+      const drawPlayerSkillFrame = (slotIdx, sk, ownerPlayer, inpSource, zLitOverride, xLitOverride) => {
+        if (slotIdx < 0 || slotIdx >= HERO_ROSTER.length) return;
+        const info = HERO_ROSTER[slotIdx];
+        const hero = this.heroes.find((h) => h.slotIndex === slotIdx);
         const px = sk.px;
         const py = sk.py;
         const sc = sk.scale;
@@ -1613,11 +2222,13 @@
         } else if (info.key === 'priest') {
           this.drawSprite('sMPriestPortrait', 0, px, py, drawOpts);
           if (s.priestEnergy >= s.priestEnergyMax) {
-            this.drawShadowText('READY', px - 6, py + 22 * sc, '#88ff99', 'right', 'bold 8px monospace');
+            this.drawShadowText('READY', px + 32 * sc, py - 2, '#88ff99', 'center', 'bold 7px monospace');
           }
         } else if (info.key === 'demolitioner') {
           this.drawSprite('sMAlchButtons', 0, px, py, drawOpts);
-          const hasKeg = this.kegs.some((k) => !k.destroyed);
+          const hasKeg = (this.net && this.net.isGuest())
+            ? (this.netKegs && this.netKegs.length > 0)
+            : this.kegs.some((k) => !k.destroyed);
           let rightFrame = 1;
           if (hero && hero.keg === 0) {
             if (hero.touchkeg === 1) rightFrame = 3;
@@ -1631,11 +2242,23 @@
           this.drawSprite('sMLeaderPortrait', 0, px, py, drawOpts);
         }
 
-        // Highlight Z / X bottom-right skill icon frames when activated/held or hovered
-        const zLit = this.input.isDown('KeyZ') || this.zUseTimer > 0;
-        const xLit = this.input.isDown('KeyX') || this.xUseTimer > 0;
-        const zHover = hover && hover.kind === 'skill' && hover.skill === 'Z';
-        const xHover = hover && hover.kind === 'skill' && hover.skill === 'X';
+        const zLit = inpSource.isDown('KeyZ') || zLitOverride;
+        const xLit = inpSource.isDown('KeyX') || xLitOverride;
+        if (ownerPlayer) {
+          const badgeX = px + (ownerPlayer.id === 'p2' ? sk.w - 18 : 0);
+          ctx.save();
+          ctx.fillStyle = ownerPlayer.color;
+          ctx.beginPath();
+          ctx.roundRect(badgeX, py - 9, 18, 8, 2.5);
+          ctx.fill();
+          ctx.font = 'bold 5.2px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#090d16';
+          ctx.fillText(ownerPlayer.id.toUpperCase(), badgeX + 9, py - 3.2);
+          ctx.restore();
+        }
+        const zHover = hover && hover.kind === 'skill' && hover.skill === 'Z' && (!hover.playerId || !ownerPlayer || hover.playerId === ownerPlayer.id);
+        const xHover = hover && hover.kind === 'skill' && hover.skill === 'X' && (!hover.playerId || !ownerPlayer || hover.playerId === ownerPlayer.id);
         if (zLit || zHover) {
           ctx.save();
           ctx.fillStyle = zLit ? 'rgba(255, 224, 90, 0.30)' : 'rgba(255, 224, 90, 0.16)';
@@ -1654,19 +2277,49 @@
           ctx.strokeRect(px + 32 * sc + 0.5, py + 0.5, 31 * sc, 32 * sc);
           ctx.restore();
         }
+      };
+
+      if (isLocal2P) {
+        const p1 = this.mp.players[0];
+        if (p1 && p1.claimedSlotIndex !== null) {
+          drawPlayerSkillFrame(p1.claimedSlotIndex, { px: 12, py: 216, w: 64, h: 33, scale: 1 }, p1, p1.input, this.zUseTimer > 0, this.xUseTimer > 0);
+        }
+        const p2 = this.mp.players[1];
+        if (p2 && p2.claimedSlotIndex !== null) {
+          drawPlayerSkillFrame(p2.claimedSlotIndex, { px: 404, py: 216, w: 64, h: 33, scale: 1 }, p2, p2.input, false, false);
+        }
+      } else if (activeIdx >= 0 && activeIdx < HERO_ROSTER.length) {
+        const skInp = myOnlinePlayer ? myOnlinePlayer.input : this.input;
+        drawPlayerSkillFrame(activeIdx, this.getSkillFrameLayout(), null, skInp, this.zUseTimer > 0, this.xUseTimer > 0);
       }
     }
 
     getSkillFrameLayout() {
+      if (this.isLocal2P()) {
+        return { px: 12, py: 216, w: 64, h: 33, scale: 1 };
+      }
       if (this.isTouchDevice) {
         return { px: 368, py: 204, w: 96, h: 49.5, scale: 1.5 };
       }
       return { px: 402, py: 216, w: 64, h: 33, scale: 1 };
     }
 
+    getActiveSkillSlot() {
+      if (this.net && this.net.isGuest()) {
+        const me = this.mp && this.mp.getPlayer(this.net.myPlayerId);
+        return (me && me.claimedSlotIndex !== null) ? me.claimedSlotIndex : -1;
+      }
+      if (this.isMultiplayer()) {
+        const p1 = this.mp.players[0];
+        return (p1 && p1.claimedSlotIndex !== null) ? p1.claimedSlotIndex : -1;
+      }
+      return this.selected;
+    }
+
     getSkillAtClientPos(clientX, clientY) {
       if (!this.showHud || this.currentRoomName === 'MMRoom') return null;
-      if (this.selected < 0 || this.selected >= HERO_ROSTER.length) return null;
+      const skillSlot = this.getActiveSkillSlot();
+      if (skillSlot < 0 || skillSlot >= HERO_ROSTER.length) return null;
       const { x: cx, y: cy } = this.clientToCanvas(clientX, clientY);
       this.hoverPos = { x: cx, y: cy };
       const sk = this.getSkillFrameLayout();
@@ -1688,10 +2341,11 @@
         if (cx >= 452 && cx <= 474 && cy >= 6 && cy <= 24) {
           return { kind: 'menu' };
         }
-        if (this.selected >= 0 && this.selected < HERO_ROSTER.length) {
+        const skillSlot = this.getActiveSkillSlot();
+        if (skillSlot >= 0 && skillSlot < HERO_ROSTER.length) {
           const sk = this.getSkillFrameLayout();
           if (cy >= sk.py && cy <= sk.py + sk.h) {
-            const info = HERO_ROSTER[this.selected];
+            const info = HERO_ROSTER[skillSlot];
             if (cx >= sk.px && cx < sk.px + sk.w / 2) {
               return { kind: 'skill', skill: 'Z', label: `Z: ${info.zDesc}`, screenX: sk.px + sk.w * 0.25, screenY: sk.py };
             }
@@ -1855,7 +2509,13 @@
       }
 
       // Overhead HUD card centered above world entity (75% size), clamped cleanly inside viewport
-      const title = target.isHero ? `${target.name} Lv.${target.lvl || 1}` : target.name;
+      const ownerObj = (this.isMultiplayer() && target.isHero && target.ent && target.ent.ownerId)
+        ? this.mp.getPlayer(target.ent.ownerId)
+        : null;
+      const baseTitle = target.isHero ? `${target.name} Lv.${target.lvl || 1}` : target.name;
+      const title = (this.isMultiplayer() && target.isHero)
+        ? (ownerObj ? `${baseTitle} (${ownerObj.name})` : `${baseTitle} [Free]`)
+        : baseTitle;
       const cardW = Math.max(96, Math.min(144, title.length * 6 + 22));
       const cardH = 28;
       const anchorX = Math.round(Math.max(4 + cardW * 0.375, Math.min(this.logicalW - cardW * 0.375 - 4, target.screenX)));
@@ -1922,7 +2582,7 @@
       }
       if (!this.showHud) return false;
       if (cx >= 452 && cx <= 474 && cy >= 6 && cy <= 24) return true;
-      if (this.selected >= 0) {
+      if (this.getActiveSkillSlot() >= 0) {
         const sk = this.getSkillFrameLayout();
         if (cx >= sk.px && cx <= sk.px + sk.w && cy >= sk.py && cy <= sk.py + sk.h) return true;
       }
@@ -1978,7 +2638,9 @@
     }
 
     saveProgress() {
+      if (this.isMultiplayer()) return; // Never overwrite single-player save from a multiplayer match
       try {
+        this.savedCharacters = this.characters;
         const data = {
           room: this.currentRoomName === 'MMRoom' ? 'TestRoom' : this.currentRoomName,
           characters: this.characters,
@@ -2002,6 +2664,7 @@
         if (!raw) return null;
         const d = JSON.parse(raw);
         if (typeof d.shakeOption === 'boolean') this.shakeOption = d.shakeOption;
+        if (typeof d.characters === 'number') this.savedCharacters = Math.max(1, Math.min(6, d.characters));
         if (typeof d.musicEnabled === 'boolean') window.SWAudio.setMusicEnabled(d.musicEnabled);
         if (typeof d.sfxEnabled === 'boolean') window.SWAudio.setSfxEnabled(d.sfxEnabled);
         if (typeof d.musicVolume === 'number') window.SWAudio.setMusicVolume(d.musicVolume);
@@ -2014,6 +2677,7 @@
 
     resetSaveAndRestart() {
       try { localStorage.removeItem('sw_save_v1'); } catch (_) {}
+      this.savedCharacters = 1;
       this.hitStop = 0;
       this.levelUpBanner = null;
       this.accum = 0;

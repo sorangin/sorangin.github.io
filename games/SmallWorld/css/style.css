@@ -53,25 +53,28 @@ canvas#gameCanvas {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 9-slice scaling keeps the Button.png corners crisp at any width or height */
 .btn {
-  background: #1c243a;
-  color: var(--text);
-  border: 1px solid var(--panel-border);
-  border-radius: 6px;
-  padding: 6px 11px;
+  background: transparent;
+  color: #fff8dc;
+  border: 10px solid transparent;
+  border-image-source: url('../assets/sprites/Button.png');
+  border-image-slice: 32% 18% fill;
+  border-image-repeat: stretch;
+  padding: 2px 10px;
   font-size: 0.8rem;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition: filter 0.15s, transform 0.1s;
 }
 
-.btn:hover {
-  background: #273252;
-  border-color: #4f6499;
+.btn:hover:not(:disabled) {
+  filter: brightness(1.16);
 }
 
 .btn.active {
-  background: #2e4578;
-  border-color: var(--gold);
+  filter: brightness(1.14) saturate(1.12);
   color: var(--gold);
 }
 
@@ -386,5 +389,246 @@ body.touch-device canvas#gameCanvas {
   opacity: 0.45;
   border-color: #64748b;
   color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Main Menu Mode Bar (Phase 1 Multiplayer) */
+.main-menu-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, 4vh);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  z-index: 40;
+  width: min(94vw, 680px);
+}
+
+.main-menu-bar.hidden {
+  display: none;
+}
+
+.menu-btn {
+  border-width: 12px;
+  padding: 4px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.65));
+}
+
+.menu-notice {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(18px, 4vh) + 52px);
+  transform: translateX(-50%);
+  background: rgba(14, 20, 36, 0.94);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  z-index: 45;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+}
+
+.menu-notice.hidden {
+  display: none;
+}
+
+/* Local 2 Player Setup Modal */
+.setup-modal {
+  max-width: 640px;
+  width: 94vw;
+}
+
+.setup-hint {
+  margin: 0 0 12px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.45;
+}
+
+.setup-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.slot-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.slot-card.joined {
+  background: rgba(30, 42, 70, 0.55);
+}
+
+.slot-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slot-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: 0 0 12px;
+}
+
+.slot-name-input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(8, 12, 22, 0.8);
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.slot-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 68px;
+  justify-content: center;
+}
+
+.slot-waiting {
+  color: var(--gold);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.slot-device {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.slot-controls {
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.slot-quick {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.slot-leave-btn {
+  align-self: flex-start;
+  font-size: 0.74rem;
+  padding: 4px 8px;
+}
+
+.setup-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  justify-content: space-between;
+}
+
+.setup-opt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+/* Controls & Remapping Modal */
+.controls-modal {
+  max-width: 560px;
+  width: 94vw;
+}
+
+.profile-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.toggle-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.bindings-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+  max-height: 44vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.binding-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.8rem;
+}
+
+.binding-label {
+  color: var(--text);
+}
+
+.binding-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.binding-btn {
+  min-width: 112px;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.binding-btn.listening {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: #2e4578;
+}
+
+.binding-clear {
+  padding: 4px 8px;
+  color: var(--muted);
+}
+
+.btn:disabled {
+  opacity: 0.45;
   cursor: not-allowed;
 }

@@ -33,20 +33,126 @@
     </div>
   </div>
 
+  <!-- Main Menu Mode Bar (shown on MMRoom after title slides in) -->
+  <div id="mainMenuBar" class="main-menu-bar hidden">
+    <button id="btnModeSingle" class="btn menu-btn active" type="button">Single Player</button>
+    <button id="btnModeLocal" class="btn menu-btn" type="button">Local 2 Player</button>
+    <button id="btnModeOnline" class="btn menu-btn" type="button">Online (Invite Player)</button>
+    <button id="btnMenuControls" class="btn menu-btn" type="button">Controls</button>
+  </div>
+  <div id="menuNotice" class="menu-notice hidden"></div>
+
+  <!-- Local 2 Player Setup Overlay -->
+  <div id="localSetupOverlay" class="overlay hidden">
+    <div class="modal setup-modal">
+      <h2>Local 2 Player Setup</h2>
+      <p class="setup-hint">Each player: press any button on your keyboard side (WASD or Arrows) or controller (PS4 / Xbox) to join.</p>
+      <div id="setupSlots" class="setup-slots"></div>
+      <div class="setup-options card">
+        <div class="setup-opt-row">
+          <label for="mouseOwnerSelect">Mouse Aim Owner</label>
+          <select id="mouseOwnerSelect" class="btn">
+            <option value="p1">Player 1</option>
+            <option value="p2">Player 2</option>
+            <option value="">None</option>
+          </select>
+        </div>
+        <div class="setup-opt-row">
+          <label for="localHeroCountSlider">Playable Heroes: <strong id="localHeroCountVal">6</strong></label>
+          <input id="localHeroCountSlider" type="range" min="2" max="9" step="1" value="6" style="width:150px;" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btnSetupControls" class="btn" type="button">Remap Controls</button>
+        <button id="btnSetupBack" class="btn" type="button">Back</button>
+        <button id="btnSetupStart" class="btn active" type="button" disabled>Start Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remappable Controls Settings Overlay -->
+  <div id="controlsOverlay" class="overlay hidden">
+    <div class="modal controls-modal">
+      <h2>Controls &amp; Remapping</h2>
+      <div class="profile-tabs" id="profileTabs">
+        <button class="btn active" data-profile="keyboard_left" type="button">WASD (Left KB)</button>
+        <button class="btn" data-profile="keyboard_right" type="button">Arrows (Right KB)</button>
+        <button class="btn" data-profile="gamepad" type="button">Gamepad (PS4 / Xbox)</button>
+      </div>
+      <div class="card toggle-card" id="profileToggles"></div>
+      <div class="bindings-list" id="bindingsList"></div>
+      <p class="setup-hint" style="margin-top:8px;">Tip: Cheap/laptop keyboards can block 4+ held keys. Use Shift for held actions or turn on Toggle mode above.</p>
+      <div class="modal-actions">
+        <button id="btnResetControls" class="btn" type="button">Reset Defaults</button>
+        <button id="btnCloseControls" class="btn active" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online Host / Invite Player Modal -->
+  <div id="onlineOverlay" class="overlay hidden">
+    <div class="modal setup-modal" style="max-width: 460px;">
+      <h2>Online (Peer-to-Peer)</h2>
+      <div class="setup-options card" style="flex-direction:column; gap:10px;">
+        <div class="setup-opt-row" style="justify-content:space-between;">
+          <label for="onlineNameInput">Display Name</label>
+          <input id="onlineNameInput" type="text" class="slot-name-input" maxlength="16" value="Player 1" style="max-width: 200px;" />
+        </div>
+        <div class="setup-opt-row" style="justify-content:space-between;">
+          <label for="onlineHeroCountSlider">Playable Heroes: <strong id="onlineHeroCountVal">6</strong></label>
+          <input id="onlineHeroCountSlider" type="range" min="1" max="9" step="1" value="6" style="width:160px;" />
+        </div>
+      </div>
+      <div id="onlineInviteBox" class="card hidden" style="margin-top:10px;">
+        <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">Share this invite link:</div>
+        <div style="display:flex; gap:6px;">
+          <input id="onlineInviteInput" type="text" readonly class="slot-name-input" style="font-size:0.76rem;" />
+          <button id="btnCopyInvite" class="btn active" type="button">Copy</button>
+        </div>
+        <div id="onlineLobbyList" style="margin-top:10px; font-size:0.8rem; display:flex; flex-direction:column; gap:4px;"></div>
+      </div>
+      <p id="onlineStatusText" class="setup-hint" style="margin-top:10px;">Host a room directly in your browser using PeerJS (no server or accounts).</p>
+      <div class="modal-actions">
+        <button id="btnOnlineClose" class="btn" type="button">Close</button>
+        <button id="btnOnlineHost" class="btn active" type="button">Create Room</button>
+        <button id="btnOnlinePlay" class="btn active hidden" type="button">Start Playing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online Guest Join Modal (auto-opens when ?room=ROOM_ID is in URL) -->
+  <div id="joinOverlay" class="overlay hidden">
+    <div class="modal" style="max-width: 380px; text-align:center;">
+      <h2>Join Online Game</h2>
+      <p id="joinRoomLabel" class="setup-hint"></p>
+      <div class="setup-opt-row" style="justify-content:center; margin-bottom:10px;">
+        <label for="joinNameInput">Your Name</label>
+        <input id="joinNameInput" type="text" class="slot-name-input" maxlength="16" value="Player 2" style="max-width: 180px;" />
+      </div>
+      <p id="joinStatusText" class="setup-hint"></p>
+      <div class="modal-actions">
+        <button id="btnJoinCancel" class="btn" type="button">Cancel</button>
+        <button id="btnJoinConfirm" class="btn active" type="button">Join Room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Host Ended / Connection Error Modal -->
+  <div id="netMessageOverlay" class="overlay hidden">
+    <div class="modal" style="max-width: 380px; text-align:center;">
+      <h2 id="netMessageTitle">Disconnected</h2>
+      <p id="netMessageBody" class="setup-hint"></p>
+      <div class="modal-actions">
+        <button id="btnNetMessageOk" class="btn active" type="button">Return to Menu</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Pause / Guide & Options Modal (Esc or P) -->
   <div id="helpOverlay" class="overlay hidden">
     <div class="modal">
       <h2>Small World</h2>
       <div class="modal-grid">
-        <div class="card controls-card">
-          <h3>Controls</h3>
-          <ul style="list-style:none;padding:0;">
-            <li><strong>Move / Jump:</strong> Arrow Keys or WASD</li>
-            <li><strong>Primary / Secondary:</strong> Z / X</li>
-            <li><strong>Switch Hero:</strong> Keys 1–9 or Q / E</li>
-            <li><strong>Free Camera:</strong> Space</li>
-          </ul>
-        </div>
         <div class="card">
           <h3>Audio &amp; Options</h3>
           <div class="audio-row">
@@ -76,6 +182,9 @@
               </svg>
             </button>
             <button id="btnWorldMap" class="btn" title="World Map" aria-label="World Map">World Map</button>
+            <button id="btnPauseControls" class="btn" type="button">Controls / Remap</button>
+            <button id="btnPauseLocal" class="btn" type="button">Local 2P Setup</button>
+            <button id="btnPauseMenu" class="btn" type="button">Main Menu</button>
           </div>
         </div>
       </div>
@@ -104,6 +213,9 @@
   <script src="src/entities/projectiles.js"></script>
   <script src="src/entities/enemies.js"></script>
   <script src="src/entities/heroes.js"></script>
+  <script src="src/engine/multiplayer.js"></script>
+  <script src="src/vendor/peerjs.min.js"></script>
+  <script src="src/engine/network.js"></script>
   <script src="src/engine/game.js"></script>
   <script>
     (function () {
@@ -125,25 +237,536 @@
       const btnToggleShake = document.getElementById('btnToggleShake');
       const musicVol = document.getElementById('musicVol');
       const sfxVol = document.getElementById('sfxVol');
+      const mainMenuBar = document.getElementById('mainMenuBar');
+      const menuNotice = document.getElementById('menuNotice');
+      const btnModeSingle = document.getElementById('btnModeSingle');
+      const btnModeLocal = document.getElementById('btnModeLocal');
+      const btnModeOnline = document.getElementById('btnModeOnline');
+      const btnMenuControls = document.getElementById('btnMenuControls');
+      const localSetupOverlay = document.getElementById('localSetupOverlay');
+      const setupSlots = document.getElementById('setupSlots');
+      const mouseOwnerSelect = document.getElementById('mouseOwnerSelect');
+      const localHeroCountSlider = document.getElementById('localHeroCountSlider');
+      const localHeroCountVal = document.getElementById('localHeroCountVal');
+      const btnSetupControls = document.getElementById('btnSetupControls');
+      const btnSetupBack = document.getElementById('btnSetupBack');
+      const btnSetupStart = document.getElementById('btnSetupStart');
+      const controlsOverlay = document.getElementById('controlsOverlay');
+      const profileTabs = document.getElementById('profileTabs');
+      const profileToggles = document.getElementById('profileToggles');
+      const bindingsList = document.getElementById('bindingsList');
+      const btnResetControls = document.getElementById('btnResetControls');
+      const btnCloseControls = document.getElementById('btnCloseControls');
+      const btnPauseControls = document.getElementById('btnPauseControls');
+      const btnPauseLocal = document.getElementById('btnPauseLocal');
+      const btnPauseMenu = document.getElementById('btnPauseMenu');
+      const onlineOverlay = document.getElementById('onlineOverlay');
+      const onlineNameInput = document.getElementById('onlineNameInput');
+      const onlineHeroCountSlider = document.getElementById('onlineHeroCountSlider');
+      const onlineHeroCountVal = document.getElementById('onlineHeroCountVal');
+      if (onlineHeroCountSlider && onlineHeroCountVal) {
+        onlineHeroCountSlider.addEventListener('input', () => {
+          onlineHeroCountVal.textContent = onlineHeroCountSlider.value;
+        });
+      }
+      const onlineInviteBox = document.getElementById('onlineInviteBox');
+      const onlineInviteInput = document.getElementById('onlineInviteInput');
+      const btnCopyInvite = document.getElementById('btnCopyInvite');
+      const onlineStatusText = document.getElementById('onlineStatusText');
+      const btnOnlineClose = document.getElementById('btnOnlineClose');
+      const btnOnlineHost = document.getElementById('btnOnlineHost');
+      const btnOnlinePlay = document.getElementById('btnOnlinePlay');
+      const joinOverlay = document.getElementById('joinOverlay');
+      const joinRoomLabel = document.getElementById('joinRoomLabel');
+      const joinNameInput = document.getElementById('joinNameInput');
+      const joinStatusText = document.getElementById('joinStatusText');
+      const btnJoinCancel = document.getElementById('btnJoinCancel');
+      const btnJoinConfirm = document.getElementById('btnJoinConfirm');
+      const netMessageOverlay = document.getElementById('netMessageOverlay');
+      const netMessageTitle = document.getElementById('netMessageTitle');
+      const netMessageBody = document.getElementById('netMessageBody');
+      const btnNetMessageOk = document.getElementById('btnNetMessageOk');
+
+      let menuNoticeTimer = null;
+      let controlsReturnTo = null; // 'setup' | 'pause' | 'menu'
+      let activeProfileTab = 'keyboard_left';
+
+      function showMenuNotice(msg, ms = 2600) {
+        menuNotice.textContent = msg;
+        menuNotice.classList.remove('hidden');
+        if (menuNoticeTimer) clearTimeout(menuNoticeTimer);
+        menuNoticeTimer = setTimeout(() => menuNotice.classList.add('hidden'), ms);
+      }
 
       function setPauseModal(open) {
+        if (open && (!localSetupOverlay.classList.contains('hidden') || !controlsOverlay.classList.contains('hidden'))) {
+          return;
+        }
         game.paused = open;
         helpOverlay.classList.toggle('hidden', !open);
         document.body.classList.toggle('modal-open', open);
         if (open) {
           game.input.clearAll();
+          if (game.mp) game.mp.clearRawInputs();
         } else {
           game.lastTime = performance.now();
           canvas.focus();
         }
       }
 
+      function anyModalOpen() {
+        return !helpOverlay.classList.contains('hidden') ||
+          !worldMapOverlay.classList.contains('hidden') ||
+          !localSetupOverlay.classList.contains('hidden') ||
+          !controlsOverlay.classList.contains('hidden');
+      }
+
+      function renderLocalSetup() {
+        if (!game.mp) return;
+        const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+        setupSlots.innerHTML = '';
+        for (const p of game.mp.players) {
+          const card = document.createElement('div');
+          card.className = 'slot-card' + (p.inputSource ? ' joined' : '');
+          card.style.borderColor = p.inputSource ? p.color : 'rgba(255,255,255,0.16)';
+
+          const head = document.createElement('div');
+          head.className = 'slot-head';
+          const dot = document.createElement('span');
+          dot.className = 'slot-dot';
+          dot.style.background = p.color;
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.className = 'slot-name-input';
+          nameInput.maxLength = 16;
+          nameInput.value = p.name;
+          nameInput.placeholder = p.id.toUpperCase();
+          nameInput.addEventListener('input', () => {
+            p.name = nameInput.value.trim() || (p.id === 'p1' ? 'Player 1' : 'Player 2');
+          });
+          nameInput.addEventListener('keydown', (ev) => ev.stopPropagation());
+          head.appendChild(dot);
+          head.appendChild(nameInput);
+          card.appendChild(head);
+
+          const body = document.createElement('div');
+          body.className = 'slot-body';
+          const devBtn = document.createElement('button');
+          devBtn.type = 'button';
+          devBtn.className = 'btn slot-device-btn';
+          devBtn.style.borderColor = p.color;
+          devBtn.style.color = p.color;
+          devBtn.style.fontWeight = '700';
+          devBtn.textContent = p.inputSource
+            ? window.SWMultiplayer.formatSourceLabel(p.inputSource, p.deviceId, pads) + '  ↻'
+            : 'Click to pick device';
+          devBtn.title = 'Click to switch between detected devices';
+          devBtn.addEventListener('click', () => game.mp.cycleLocalDevice(p.id));
+          body.appendChild(devBtn);
+
+          if (p.inputSource) {
+            const prof = game.mp.controlProfiles[p.inputSource];
+            if (prof) {
+              const b = prof.bindings;
+              const fb = window.SWMultiplayer.formatBinding;
+              const ctrl = document.createElement('div');
+              ctrl.className = 'slot-controls';
+              if (p.inputSource === 'gamepad') {
+                ctrl.textContent = `Move: Stick/D-Pad • Jump: ${fb(b.jump)} • Act: ${fb(b.primary)} / ${fb(b.secondary)} • Cycle Free: ${fb(b.cyclePrev)}/${fb(b.cycleNext)}`;
+              } else {
+                ctrl.textContent = `Move: ${fb(b.up)}/${fb(b.left)}/${fb(b.down)}/${fb(b.right)} • Act: ${fb(b.primary)} / ${fb(b.secondary)} • Claim: ${fb(b.claim1)}–${fb(b.claim6)}`;
+              }
+              body.appendChild(ctrl);
+            }
+          }
+          card.appendChild(body);
+          setupSlots.appendChild(card);
+        }
+
+        const joinedCount = game.mp.players.filter((x) => x.inputSource && x.connected).length;
+        const dupDevices = game.mp.hasDuplicateLocalDevices();
+        btnSetupStart.disabled = joinedCount === 0 || dupDevices;
+        btnSetupStart.textContent = dupDevices
+          ? 'Pick Different Controllers'
+          : (joinedCount >= 2 ? 'Start 2 Player Game' : (joinedCount === 1 ? 'Start (1 Joined)' : 'Start Game'));
+        mouseOwnerSelect.value = game.mp.mouseOwnerId || '';
+        const hc = Math.max(2, Math.min(9, game.mp.localHeroCount || 6));
+        if (localHeroCountSlider) localHeroCountSlider.value = String(hc);
+        if (localHeroCountVal) localHeroCountVal.textContent = String(hc);
+      }
+
+      function openLocalSetup() {
+        if (!game.mp) return;
+        mainMenuBar.classList.add('hidden');
+        helpOverlay.classList.add('hidden');
+        game.paused = true;
+        game.mp.clearRawInputs();
+        game.mp.prepareLocalLobby();
+        game.mp.setupOpen = true;
+        localSetupOverlay.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+        renderLocalSetup();
+      }
+
+      function closeLocalSetup(returnToGame = false) {
+        if (!game.mp) return;
+        game.mp.setupOpen = false;
+        localSetupOverlay.classList.add('hidden');
+        if (!returnToGame) {
+          document.body.classList.remove('modal-open');
+          game.paused = false;
+          if (game.currentRoomName === 'MMRoom') mainMenuBar.classList.remove('hidden');
+          canvas.focus();
+        }
+      }
+
+      function renderControlsModal() {
+        if (!game.mp) return;
+        Array.from(profileTabs.querySelectorAll('button')).forEach((b) => {
+          b.classList.toggle('active', b.dataset.profile === activeProfileTab);
+        });
+        const prof = game.mp.controlProfiles[activeProfileTab];
+        if (!prof) return;
+
+        profileToggles.innerHTML = '';
+        const makeToggle = (prop, label) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'toggle-row';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = !!prof[prop];
+          cb.addEventListener('change', () => {
+            prof[prop] = cb.checked;
+            game.mp.saveControlProfiles();
+          });
+          const span = document.createElement('span');
+          span.textContent = label;
+          lbl.appendChild(cb);
+          lbl.appendChild(span);
+          return lbl;
+        };
+        profileToggles.appendChild(makeToggle('toggleSecondary', 'Toggle Secondary (Dash / Slam) instead of Hold'));
+        profileToggles.appendChild(makeToggle('togglePrimaryHold', 'Toggle Primary Hold (Archer Bow Charge) instead of Hold'));
+
+        bindingsList.innerHTML = '';
+        const isPadTab = activeProfileTab === 'gamepad';
+        for (const act of window.SWMultiplayer.ACTION_LIST) {
+          const row = document.createElement('div');
+          row.className = 'binding-row';
+          const label = document.createElement('span');
+          label.className = 'binding-label';
+          label.textContent = act.label;
+
+          const btns = document.createElement('div');
+          btns.className = 'binding-actions';
+          const bindBtn = document.createElement('button');
+          bindBtn.type = 'button';
+          bindBtn.className = 'btn binding-btn';
+          bindBtn.textContent = window.SWMultiplayer.formatBinding(prof.bindings[act.key]);
+          bindBtn.addEventListener('click', () => {
+            bindBtn.textContent = isPadTab ? 'Press button...' : 'Press key...';
+            bindBtn.classList.add('listening');
+            game.mp.remapCapture = {
+              mode: isPadTab ? 'gamepad' : 'keyboard',
+              onCapture: (token) => {
+                game.mp.setBinding(activeProfileTab, act.key, token);
+                renderControlsModal();
+              },
+              onCancel: () => renderControlsModal()
+            };
+          });
+
+          const clearBtn = document.createElement('button');
+          clearBtn.type = 'button';
+          clearBtn.className = 'btn binding-clear';
+          clearBtn.title = 'Unbind';
+          clearBtn.textContent = '×';
+          clearBtn.addEventListener('click', () => {
+            game.mp.remapCapture = null;
+            game.mp.setBinding(activeProfileTab, act.key, '');
+            renderControlsModal();
+          });
+
+          btns.appendChild(bindBtn);
+          btns.appendChild(clearBtn);
+          row.appendChild(label);
+          row.appendChild(btns);
+          bindingsList.appendChild(row);
+        }
+      }
+
+      function openControlsModal(returnTo) {
+        controlsReturnTo = returnTo;
+        if (returnTo === 'setup') localSetupOverlay.classList.add('hidden');
+        if (returnTo === 'pause') helpOverlay.classList.add('hidden');
+        if (returnTo === 'menu') mainMenuBar.classList.add('hidden');
+        if (game.mp) {
+          game.mp.remapCapture = null;
+          game.mp.setupOpen = false;
+        }
+        game.paused = true;
+        controlsOverlay.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+        renderControlsModal();
+      }
+
+      function closeControlsModal() {
+        if (game.mp) game.mp.remapCapture = null;
+        controlsOverlay.classList.add('hidden');
+        if (controlsReturnTo === 'setup') {
+          if (game.mp) game.mp.setupOpen = true;
+          localSetupOverlay.classList.remove('hidden');
+          renderLocalSetup();
+        } else if (controlsReturnTo === 'pause') {
+          helpOverlay.classList.remove('hidden');
+        } else {
+          document.body.classList.remove('modal-open');
+          game.paused = false;
+          if (game.currentRoomName === 'MMRoom') mainMenuBar.classList.remove('hidden');
+          canvas.focus();
+        }
+        controlsReturnTo = null;
+      }
+
+      if (game.mp) {
+        game.mp.onSlotsChange = () => {
+          if (!localSetupOverlay.classList.contains('hidden')) renderLocalSetup();
+          const lobbyList = document.getElementById('onlineLobbyList');
+          if (lobbyList && !onlineOverlay.classList.contains('hidden')) {
+            lobbyList.innerHTML = '';
+            const hdr = document.createElement('div');
+            hdr.style.cssText = 'color:var(--gold); font-weight:700; font-size:0.74rem; margin-bottom:2px;';
+            hdr.textContent = `Lobby (${game.mp.players.length}/8)`;
+            lobbyList.appendChild(hdr);
+            for (const p of game.mp.players) {
+              const row = document.createElement('div');
+              row.style.cssText = 'display:flex; align-items:center; gap:6px;';
+              const dot = document.createElement('span');
+              dot.style.cssText = `width:8px; height:8px; border-radius:50%; background:${p.color}; display:inline-block;`;
+              const txt = document.createElement('span');
+              txt.textContent = `${p.name}${p.isHost ? ' (Host)' : ''}`;
+              row.appendChild(dot);
+              row.appendChild(txt);
+              lobbyList.appendChild(row);
+            }
+          }
+        };
+      }
+
+      game.onMenuState = (visible) => {
+        if (visible && !anyModalOpen()) {
+          mainMenuBar.classList.remove('hidden');
+        } else {
+          mainMenuBar.classList.add('hidden');
+        }
+      };
+
       game.onUIUpdate = () => {};
       game.onOpenMenu = () => setPauseModal(true);
 
+      btnModeSingle.addEventListener('click', () => {
+        window.SWAudio.unlock();
+        mainMenuBar.classList.add('hidden');
+        game.startSinglePlayer();
+        canvas.focus();
+      });
+      btnModeLocal.addEventListener('click', () => {
+        window.SWAudio.unlock();
+        openLocalSetup();
+      });
+      btnModeOnline.addEventListener('click', () => {
+        window.SWAudio.unlock();
+        mainMenuBar.classList.add('hidden');
+        onlineOverlay.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+        game.paused = true;
+      });
+
+      function showNetMessage(title, body) {
+        netMessageTitle.textContent = title;
+        netMessageBody.textContent = body;
+        onlineOverlay.classList.add('hidden');
+        joinOverlay.classList.add('hidden');
+        netMessageOverlay.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+        game.paused = true;
+      }
+
+      if (game.net) {
+        game.net.onStatus = (state, msg) => {
+          onlineStatusText.textContent = msg;
+          joinStatusText.textContent = msg;
+          if (state === 'connected') {
+            joinOverlay.classList.add('hidden');
+            document.body.classList.remove('modal-open');
+            canvas.focus();
+          }
+        };
+        game.net.onInviteReady = (roomId, url) => {
+          onlineInviteInput.value = url;
+          onlineInviteBox.classList.remove('hidden');
+          btnOnlineHost.classList.add('hidden');
+          btnOnlinePlay.classList.remove('hidden');
+        };
+        game.net.onHostEnded = (msg) => showNetMessage('Game Ended', msg || 'The host ended the game.');
+        game.net.onError = (msg) => {
+          onlineStatusText.textContent = msg;
+          joinStatusText.textContent = msg;
+          if (!onlineOverlay.classList.contains('hidden') || !joinOverlay.classList.contains('hidden')) return;
+          showNetMessage('Connection Error', msg);
+        };
+      }
+
+      try {
+        const savedName = localStorage.getItem('sw_mp_name_v1');
+        if (savedName) {
+          onlineNameInput.value = savedName;
+          joinNameInput.value = savedName;
+        }
+      } catch (_) {}
+
+      btnOnlineHost.addEventListener('click', () => {
+        window.SWAudio.unlock();
+        const nameVal = onlineNameInput.value.trim() || 'Player 1';
+        try { localStorage.setItem('sw_mp_name_v1', nameVal); } catch (_) {}
+        const hc = Math.max(1, Math.min(9, parseInt(onlineHeroCountSlider.value, 10) || 6));
+        game.net.hostRoom(nameVal, hc);
+        game.characters = hc;
+      });
+      btnOnlinePlay.addEventListener('click', () => {
+        onlineOverlay.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+        game.paused = false;
+        const hc = Math.max(1, Math.min(9, parseInt(onlineHeroCountSlider.value, 10) || 6));
+        game.characters = hc;
+        game.gotoRoom('TestRoom');
+        if (game.net && game.net.isHost()) {
+          game.net.broadcast({ type: 'game_start', roomName: 'TestRoom', characters: hc });
+        }
+        canvas.focus();
+      });
+      btnOnlineClose.addEventListener('click', () => {
+        onlineOverlay.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+        game.paused = false;
+        if (game.currentRoomName === 'MMRoom') mainMenuBar.classList.remove('hidden');
+      });
+      btnCopyInvite.addEventListener('click', () => {
+        const val = onlineInviteInput.value;
+        if (!val) return;
+        navigator.clipboard?.writeText(val).then(() => {
+          btnCopyInvite.textContent = 'Copied!';
+          setTimeout(() => { btnCopyInvite.textContent = 'Copy'; }, 1600);
+        }).catch(() => {
+          onlineInviteInput.select();
+          document.execCommand('copy');
+          btnCopyInvite.textContent = 'Copied!';
+          setTimeout(() => { btnCopyInvite.textContent = 'Copy'; }, 1600);
+        });
+      });
+
+      const pendingRoomId = new URLSearchParams(window.location.search).get('room');
+      btnJoinConfirm.addEventListener('click', () => {
+        window.SWAudio.unlock();
+        const nameVal = joinNameInput.value.trim() || 'Player 2';
+        try { localStorage.setItem('sw_mp_name_v1', nameVal); } catch (_) {}
+        btnJoinConfirm.disabled = true;
+        game.net.joinRoom(pendingRoomId, nameVal);
+      });
+      btnJoinCancel.addEventListener('click', () => {
+        if (game.net) game.net.shutdown(false);
+        joinOverlay.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+        game.paused = false;
+        if (game.currentRoomName === 'MMRoom') mainMenuBar.classList.remove('hidden');
+      });
+      btnNetMessageOk.addEventListener('click', () => {
+        netMessageOverlay.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+        btnJoinConfirm.disabled = false;
+        game.returnToMainMenu();
+      });
+      btnMenuControls.addEventListener('click', () => {
+        window.SWAudio.unlock();
+        openControlsModal('menu');
+      });
+
+      mouseOwnerSelect.addEventListener('change', () => {
+        if (game.mp) game.mp.setMouseOwner(mouseOwnerSelect.value || null);
+      });
+      if (localHeroCountSlider) {
+        localHeroCountSlider.addEventListener('input', () => {
+          const val = Math.max(2, Math.min(9, parseInt(localHeroCountSlider.value, 10) || 6));
+          if (localHeroCountVal) localHeroCountVal.textContent = String(val);
+          if (game.mp) game.mp.localHeroCount = val;
+        });
+      }
+      btnSetupControls.addEventListener('click', () => openControlsModal('setup'));
+      btnSetupBack.addEventListener('click', () => closeLocalSetup(false));
+      btnSetupStart.addEventListener('click', () => {
+        window.SWAudio.unlock();
+        closeLocalSetup(true);
+        document.body.classList.remove('modal-open');
+        game.startLocalGame('TestRoom');
+        canvas.focus();
+      });
+
+      Array.from(profileTabs.querySelectorAll('button')).forEach((b) => {
+        b.addEventListener('click', () => {
+          if (game.mp) game.mp.remapCapture = null;
+          activeProfileTab = b.dataset.profile;
+          renderControlsModal();
+        });
+      });
+      btnResetControls.addEventListener('click', () => {
+        if (game.mp) game.mp.resetControlProfiles();
+        renderControlsModal();
+      });
+      btnCloseControls.addEventListener('click', () => closeControlsModal());
+
+      btnPauseControls.addEventListener('click', () => openControlsModal('pause'));
+      btnPauseLocal.addEventListener('click', () => openLocalSetup());
+      btnPauseMenu.addEventListener('click', () => {
+        helpOverlay.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+        game.returnToMainMenu();
+      });
+
+      window.addEventListener('gamepadconnected', (e) => {
+        if (game.mp) game.mp.onGamepadConnected(e.gamepad);
+      });
+      window.addEventListener('gamepaddisconnected', (e) => {
+        if (game.mp) game.mp.onGamepadDisconnected(e.gamepad);
+      });
+
       window.addEventListener('keydown', (e) => {
         window.SWAudio.unlock();
-        if (e.code === 'Escape' || e.code === 'KeyP') {
+        // Let the controls remapper grab any key first (including Escape to cancel)
+        if (game.mp && game.mp.remapCapture && game.mp.remapCapture.mode === 'keyboard') {
+          game.mp.onKeyDown(e);
+          return;
+        }
+        // Ignore hotkeys while typing a player display name
+        if (document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'text') {
+          if (e.code === 'Escape') document.activeElement.blur();
+          return;
+        }
+        if (e.code === 'Escape' && !controlsOverlay.classList.contains('hidden')) {
+          e.preventDefault();
+          closeControlsModal();
+          return;
+        }
+        if (e.code === 'Escape' && !localSetupOverlay.classList.contains('hidden')) {
+          e.preventDefault();
+          closeLocalSetup(false);
+          return;
+        }
+        if (!localSetupOverlay.classList.contains('hidden')) {
+          if (game.mp) game.mp.onKeyDown(e);
+          return;
+        }
+        if (e.code === 'Escape' || (e.code === 'KeyP' && !(game.mp && game.mp.isBoundKey('KeyP')))) {
+          if (!controlsOverlay.classList.contains('hidden') || !worldMapOverlay.classList.contains('hidden')) return;
           e.preventDefault();
           setPauseModal(helpOverlay.classList.contains('hidden'));
           return;
@@ -163,17 +786,23 @@
           }
           return;
         }
-        if (!game.paused) {
+        if (!game.paused && !anyModalOpen()) {
+          if (e.target && e.target.tagName === 'BUTTON' && (e.code === 'Enter' || e.code === 'Space')) {
+            return;
+          }
+          if (game.mp) game.mp.onKeyDown(e);
           game.input.onKeyDown(e);
         }
       });
 
       window.addEventListener('keyup', (e) => {
+        if (game.mp) game.mp.onKeyUp(e);
         game.input.onKeyUp(e);
       });
 
       window.addEventListener('blur', () => {
         game.input.clearAll();
+        if (game.mp) game.mp.clearRawInputs();
       });
 
       let activeMouseSkill = null;
@@ -183,23 +812,31 @@
         const skillKey = game.getSkillAtClientPos(e.clientX, e.clientY);
         if (skillKey) {
           activeMouseSkill = skillKey;
-          game.input.setVirtualKey(skillKey, true);
+          if (game.isMultiplayer() && game.mp.players[0]) {
+            game.mp.players[0].input.pressed.add(skillKey);
+            game.mp.players[0].input.down.add(skillKey);
+            if (skillKey === 'KeyZ') game.mp.players[0].input.mouseZDown = true;
+            if (skillKey === 'KeyX') game.mp.players[0].input.mouseXDown = true;
+          } else {
+            game.input.setVirtualKey(skillKey, true);
+          }
           return;
         }
         game.handleCanvasClick(e.clientX, e.clientY);
       });
-      window.addEventListener('pointerup', () => {
-        if (activeMouseSkill) {
+      const clearActiveMouseSkill = () => {
+        if (!activeMouseSkill) return;
+        if (game.isMultiplayer() && game.mp.players[0]) {
+          game.mp.players[0].input.down.delete(activeMouseSkill);
+          if (activeMouseSkill === 'KeyZ') game.mp.players[0].input.mouseZDown = false;
+          if (activeMouseSkill === 'KeyX') game.mp.players[0].input.mouseXDown = false;
+        } else {
           game.input.setVirtualKey(activeMouseSkill, false);
-          activeMouseSkill = null;
         }
-      });
-      window.addEventListener('pointercancel', () => {
-        if (activeMouseSkill) {
-          game.input.setVirtualKey(activeMouseSkill, false);
-          activeMouseSkill = null;
-        }
-      });
+        activeMouseSkill = null;
+      };
+      window.addEventListener('pointerup', clearActiveMouseSkill);
+      window.addEventListener('pointercancel', clearActiveMouseSkill);
 
       // Mobile touch controls wiring (does not affect desktop mouse/keyboard)
       (function setupMobileControls() {
@@ -542,6 +1179,14 @@
           game.savedStartRoom = saved.room;
         }
         game.start();
+        if (pendingRoomId && game.net) {
+          joinRoomLabel.textContent = `Room ID: ${pendingRoomId.toUpperCase()}`;
+          joinStatusText.textContent = 'Click Join Room to connect to the host.';
+          mainMenuBar.classList.add('hidden');
+          joinOverlay.classList.remove('hidden');
+          document.body.classList.add('modal-open');
+          game.paused = true;
+        }
       });
     })();
   </script>

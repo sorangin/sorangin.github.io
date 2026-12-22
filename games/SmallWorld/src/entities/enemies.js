@@ -83,7 +83,7 @@
       if (attacker && !attacker.dead) {
         this.aggroTarget = attacker;
       } else if (game && game.heroes) {
-        const sel = game.heroes[game.selected];
+        const sel = game.heroes.find((h) => h.slotIndex === game.selected);
         this.aggroTarget = (sel && !sel.dead) ? sel : this.findNearestLivingHero(game);
       }
     }

@@ -20,12 +20,21 @@
       if (game) this.arms.step(game);
       this.destroyed = false;
     }
-    step(game) {
+    step(game, input = game.input) {
       this.imageIndex = (this.imageIndex + this.imageSpeed) % getSpriteFrames(this.sprite);
-      const input = game.input;
-      if (game.mouseZDown && game.hoverPos) {
-        const wx = game.hoverPos.x + game.viewX;
-        const wy = game.hoverPos.y + game.viewY;
+      const hasWorldAim = input.hasMouse !== undefined
+        ? (input.hasMouse && input.mouseZDown && (input.mouseWorld || input.hoverPos))
+        : (game.mouseZDown && game.hoverPos);
+      if (hasWorldAim) {
+        let wx, wy;
+        if (input.hasMouse !== undefined && input.mouseWorld) {
+          wx = input.mouseWorld.x;
+          wy = input.mouseWorld.y;
+        } else {
+          const hp = input.hasMouse !== undefined ? input.hoverPos : game.hoverPos;
+          wx = hp.x + game.viewX;
+          wy = hp.y + game.viewY;
+        }
         const dx = wx - (this.archer.x + 16);
         const dy = wy - (this.archer.y + 16);
         game.shotdir = (-Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
@@ -130,7 +139,21 @@
       this.left = 0;
       this.climb = 0;
       this.dropThrough = 0;
+      this.ownerId = null; // Player slot id owning this hero, or null when unclaimed
       this.destroyed = false;
+    }
+
+    // Resolve the input state controlling this hero (owner's input in multiplayer,
+    // game.input for selected hero in single player, or NULL_INPUT when unclaimed).
+    resolveControl(game) {
+      if (this.dead) return { selected: false, input: game.nullInput || game.input };
+      const ownerInput = game.getHeroInput
+        ? game.getHeroInput(this)
+        : (game.selected === this.slotIndex ? game.input : null);
+      return {
+        selected: !!ownerInput,
+        input: ownerInput || game.nullInput || game.input
+      };
     }
 
     setSprite(name, reset = false) {
@@ -178,9 +201,9 @@
       }
     }
 
-    handleOneWayDrop(game, selected) {
+    handleOneWayDrop(game, selected, input = game.input) {
       if (!selected || this.dead || this.climb === 1) return;
-      if (game.input.isDown('ArrowDown') && game.input.isPressed('ArrowUp') && game.platforms && game.platforms.length) {
+      if (input.isDown('ArrowDown') && input.isPressed('ArrowUp') && game.platforms && game.platforms.length) {
         const standing = !Col.placeFree(game, this, this.x, this.y + 1);
         if (standing) {
           this.dropThrough = 10;
@@ -195,9 +218,8 @@
     }
 
     // Universal ladder climbing helper (used by all heroes so ladders always work smoothly!)
-    handleGenericLadder(game, selected, idleR, idleL) {
+    handleGenericLadder(game, selected, idleR, idleL, input = game.input) {
       if (this.dead) { this.climb = 0; return false; }
-      const input = game.input;
       const ladderHit = Col.placeMeetingList(this, this.x, this.y, game.ladders);
       if (!ladderHit) {
         if (this.climb === 1) {
@@ -288,9 +310,46 @@
       if (this.x < 0) { this.x = 0; this.hspeed = 0; }
       if (this.x > game.room.w - sprW) { this.x = game.room.w - sprW; this.hspeed = 0; }
       if (this.y > game.room.h - sprH) { this.y = game.room.h - sprH; this.vspeed = 0; }
+      // In Local 2P, once camera hits max zoom-out, block claimed heroes from walking further past the viewport edge
+      // (without teleporting far-away newly-claimed heroes into walls!).
+      if (game.isLocal2P && game.isLocal2P() && this.ownerId && !this.dead && game.cameraZoom) {
+        const viewW = game.logicalW / game.cameraZoom;
+        if (game.cameraZoom <= (game.minCameraZoom || 0.55) + 0.02) {
+          const leftEdge = game.viewX;
+          const rightEdge = game.viewX + viewW - sprW;
+          if (this.x < leftEdge && this.x > leftEdge - 14) {
+            if (Col.placeFree(game, this, leftEdge, this.y)) this.x = leftEdge;
+            if (this.hspeed < 0) this.hspeed = 0;
+          } else if (this.x > rightEdge && this.x < rightEdge + 14) {
+            if (Col.placeFree(game, this, rightEdge, this.y)) this.x = rightEdge;
+            if (this.hspeed > 0) this.hspeed = 0;
+          }
+        }
+      }
     }
 
     draw(ctx, game) {
+      // Colored owner ring under claimed characters in multiplayer modes
+      if (game.mp && game.mp.isMultiplayer() && this.ownerId && !this.dead) {
+        const owner = game.mp.getPlayer(this.ownerId);
+        if (owner) {
+          ctx.save();
+          const cx = this.x + (this.key === 'ogre' ? 32 : 16);
+          const cy = this.y + (this.key === 'ogre' ? 59 : 30);
+          ctx.strokeStyle = owner.color;
+          ctx.fillStyle = owner.color;
+          ctx.globalAlpha = 0.25;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, this.key === 'ogre' ? 19 : 11, 4.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 0.92;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, this.key === 'ogre' ? 19 : 11, 4.2, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
       if (game.rallyTimer > 0 && !this.dead) {
         ctx.save();
         ctx.strokeStyle = 'rgba(255, 215, 0, 0.55)';
@@ -359,9 +418,9 @@
 
     step(game) {
       this.commonParentStep(game);
-      const selected = game.selected === this.slotIndex && !this.dead;
-      this.handleOneWayDrop(game, selected);
-      if (this.handleGenericLadder(game, selected, 'sMSwordsmanR', 'sMSwordsmanL')) {
+      const { selected, input } = this.resolveControl(game);
+      this.handleOneWayDrop(game, selected, input);
+      if (this.handleGenericLadder(game, selected, 'sMSwordsmanR', 'sMSwordsmanL', input)) {
         this.attk = 0;
         this.combo = 0;
         this.move = 0;
@@ -369,7 +428,6 @@
         this.clampRoomBounds(game);
         return;
       }
-      const input = game.input;
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
 
       if (selected) {
@@ -656,12 +714,11 @@
       const frames = getSpriteFrames(this.sprite);
       this.imageIndex += this.imageSpeed;
       if (this.imageIndex >= frames) {
-        this.onAnimationEnd(game, frames);
+        this.onAnimationEnd(game, frames, input);
       }
     }
 
-    onAnimationEnd(game, frames) {
-      const input = game.input;
+    onAnimationEnd(game, frames, input = game.input) {
       const isAtk =
         this.sprite === 'sMSwordsmanAttk1R' || this.sprite === 'sMSwordsmanAttk2R' || this.sprite === 'sMSwordsmanAttk3R' || this.sprite === 'sMSwordsmanThrustR' ||
         this.sprite === 'sMSwordsmanAttk1L' || this.sprite === 'sMSwordsmanAttk2L' || this.sprite === 'sMSwordsmanAttk3L' || this.sprite === 'sMSwordsmanThrustL';
@@ -751,9 +808,8 @@
 
     step(game) {
       this.commonParentStep(game);
-      const selected = game.selected === this.slotIndex && !this.dead;
-      this.handleOneWayDrop(game, selected);
-      const input = game.input;
+      const { selected, input } = this.resolveControl(game);
+      this.handleOneWayDrop(game, selected, input);
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
       const ladderHit = Col.placeMeetingList(this, this.x, this.y, game.ladders);
       const onLadder = !!ladderHit;
@@ -968,31 +1024,41 @@
           }
 
           if (this.target) {
-            this.target.step(game);
+            this.target.step(game, input);
           }
         }
       }
 
-      // Release bow shot (or cancel if deselected/dead)
+      // Release bow shot only if charged past minimum threshold (prevents tap-spamming arrows)
       if ((!input.isDown('KeyZ') || !selected) && (this.aim === 1 || this.target)) {
         this.aim = 0;
         const t = this.target;
-        const speed = game.stats.mArcherCharge / 4;
+        const charge = game.stats.mArcherCharge || 0;
+        const speed = charge / 4;
+        const canFire = selected && charge >= 10 && !!t;
         if (
           this.sprite === 'sMArcherAimR' ||
           this.sprite === 'sMArcherAimRunR' ||
           this.sprite === 'sMArcherAimJumpR'
         ) {
-          this.setSprite('sMArcherFiredR', true);
-          if (t) this.spawnArrows(game, t, speed);
+          if (canFire) {
+            this.setSprite('sMArcherFiredR', true);
+            this.spawnArrows(game, t, speed);
+          } else {
+            this.setSprite(grounded ? 'sMArcherR' : 'sMArcherJumpR', true);
+          }
           game.stats.mArcherCharge = 0;
         } else if (
           this.sprite === 'sMArcherAimL' ||
           this.sprite === 'sMArcherAimRunL' ||
           this.sprite === 'sMArcherAimJumpL'
         ) {
-          this.setSprite('sMArcherFiredL', true);
-          if (t) this.spawnArrows(game, t, speed);
+          if (canFire) {
+            this.setSprite('sMArcherFiredL', true);
+            this.spawnArrows(game, t, speed);
+          } else {
+            this.setSprite(grounded ? 'sMArcherL' : 'sMArcherJumpL', true);
+          }
           game.stats.mArcherCharge = 0;
         }
         if (this.target) {
@@ -1047,7 +1113,8 @@
 
     draw(ctx, game) {
       super.draw(ctx, game);
-      if (game.selected === this.slotIndex && !this.dead && this.aim === 1 && game.stats.mArcherCharge > 0) {
+      const controlled = game.isHeroControlled ? game.isHeroControlled(this) : (game.selected === this.slotIndex);
+      if (controlled && !this.dead && this.aim === 1 && game.stats.mArcherCharge > 0) {
         const pct = Math.min(1, game.stats.mArcherCharge / 50);
         const bx = Math.round(this.x + 2);
         const by = Math.round(this.y - 8);
@@ -1114,13 +1181,12 @@
 
     step(game) {
       this.commonParentStep(game);
-      const selected = game.selected === this.slotIndex && !this.dead;
-      this.handleOneWayDrop(game, selected);
-      if (this.block === 0 && this.handleGenericLadder(game, selected, 'sMDefenderR', 'sMDefenderL')) {
+      const { selected, input } = this.resolveControl(game);
+      this.handleOneWayDrop(game, selected, input);
+      if (this.block === 0 && this.handleGenericLadder(game, selected, 'sMDefenderR', 'sMDefenderL', input)) {
         this.clampRoomBounds(game);
         return;
       }
-      const input = game.input;
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
 
       if (selected) {
@@ -1273,7 +1339,8 @@
       if (this.sprite === 'sMOgreJumpL') this.setSprite('sMOgreL');
       if (this.sprite === 'sMOgreJumpCrushR' || this.sprite === 'sMOgreJumpCrushL') {
         window.SWAudio.play('sndOgreLand');
-        if (game && game.selected === this.slotIndex && (game.input.isDown('ArrowDown') || game.input.isDown('KeyX'))) {
+        const ctrl = game ? this.resolveControl(game) : { selected: false, input: null };
+        if (ctrl.selected && (ctrl.input.isDown('ArrowDown') || ctrl.input.isDown('KeyX'))) {
           this.knockback = 1;
           this.alarm2 = 5;
           game.shake(8);
@@ -1292,15 +1359,14 @@
         }
       }
 
-      const selected = game.selected === this.slotIndex && !this.dead;
-      this.handleOneWayDrop(game, selected);
-      if (this.handleGenericLadder(game, selected, 'sMOgreR', 'sMOgreL')) {
+      const { selected, input } = this.resolveControl(game);
+      this.handleOneWayDrop(game, selected, input);
+      if (this.handleGenericLadder(game, selected, 'sMOgreR', 'sMOgreL', input)) {
         this.attk = 0;
         this.imageSpeed = 0.25;
         this.clampRoomBounds(game);
         return;
       }
-      const input = game.input;
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
 
       if (selected) {
@@ -1451,25 +1517,24 @@
       else if (this.sprite === 'sMWizardJumpL') this.setSprite('sMWizardL');
       else if (this.sprite === 'sMRWizardJumpR') this.setSprite('sMRWizardR');
       else if (this.sprite === 'sMRWizardJumpL') this.setSprite('sMRWizardL');
-      else if (this.sprite === 'sMRWizardJumpAttk1R') { this.setSprite('sMRWizardAttk1R'); this.fire = 0; }
-      else if (this.sprite === 'sMRWizardJumpAttk1L') { this.setSprite('sMRWizardAttk1L'); this.fire = 0; }
+      else if (this.sprite === 'sMRWizardJumpAttk1R') { this.setSprite('sMRWizardAttk1R'); }
+      else if (this.sprite === 'sMRWizardJumpAttk1L') { this.setSprite('sMRWizardAttk1L'); }
       else if (this.sprite === 'sMRWizardJumpFPrisonR') { this.setSprite(game.wizardBlue ? 'sMWizardR' : 'sMRWizardR'); this.fire = 0; }
       else if (this.sprite === 'sMRWizardJumpFPrisonL') { this.setSprite(game.wizardBlue ? 'sMWizardL' : 'sMRWizardL'); this.fire = 0; }
     }
 
     step(game) {
       this.commonParentStep(game);
-      const selected = game.selected === this.slotIndex && !this.dead;
-      this.handleOneWayDrop(game, selected);
+      const { selected, input } = this.resolveControl(game);
+      this.handleOneWayDrop(game, selected, input);
       const blue = game.wizardBlue === 1;
-      if (this.handleGenericLadder(game, selected, blue ? 'sMWizardR' : 'sMRWizardR', blue ? 'sMWizardL' : 'sMRWizardL')) {
+      if (this.handleGenericLadder(game, selected, blue ? 'sMWizardR' : 'sMRWizardR', blue ? 'sMWizardL' : 'sMRWizardL', input)) {
         this.fire = 0;
         this.castprison = 0;
         this.imageSpeed = 0.25;
         this.clampRoomBounds(game);
         return;
       }
-      const input = game.input;
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
 
       if (!this.dead) {
@@ -1573,7 +1638,11 @@
 
         // Fireball ('Z')
         if (input.isPressed('KeyZ')) {
-          this.castTarget = game.mouseZDown && game.lastMouseWorld ? { ...game.lastMouseWorld } : null;
+          const useMouseCast = input.hasMouse !== undefined
+            ? (input.hasMouse && input.mouseZDown && input.mouseWorld)
+            : (game.mouseZDown && game.lastMouseWorld);
+          const mw = input.hasMouse !== undefined ? input.mouseWorld : game.lastMouseWorld;
+          this.castTarget = useMouseCast ? { ...mw } : null;
           const tx = this.castTarget ? this.castTarget.x : null;
           const ty = this.castTarget ? this.castTarget.y : null;
           if (this.sprite === 'sMWizardR' || this.sprite === 'sMWizardRunR' || this.sprite === 'sMWizardJumpR') {
@@ -1627,7 +1696,7 @@
             this.fire = 1;
           }
         }
-        if (this.imageIndex > 5) {
+        if (this.imageIndex > 3) {
           if (this.sprite === 'sMRWizardJumpAttk1R') {
             game.stats.wizardEnergy = Math.max(0, game.stats.wizardEnergy - 1);
             game.projectiles.push(new Ent.Fireball(this.x + 5, this.y, false, tier, tx, ty));
@@ -1698,13 +1767,12 @@
 
     step(game) {
       this.commonParentStep(game);
-      const selected = game.selected === this.slotIndex && !this.dead;
-      this.handleOneWayDrop(game, selected);
-      if (this.handleGenericLadder(game, selected, 'sMPriestR', 'sMPriestL')) {
+      const { selected, input } = this.resolveControl(game);
+      this.handleOneWayDrop(game, selected, input);
+      if (this.handleGenericLadder(game, selected, 'sMPriestR', 'sMPriestL', input)) {
         this.clampRoomBounds(game);
         return;
       }
-      const input = game.input;
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
 
       if (selected) {
@@ -1791,13 +1859,12 @@
 
     step(game) {
       this.commonParentStep(game);
-      const selected = game.selected === this.slotIndex && !this.dead;
-      this.handleOneWayDrop(game, selected);
-      if (this.handleGenericLadder(game, selected, this.keg ? 'sMDemolitionerR' : 'sMDemolitionerNoBombR', this.keg ? 'sMDemolitionerL' : 'sMDemolitionerNoBombL')) {
+      const { selected, input } = this.resolveControl(game);
+      this.handleOneWayDrop(game, selected, input);
+      if (this.handleGenericLadder(game, selected, this.keg ? 'sMDemolitionerR' : 'sMDemolitionerNoBombR', this.keg ? 'sMDemolitionerL' : 'sMDemolitionerNoBombL', input)) {
         this.clampRoomBounds(game);
         return;
       }
-      const input = game.input;
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
 
       const activeKeg = game.kegs.find((k) => !k.destroyed);
@@ -1923,16 +1990,15 @@
 
     step(game) {
       this.commonParentStep(game);
-      const selected = game.selected === this.slotIndex && !this.dead;
-      this.handleOneWayDrop(game, selected);
-      if (this.handleGenericLadder(game, selected, 'sMWoodsmanR', 'sMWoodsmanL')) {
+      const { selected, input } = this.resolveControl(game);
+      this.handleOneWayDrop(game, selected, input);
+      if (this.handleGenericLadder(game, selected, 'sMWoodsmanR', 'sMWoodsmanL', input)) {
         this.attk = 0;
         this.imageSpeed = 0.3;
         this.mask = 'sMask';
         this.clampRoomBounds(game);
         return;
       }
-      const input = game.input;
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
       const spd = 3 + (game.rallyTimer > 0 ? 1 : 0);
 
@@ -2098,12 +2164,12 @@
         else if (this.sprite === 'sMWoodsmanUnDuckingR') this.setSprite('sMWoodsmanR', true);
         else if (this.sprite === 'sMWoodsmanUnDuckingL') this.setSprite('sMWoodsmanL', true);
         else if (this.sprite === 'sMWoodsmanRollR') {
-          this.setSprite(game.input.isDown('ArrowDown') && selected ? 'sMWoodsmanDuckR' : 'sMWoodsmanR', true);
-          if (!game.input.isDown('ArrowDown') || !selected) this.mask = 'sMask';
+          this.setSprite(input.isDown('ArrowDown') && selected ? 'sMWoodsmanDuckR' : 'sMWoodsmanR', true);
+          if (!input.isDown('ArrowDown') || !selected) this.mask = 'sMask';
         }
         else if (this.sprite === 'sMWoodsmanRollL') {
-          this.setSprite(game.input.isDown('ArrowDown') && selected ? 'sMWoodsmanDuckL' : 'sMWoodsmanL', true);
-          if (!game.input.isDown('ArrowDown') || !selected) this.mask = 'sMask';
+          this.setSprite(input.isDown('ArrowDown') && selected ? 'sMWoodsmanDuckL' : 'sMWoodsmanL', true);
+          if (!input.isDown('ArrowDown') || !selected) this.mask = 'sMask';
         }
         else this.imageIndex %= frames;
       }
@@ -2136,9 +2202,9 @@
 
     step(game) {
       this.commonParentStep(game);
-      const selected = game.selected === this.slotIndex && !this.dead;
-      this.handleOneWayDrop(game, selected);
-      if (this.handleGenericLadder(game, selected, 'sMLeaderR', 'sMLeaderL')) {
+      const { selected, input } = this.resolveControl(game);
+      this.handleOneWayDrop(game, selected, input);
+      if (this.handleGenericLadder(game, selected, 'sMLeaderR', 'sMLeaderL', input)) {
         this.attk = 0;
         this.combo = 0;
         this.imageSpeed = 0.3;
@@ -2146,7 +2212,6 @@
         this.clampRoomBounds(game);
         return;
       }
-      const input = game.input;
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
       const spd = 3.2 + (game.rallyTimer > 0 ? 1 : 0);
 
@@ -2310,11 +2375,11 @@
         } else if (this.sprite === 'sMLeaderUnDuckingL') {
           this.setSprite('sMLeaderL', true);
         } else if (this.sprite === 'sMLeaderRollR') {
-          this.setSprite(game.input.isDown('ArrowDown') && selected ? 'sMLeaderDuckR' : 'sMLeaderR', true);
-          if (!game.input.isDown('ArrowDown') || !selected) this.mask = 'sMask';
+          this.setSprite(input.isDown('ArrowDown') && selected ? 'sMLeaderDuckR' : 'sMLeaderR', true);
+          if (!input.isDown('ArrowDown') || !selected) this.mask = 'sMask';
         } else if (this.sprite === 'sMLeaderRollL') {
-          this.setSprite(game.input.isDown('ArrowDown') && selected ? 'sMLeaderDuckL' : 'sMLeaderL', true);
-          if (!game.input.isDown('ArrowDown') || !selected) this.mask = 'sMask';
+          this.setSprite(input.isDown('ArrowDown') && selected ? 'sMLeaderDuckL' : 'sMLeaderL', true);
+          if (!input.isDown('ArrowDown') || !selected) this.mask = 'sMask';
         } else {
           this.imageIndex %= frames;
         }
