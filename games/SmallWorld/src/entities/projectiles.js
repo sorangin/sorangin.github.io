@@ -354,6 +354,8 @@
         }
         return false;
       };
+      const keeperTarget = game.worldFeatures?.keeperHitTarget();
+      if (keeperTarget && hitEnemy(keeperTarget)) game.worldFeatures.provokeKeeper(game);
       for (const e of game.enemies) {
         if (e.dead || e.hp <= 0 || this.hitSet.has(e)) continue;
         if (hitEnemy(e)) {
@@ -467,6 +469,12 @@
         this.x += dx;
         this.y += dy;
 
+        if (this.isFire && game.worldFeatures?.hitBuilding(this.x, this.y)) {
+          this.broken = true;
+          this.hspeed = 0; this.vspeed = 0;
+          return;
+        }
+
         if (this.isFire && Math.random() < 0.45) {
           game.effects.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 0.8, -0.5, Math.random() < 0.5 ? '#ff7700' : '#ffdd33', 10, 2, 0));
         } else if (this.isPoison && Math.random() < 0.45) {
@@ -483,6 +491,10 @@
           }
         }
 
+        const keeperTarget = game.worldFeatures?.keeperHitTarget();
+        if (keeperTarget && Col.entitiesCollideAt(this, this.x, this.y, keeperTarget)) {
+          game.worldFeatures.provokeKeeper(game);
+        }
         // Hit enemy? Stick to the unit it hit!
         for (const e of game.enemies) {
           if (!e.dead && e.hp > 0 && Col.entitiesCollideAt(this, this.x, this.y, e, e.x, e.y)) {
@@ -579,6 +591,10 @@
         }
         // Hit Enemies
         if (this.explode === 0) {
+          const keeperTarget = game.worldFeatures?.keeperHitTarget();
+          if (keeperTarget && Col.entitiesCollideAt(this, this.x, this.y, keeperTarget)) {
+            game.worldFeatures.provokeKeeper(game);
+          }
           for (const e of game.enemies) {
             if (!e.dead && e.hp > 0 && Col.entitiesCollideAt(this, this.x, this.y, e, e.x, e.y)) {
               e.onHitByFireball(game, this);

@@ -118,7 +118,147 @@
       if (this.aggroTimer > 0 && this.aggroTarget && !this.aggroTarget.dead) {
         return this.aggroTarget;
       }
+      // A low ledge can hide a nearby target while remaining traversable.
+      const nearby = this.findNearestLivingHero(game);
+      if (nearby && Math.hypot(nearby.x - this.x, nearby.y - this.y) < 115 &&
+          this.findLedge(game, Math.sign(nearby.x - this.x) * 4) !== null) return nearby;
+      if (nearby && Math.abs(nearby.y - this.y) > 40 && game.ladders?.some(l =>
+        Math.abs(l.x - this.x) < 90 && l.y <= this.y + 32 && l.y + 32 >= this.y)) return nearby;
       return null;
+    }
+
+    findLedge(game, dx) {
+      if (!dx || Col.placeFree(game, this, this.x, this.y + 1) ||
+          Col.placeFree(game, this, this.x + dx, this.y)) return null;
+      for (let rise = 2; rise <= 32; rise += 2) {
+        if (!Col.placeFree(game, this, this.x, this.y - rise)) return null;
+        if (Col.placeFree(game, this, this.x + dx, this.y - rise) &&
+            !Col.placeFree(game, this, this.x + dx, this.y - rise + 2)) return rise;
+      }
+      return null;
+    }
+
+    walkChase(game, dx) {
+      if (this.ledgeClimb || this.ladderUse) return true;
+      const target = this.aggroTarget || this.getTargetHero(game);
+      if (target && Math.abs(target.y - this.y) > 40 && !this.ladderCooldown) {
+        const ladder = game.ladders?.filter(l => Math.abs(l.x - this.x) < 90 &&
+          l.y <= this.y + 32 && l.y + 32 >= this.y).sort((a, b) =>
+          Math.abs(a.x - this.x) - Math.abs(b.x - this.x))[0];
+        if (ladder) {
+          this.ladderTarget = target;
+          if (Math.abs(ladder.x - this.x) < 12) return true;
+          dx = Math.sign(ladder.x - this.x) * Math.abs(dx);
+        }
+      }
+      if (Col.walkWithSlopes(game, this, dx)) return true;
+      const rise = this.findLedge(game, Math.sign(dx) * Math.max(4, Math.abs(dx)));
+      if (rise === null) return false;
+      this.ledgeClimb = { y: this.y - rise, dx, remaining: 8 };
+      this.vspeed = 0;
+      this.hspeed = 0;
+      return true;
+    }
+
+    walkSafe(game, dx) {
+      if (this.ladderUse) return true;
+      if (!Col.placeFree(game, this, this.x, this.y + 1) &&
+          Col.placeFree(game, this, this.x + dx + Math.sign(dx) * 3, this.y + 8)) return false;
+      return Col.walkWithSlopes(game, this, dx);
+    }
+
+    useLadder(game) {
+      if (this.hp <= 0 || this.dead || this.prison || this.crush || this.vspeed < -1 || !game.ladders?.length) {
+        this.ladderUse = null;
+        return false;
+      }
+      if (this.ladderCooldown > 0) this.ladderCooldown--;
+      let use = this.ladderUse;
+      if (!use && !this.ladderCooldown) {
+        const target = this.healTarget || this.ladderTarget || ((this.aggroTimer > 0 || this.state === 1) ? this.getTargetHero(game) : null);
+        this.ladderTarget = null;
+        if (!target || target.dead || Math.abs(target.y - this.y) < 40) return false;
+        const ladder = game.ladders.find(l => Math.abs(l.x - this.x) < 12 &&
+          this.y + 32 >= l.y && this.y < l.y + 32);
+        if (!ladder) return false;
+        const column = game.ladders.filter(l => l.x === ladder.x).sort((a, b) => a.y - b.y);
+        let top = ladder.y, bottom = ladder.y + 32;
+        for (let pass = 0; pass < column.length; pass++) for (const l of column) {
+          if (l.y + 32 >= top && l.y <= bottom) {
+            top = Math.min(top, l.y); bottom = Math.max(bottom, l.y + 32);
+          }
+        }
+        use = this.ladderUse = { x: ladder.x, top, bottom, dir: Math.sign(target.y - this.y), targetX: target.x };
+      }
+      if (!use) return false;
+      // Climb above the lip, then move sideways onto supported ground.
+      if (use.dir < 0 && this.y <= use.top - 30 && !use.exit) {
+        const y = use.top - 32;
+        const preferred = Math.sign(use.targetX - use.x) || 1;
+        for (const distance of [32, 24, 40, 16, 48, 8]) {
+          for (const side of [preferred, -preferred]) {
+            const x = use.x + distance * side;
+            if (Col.placeFree(game, this, x, y) && !Col.placeFree(game, this, x, y + 2)) {
+              use.exit = { x, y };
+              break;
+            }
+          }
+          if (use.exit) break;
+        }
+        if (!use.exit) {
+          this.ladderUse = null;
+          this.ladderCooldown = 30;
+          return false;
+        }
+      }
+      if (use.exit) {
+        const nx = this.x + Math.max(-2, Math.min(2, use.exit.x - this.x));
+        if (!Col.placeFree(game, this, nx, use.exit.y)) {
+          this.ladderUse = null;
+          this.ladderCooldown = 30;
+          return false;
+        }
+        this.x = nx; this.y = use.exit.y; this.vspeed = 0; this.hspeed = 0;
+        if (Math.abs(this.x - use.exit.x) < 1) {
+          this.ladderUse = null;
+          this.ladderCooldown = 30;
+        }
+        return true;
+      }
+      const nx = this.x + Math.max(-2, Math.min(2, use.x - this.x));
+      const ny = this.y + use.dir * 1.8;
+      if (ny < use.top - 32 || ny > use.bottom - 30 || !Col.placeFree(game, this, nx, ny)) {
+        this.ladderUse = null;
+        this.ladderCooldown = 30;
+        this.vspeed = 0;
+        return false;
+      }
+      this.x = nx; this.y = ny; this.vspeed = 0; this.hspeed = 0;
+      this.setSprite(this.left ? this.spr('RunL') : this.spr('RunR'));
+      return true;
+    }
+
+    stepLedgeClimb(game) {
+      const climb = this.ledgeClimb;
+      if (!climb) return false;
+      if (this.dead || this.prison || this.crush || this.vspeed < -1) {
+        this.ledgeClimb = null;
+        return false;
+      }
+      if (this.y > climb.y) {
+        const ny = Math.max(climb.y, this.y - 2);
+        if (!Col.placeFree(game, this, this.x, ny)) { this.ledgeClimb = null; return false; }
+        this.y = ny;
+      } else {
+        const nx = this.x + climb.dx;
+        if (!Col.placeFree(game, this, nx, this.y)) { this.ledgeClimb = null; return false; }
+        this.x = nx;
+        climb.remaining -= Math.abs(climb.dx);
+        if (climb.remaining <= 0) this.ledgeClimb = null;
+      }
+      this.vspeed = 0;
+      this.hspeed = 0;
+      return true;
     }
 
     findNearestLivingHero(game) {
@@ -244,12 +384,15 @@
     }
 
     commonPostStep(game) {
+      if (this.corpseCarry || this.corpseFlight) return;
       if (this.hp <= 0 && !this.dead) {
         this.triggerDeath(game);
       }
 
-      this.gravity = Col.placeFree(game, this, this.x, this.y + 1) ? 0.3 : 0;
-      Col.stepPhysics(game, this, true);
+      if (!this.useLadder(game) && !this.stepLedgeClimb(game)) {
+        this.gravity = Col.placeFree(game, this, this.x, this.y + 1) ? 0.3 : 0;
+        Col.stepPhysics(game, this, true);
+      }
 
       if (this.x < 0) { this.x = 0; this.hspeed = 0; }
       if (this.x > game.room.w - 32) { this.x = game.room.w - 32; this.hspeed = 0; }
@@ -266,6 +409,27 @@
       if (this.imageIndex >= frames) {
         this.onAnimationEnd(frames);
       }
+    }
+
+    stepStunned(game) {
+      if (this.slowTicks > 0) {
+        this.slowTicks--;
+        if (this.slowTicks % 2 === 0 && !this.stunTicks && this.hp > 0) {
+          this.commonPreStep(game);
+          this.hspeed = 0;
+          this.commonPostStep(game);
+          return true;
+        }
+      }
+      if (!this.stunTicks || this.hp <= 0) return false;
+      this.stunTicks--;
+      this.attk = 0;
+      this.ladderUse = null;
+      this.ledgeClimb = null;
+      this.commonPreStep(game);
+      this.setSprite(this.left ? this.spr('HurtL') : this.spr('HurtR'));
+      this.commonPostStep(game);
+      return true;
     }
 
     onAnimationEnd(frames) {
@@ -322,6 +486,7 @@
       game.grantPartyXP(this.xpReward);
       game.effects.push(new Ent.XPFloat(this.x, this.y, this.xpReward));
       game.killsInRoom += 1;
+      if (game.worldFeatures) game.worldFeatures.dropLoot(game, this);
       if (game.characters < 6 && game.killsInRoom > 0 && game.killsInRoom % 9 === 0) {
         game.items.push(new Ent.Orb(this.x, this.y));
       }
@@ -334,7 +499,7 @@
     onHitByHeroAttk(game, attkObj) {
       if (this.hp <= 0) return;
       this.triggerAggro(game, attkObj.owner || null);
-      const rallyBonus = game.rallyTimer > 0 ? 1 : 0;
+      const rallyBonus = (attkObj.owner?.rallyTicks || 0) > 0 ? 1 : 0;
       const bypassShield = attkObj.attktype === 4 || attkObj.attktype === 5 || attkObj.attktype === 6;
       const srcX = attkObj.owner ? attkObj.owner.x : attkObj.x;
       if (this.isBlockingHit(srcX, bypassShield)) {
@@ -357,12 +522,12 @@
 
       const prevHp = this.hp;
       if (attkObj.attktype === 0 || attkObj.attktype === 1) {
-        this.hp -= (1 + rallyBonus);
+        this.hp -= (1 + rallyBonus + (game.equipment?.steelSword && attkObj.owner?.key === 'swordsman' ? 1 : 0));
       } else if (attkObj.attktype === 2) {
-        this.hp -= (2 + rallyBonus);
+        this.hp -= (2 + rallyBonus + (game.equipment?.steelSword && attkObj.owner?.key === 'swordsman' ? 1 : 0));
         this.vspeed = -2;
       } else if (attkObj.attktype === 3) {
-        this.hp -= (1 + rallyBonus);
+        this.hp -= (1 + rallyBonus + (game.equipment?.steelSword && attkObj.owner?.key === 'swordsman' ? 1 : 0));
         this.vspeed = -2;
         this.hspeed = attkObj.hspeed >= 0 ? 2 : -2;
       } else if (attkObj.attktype === 4) {
@@ -417,12 +582,12 @@
         }
         return;
       }
-      const rallyBonus = game.rallyTimer > 0 ? 1 : 0;
+      const rallyBonus = (arrow.owner?.rallyTicks || 0) > 0 ? 1 : 0;
       const chargeBonus = arrow.bonusDmg || 0;
       const dmg = 1 + rallyBonus + chargeBonus;
       this.hp -= dmg;
       if (arrow.y < this.y + 32 * 0.35) {
-        const hsDmg = 3 + chargeBonus;
+        const hsDmg = 3 + chargeBonus + rallyBonus;
         this.hp -= (hsDmg - dmg);
         game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 4, `HEADSHOT! -${hsDmg}`, '#ff6644', 32));
       } else {
@@ -441,7 +606,7 @@
     onHitByFireball(game, fb) {
       if (this.hp <= 0) return;
       this.triggerAggro(game, game.getHero('wizard'));
-      const rallyBonus = game.rallyTimer > 0 ? 1 : 0;
+      const rallyBonus = (game.getHero('wizard')?.rallyTicks || 0) > 0 ? 1 : 0;
       const dmg = (fb.tier >= 2 ? 2 : 1) + rallyBonus;
       this.hp -= dmg;
       game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 2, `-${dmg}`, dmg >= 2 ? '#ffae42' : '#ffffff', 24));
@@ -475,6 +640,14 @@
         }
         ctx.restore();
       }
+      if (this.stunTicks > 0) {
+        ctx.save(); ctx.fillStyle = '#ffe27b';
+        for (let i = 0; i < 3; i++) {
+          const a = this.stunTicks * 0.18 + i * Math.PI * 2 / 3;
+          ctx.fillRect(this.x + 15 + Math.cos(a) * 10, this.y - 4 + Math.sin(a) * 3, 3, 3);
+        }
+        ctx.restore();
+      }
     }
   }
 
@@ -495,6 +668,7 @@
     }
 
     step(game) {
+      if (this.stepStunned(game)) return;
       this.commonPreStep(game);
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
 
@@ -521,7 +695,9 @@
               this.aggroTimer = Math.max(0, this.aggroTimer - 2);
               if (this.aggroTimer === 0) this.state = 0;
             }
-            if ((!blockedLOS || this.aggroTimer > 0) && dist < chaseRange && dist > 4 && !directlyAboveOrBelow) {
+            const ladderRoute = Math.abs(dyHero) > 40 && game.ladders?.some(l =>
+              Math.abs(l.x - this.x) < 90 && l.y <= this.y + 32 && l.y + 32 >= this.y);
+            if ((!blockedLOS || this.aggroTimer > 0 || this.findLedge(game, Math.sign(dxHero) * 4) !== null || this.ledgeClimb || ladderRoute) && dist < chaseRange && dist > 4 && (!directlyAboveOrBelow || ladderRoute)) {
               if (this.x > near.x) { this.setSprite(this.spr('RunL')); this.state = 1; }
               else { this.setSprite(this.spr('RunR')); this.state = 1; }
               if (this.alarm1 < 0 && ((this.sprite === this.spr('RunL') && this.x < near.x) || (this.sprite === this.spr('RunR') && this.x > near.x))) {
@@ -585,7 +761,7 @@
 
         if (dx !== 0) {
           if (this.poison > 0) dx *= 0.5;
-          if (!Col.walkWithSlopes(game, this, dx)) {
+          if (!(this.state === 1 ? this.walkChase(game, dx) : this.walkSafe(game, dx))) {
             if (this.aggroTimer > 0) {
               this.setSprite(this.left ? this.spr('L') : this.spr('R'));
             } else {
@@ -650,6 +826,7 @@
     }
 
     step(game) {
+      if (this.stepStunned(game)) return;
       this.commonPreStep(game);
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
 
@@ -677,7 +854,7 @@
             if (dist < 52) {
               // Step back from melee heroes
               const retreatDx = wantLeft ? 2 : -2;
-              if (Col.walkWithSlopes(game, this, retreatDx)) {
+          if (this.walkSafe(game, retreatDx)) {
                 this.setSprite(wantLeft ? this.spr('RunR') : this.spr('RunL'));
               } else if (this.cooldown <= 0) {
                 this.fired = false;
@@ -693,7 +870,7 @@
             const wantLeft = near.x < this.x ? 1 : 0;
             this.left = wantLeft;
             const chaseDx = wantLeft ? -1.8 : 1.8;
-            if (Col.walkWithSlopes(game, this, chaseDx)) {
+          if (this.walkChase(game, chaseDx)) {
               this.setSprite(wantLeft ? this.spr('RunL') : this.spr('RunR'));
             } else {
               this.setSprite(wantLeft ? this.spr('L') : this.spr('R'));
@@ -740,6 +917,114 @@
     }
   }
 
+  // A support caster with a visible wind-up. Knockback cancels the cast.
+  class EnemyHealer extends EnemyBase {
+    constructor(x, y) {
+      super(x, y, { prefix: 'sEPyro', displayName: 'Field Healer', hp: 3, xpReward: 2 });
+      this.castTicks = 0;
+      this.healTarget = null;
+      this.cooldown = 30;
+      this.homeX = x;
+      this.patrolDir = 1;
+      this.patrolPause = 0;
+      this.followAlly = null;
+      this.followCooldown = 0;
+    }
+
+    step(game) {
+      if (this.stepStunned(game)) return;
+      this.commonPreStep(game);
+      if (this.hp > 0 && !this.prison && !this.crush) {
+        if (this.vspeed < -1 && Math.abs(this.hspeed) >= 1) {
+          if (this.castTicks > 0) {
+            this.castTicks = 0;
+            this.healTarget = null;
+            this.cooldown = 60;
+            game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 8, 'Interrupted!', '#ff9955', 30));
+          }
+        } else if (this.castTicks > 0) {
+          const t = this.healTarget;
+          if (!t || t.dead || t.hp <= 0 || Math.hypot(t.x - this.x, t.y - this.y) > 150 ||
+              Col.collisionLineSolid(game, this.x + 16, this.y + 12, t.x + 16, t.y + 12)) {
+            this.castTicks = 0;
+            this.healTarget = null;
+            this.cooldown = 45;
+          } else if (--this.castTicks === 0) {
+            const amount = Math.min(2, t.maxHp - t.hp);
+            t.hp += amount;
+            if (amount > 0) game.effects.push(new Ent.FloatingText(t.x + 16, t.y - 8, '+' + amount, '#77ffb0', 32));
+            this.healTarget = null;
+            this.cooldown = 90;
+            this.setSprite(this.left ? this.spr('L') : this.spr('R'));
+          }
+        } else if (this.cooldown <= 0) {
+          const allies = game.enemies.filter(e => e !== this && !e.dead && e.hp > 0 && e.hp < e.maxHp &&
+            Math.hypot(e.x - this.x, e.y - this.y) <= 140 &&
+            !Col.collisionLineSolid(game, this.x + 16, this.y + 12, e.x + 16, e.y + 12));
+          allies.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
+          if (allies.length) {
+            this.healTarget = allies[0];
+            this.left = this.healTarget.x < this.x ? 1 : 0;
+            this.castTicks = 45;
+            this.setSprite(this.left ? this.spr('AttkL') : this.spr('AttkR'), true);
+          }
+        }
+        if (!this.castTicks && this.vspeed >= -1 && !Col.placeFree(game, this, this.x, this.y + 1)) {
+          if (this.followAlly && (this.followAlly.dead || this.followAlly.hp >= this.followAlly.maxHp ||
+              Math.abs(this.followAlly.x - this.x) < 40)) this.followAlly = null;
+          if (this.followCooldown > 0) this.followCooldown--;
+          if (!this.followAlly && !this.followCooldown) {
+            this.followAlly = game.enemies.find(e => e !== this && !e.dead && e.hp > 0 &&
+              e.hp < e.maxHp && Math.abs(e.x - this.x) > 70 && Math.abs(e.y - this.y) < 40) || null;
+          }
+          if (this.patrolPause > 0) {
+            this.patrolPause--;
+            this.setSprite(this.left ? this.spr('L') : this.spr('R'));
+          } else {
+            const dir = this.followAlly ? Math.sign(this.followAlly.x - this.x) : this.patrolDir;
+            const atEnd = !this.followAlly && Math.abs(this.x - this.homeX) >= 48 &&
+              Math.sign(this.x - this.homeX) === dir;
+            if (atEnd || !this.walkSafe(game, dir * 1.3)) {
+              this.patrolDir = atEnd ? Math.sign(this.homeX - this.x) : -dir;
+              if (this.followAlly) this.followCooldown = 90;
+              this.followAlly = null;
+              this.patrolPause = 25;
+              this.setSprite(this.left ? this.spr('L') : this.spr('R'));
+            } else {
+              this.left = dir < 0 ? 1 : 0;
+              this.setSprite(this.left ? this.spr('RunL') : this.spr('RunR'));
+            }
+          }
+        }
+      } else {
+        this.castTicks = 0;
+        this.healTarget = null;
+      }
+      this.commonPostStep(game);
+    }
+
+    draw(ctx, game) {
+      ctx.save();
+      ctx.filter = 'hue-rotate(85deg)';
+      super.draw(ctx, game);
+      ctx.restore();
+      if (this.hp <= 0) return;
+      ctx.save();
+      ctx.fillStyle = '#8dffb0';
+      ctx.fillRect(this.x + 13, this.y - 8, 6, 2);
+      ctx.fillRect(this.x + 15, this.y - 10, 2, 6);
+      if (this.castTicks > 0 && this.healTarget) {
+        ctx.strokeStyle = '#8dffb0';
+        ctx.globalAlpha = 0.5 + 0.3 * Math.sin(this.castTicks * 0.4);
+        ctx.beginPath();
+        ctx.moveTo(this.x + 16, this.y + 12);
+        ctx.lineTo(this.healTarget.x + 16, this.healTarget.y + 12);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
   // ==================== 4. IRON SHIELD GUARD ====================
   class EnemyGuard extends EnemyBase {
     constructor(x, y) {
@@ -770,6 +1055,7 @@
     }
 
     step(game) {
+      if (this.stepStunned(game)) return;
       this.commonPreStep(game);
       if (this.guardOpenTimer > 0) this.guardOpenTimer -= 1;
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
@@ -803,7 +1089,7 @@
               this.setSprite(wantLeft ? this.spr('AttkL') : this.spr('AttkR'), true);
             } else if (dist >= 8 && !directlyAboveOrBelow) {
               const stepDx = wantLeft ? -1.1 : 1.1;
-              if (Col.walkWithSlopes(game, this, stepDx)) {
+              if (this.walkChase(game, stepDx)) {
                 this.setSprite(wantLeft ? this.spr('BlockRunL') : this.spr('BlockRunR'));
               } else {
                 this.setSprite(wantLeft ? this.spr('BlockL') : this.spr('BlockR'));
@@ -858,6 +1144,7 @@
     }
 
     step(game) {
+      if (this.stepStunned(game)) return;
       this.commonPreStep(game);
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
 
@@ -883,7 +1170,7 @@
             this.left = wantLeft;
             if (dist < 45) {
               const retreatDx = wantLeft ? 2.2 : -2.2;
-              if (Col.walkWithSlopes(game, this, retreatDx)) {
+          if (this.walkSafe(game, retreatDx)) {
                 this.setSprite(wantLeft ? this.spr('RunR') : this.spr('RunL'));
               } else if (this.cooldown <= 0) {
                 this.fired = false;
@@ -899,7 +1186,7 @@
             const wantLeft = near.x < this.x ? 1 : 0;
             this.left = wantLeft;
             const chaseDx = wantLeft ? -2.0 : 2.0;
-            if (Col.walkWithSlopes(game, this, chaseDx)) {
+          if (this.walkChase(game, chaseDx)) {
               this.setSprite(wantLeft ? this.spr('RunL') : this.spr('RunR'));
             } else {
               this.setSprite(wantLeft ? this.spr('L') : this.spr('R'));
@@ -958,9 +1245,9 @@
     onHitByArrow(game, arrow) {
       if (this.hp <= 0) return;
       this.triggerAggro(game, game.getHero('archer'));
-      const rallyBonus = game.rallyTimer > 0 ? 1 : 0;
+      const rallyBonus = (arrow.owner?.rallyTicks || 0) > 0 ? 1 : 0;
       const isHead = arrow.y < this.y + 32 * 0.35;
-      const dmg = (isHead ? 3 : 1) + rallyBonus;
+      const dmg = (isHead ? 3 : 1) + rallyBonus + (arrow.bonusDmg || 0);
       this.hp -= dmg;
       if (isHead) {
         game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 4, `CRIT! -${dmg}`, '#ffd24c', 36));
@@ -972,6 +1259,7 @@
     }
 
     step(game) {
+      if (this.stepStunned(game)) return;
       if (this.hp > 0 && this.hp <= 12 && !this.phase2) {
         this.phase2 = true;
         this.enraged = true;
@@ -1019,6 +1307,7 @@
     EnemyBerserker,
     EnemyArcher,
     EnemyShadowArcher,
+    EnemyHealer,
     EnemyGuard,
     EnemyPyromancer,
     EnemyOverlord

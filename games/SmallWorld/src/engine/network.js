@@ -241,7 +241,19 @@
         if (typeof msg.seq === 'number' && msg.seq <= entry.lastSeq) return;
         entry.lastSeq = msg.seq;
         const inp = player.input;
+        inp.corpseHold = !!msg.corpseHold;
+        inp.sceneryAction = !!msg.sceneryAction;
+        inp.corpseDrop = !!msg.corpseDrop;
         inp.hasMouse = true;
+        inp.primarySource = msg.primarySource === 'mouse' ? 'mouse' : 'keyboard';
+        if (msg.worldAction && player.claimedSlotIndex !== null) {
+          const hero = this.game.heroes.find(h => h.slotIndex === player.claimedSlotIndex);
+          this.game.worldFeatures?.tollAction(this.game, hero, msg.worldAction);
+        }
+        if (msg.barrelAction && player.claimedSlotIndex !== null) {
+          const hero = this.game.heroes.find(h => h.slotIndex === player.claimedSlotIndex);
+          this.game.worldFeatures?.interactBarrel(this.game, hero, msg.barrelAction === 'drop');
+        }
         inp.setVirtual('ArrowUp', !!(msg.up || msg.jump));
         inp.setVirtual('ArrowDown', !!msg.down);
         inp.setVirtual('ArrowLeft', !!msg.left);
@@ -257,7 +269,7 @@
           inp.mouseWorld = { x: msg.mouseWorld.x, y: msg.mouseWorld.y };
         }
         // Face guest's claimed hero toward mouse click X on the host so attacks always match click direction
-        if ((msg.mouseZDown || msg.mouseXDown || msg.pressedZ || msg.pressedX) && inp.mouseWorld && player.claimedSlotIndex !== null) {
+        if ((msg.mouseZDown && inp.primarySource === 'mouse' || msg.mouseXDown) && inp.mouseWorld && player.claimedSlotIndex !== null) {
           const hero = this.game.heroes.find((h) => h.slotIndex === player.claimedSlotIndex && !h.dead);
           if (hero) {
             const cx = hero.x + (hero.key === 'ogre' ? 32 : 16);
@@ -602,10 +614,18 @@
           pressedX: inputState.isPressed('KeyX'),
           mouseZDown: !!inputState.mouseZDown,
           mouseXDown: !!inputState.mouseXDown,
+          primarySource: inputState.primarySource,
+          worldAction: inputState.worldAction || null,
+          barrelAction: inputState.barrelAction || null,
+          corpseHold: !!inputState.corpseHold,
+          sceneryAction: !!inputState.sceneryAction,
+          corpseDrop: !!inputState.corpseDrop,
           mouseWorld: inputState.mouseWorld
             ? { x: Math.round(inputState.mouseWorld.x), y: Math.round(inputState.mouseWorld.y) }
             : null
         });
+        inputState.worldAction = null;
+        inputState.barrelAction = null;
       } catch (_) {}
     }
 
@@ -646,6 +666,9 @@
         rallyTimer: g.rallyTimer || 0,
         arrowType: g.arrowType || 0,
         wizardBlue: g.wizardBlue || 0,
+        gold: g.gold || 0,
+        equipment: { ...g.equipment },
+        world: g.worldFeatures?.syncState(),
         archerTarget: g.archerTarget ? {
           x: Math.round(g.archerTarget.x),
           y: Math.round(g.archerTarget.y),
@@ -671,6 +694,7 @@
           dead: !!h.dead,
           ownerId: h.ownerId || null,
           aim: h.aim || 0,
+          rallyTicks: h.rallyTicks || 0,
           keg: h.keg !== undefined ? h.keg : 1,
           touchkeg: h.touchkeg || 0
         })),
@@ -685,6 +709,7 @@
           dead: !!e.dead,
           left: e.left || 0,
           poison: e.poison || 0,
+          stunTicks: e.stunTicks || 0,
           showhp: !!e.showhp
         })),
         projectiles: g.projectiles
@@ -711,6 +736,8 @@
             x: Math.round(it.x * 10) / 10,
             y: Math.round(it.y * 10) / 10,
             sprite: it.sprite,
+            kind: it.kind,
+            legendary: it instanceof window.SWEntities.LegendaryItem,
             img: Math.round((it.imageIndex || 0) * 10) / 10
           })),
         floatingTexts: g.effects
@@ -754,6 +781,9 @@
       g.canOfOil = g.arrowType === 1;
       g.poisonDip = g.arrowType === 2;
       g.wizardBlue = snap.wizardBlue || 0;
+      g.gold = snap.gold || 0;
+      if (snap.equipment) Object.assign(g.equipment, snap.equipment);
+      if (snap.world) g.worldFeatures?.applyState(g, snap.world);
       if (snap.stats) {
         Object.assign(g.stats, snap.stats);
       }
@@ -816,6 +846,7 @@
           h.dead = !!sh.dead;
           h.ownerId = sh.ownerId;
           h.aim = sh.aim || 0;
+          h.rallyTicks = sh.rallyTicks || 0;
           if (sh.keg !== undefined) h.keg = sh.keg;
           h.touchkeg = sh.touchkeg || 0;
         }
@@ -841,6 +872,7 @@
           e.dead = !!se.dead;
           e.left = se.left;
           e.poison = se.poison;
+          e.stunTicks = se.stunTicks || 0;
           e.showhp = !!se.showhp;
         }
       }

@@ -1040,6 +1040,7 @@
       inp.setVirtual('ArrowDown', !!raw.down);
 
       // Primary (Z): optional Hold-to-Toggle mode (helpful for Archer bow charge on laptop keyboards)
+      inp.primarySource = raw.primary ? 'keyboard' : (inp.mouseZDown ? 'mouse' : 'keyboard');
       if (prof.togglePrimaryHold) {
         const wasPrim = !!inp.prevRaw._rawPrimEdge;
         if (raw.primary && !wasPrim) {

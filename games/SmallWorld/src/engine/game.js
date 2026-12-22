@@ -39,6 +39,9 @@
       this.down = new Set();
       this.pressed = new Set();
       this.anyKeyPressed = false;
+      this.primarySource = 'keyboard';
+      this.mousePrimary = false;
+      this.physicalPrimary = new Set();
       this.aliases = {
         KeyW: 'ArrowUp',
         KeyA: 'ArrowLeft',
@@ -53,6 +56,10 @@
       const code = e.code;
       // Ignore browser shortcuts like Ctrl+R, F5, F12
       if (e.ctrlKey && !e.shiftKey && code !== 'KeyK') return;
+      if (code === 'KeyZ' || code === 'KeyJ') {
+        this.physicalPrimary.add(code);
+        if (!e.repeat) this.primarySource = 'keyboard';
+      }
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(code)) {
         e.preventDefault();
       }
@@ -60,23 +67,36 @@
         this.pressed.add(code);
         const aliased = this.aliases[code];
         // Avoid aliasing KeyK to KeyX when Ctrl+Shift+K cheat kill is held
-        if (aliased && !(code === 'KeyK' && e.ctrlKey && e.shiftKey)) {
+        if (aliased && !(code === 'KeyK' && e.shiftKey)) {
           this.pressed.add(aliased);
         }
         this.anyKeyPressed = true;
       }
       this.down.add(code);
       const aliased = this.aliases[code];
-      if (aliased && !(code === 'KeyK' && e.ctrlKey && e.shiftKey)) {
+      if (aliased && !(code === 'KeyK' && e.shiftKey)) {
         this.down.add(aliased);
       }
     }
 
     onKeyUp(e) {
       const code = e.code;
+      this.physicalPrimary.delete(code);
       this.down.delete(code);
       const aliased = this.aliases[code];
       if (aliased) this.down.delete(aliased);
+      if (this.mousePrimary || this.physicalPrimary.size) this.down.add('KeyZ');
+      if (this.mousePrimary && !this.physicalPrimary.size) this.primarySource = 'mouse';
+    }
+
+    setMousePrimary(active) {
+      this.mousePrimary = active;
+      if (active) {
+        this.primarySource = 'mouse';
+        this.pressed.add('KeyZ');
+        this.down.add('KeyZ');
+      } else if (!this.physicalPrimary.size) this.down.delete('KeyZ');
+      else this.primarySource = 'keyboard';
     }
 
     isDown(code) { return this.down.has(code); }
@@ -86,6 +106,9 @@
       this.anyKeyPressed = false;
     }
     clearAll() {
+      this.physicalPrimary.clear();
+      this.mousePrimary = false;
+      this.primarySource = 'keyboard';
       this.down.clear();
       this.pressed.clear();
       this.anyKeyPressed = false;
@@ -185,6 +208,7 @@
       this.kegs = [];
       this.items = [];
       this.effects = [];
+      this.worldFeatures = null;
       this.solidGrid = null;
       this.rallyTimer = 0;
       this.zUseTimer = 0;
@@ -202,6 +226,7 @@
         if (this.paused || this.currentRoomName === 'MMRoom' || (this.mp && this.mp.setupOpen)) return;
         const pos = this.clientToCanvas(e.clientX, e.clientY);
         this.hoverPos = pos;
+        if (e.button === 0 && this.worldFeatures?.handlePointer(this, pos.x + this.viewX, pos.y + this.viewY)) return;
 
         const isMP = this.mp && this.mp.isMultiplayer();
         if (!isMP && this.selected === -1 && this.cameraObj) {
@@ -245,7 +270,7 @@
         const selHero = (targetSlot !== null && targetSlot >= 0)
           ? this.heroes.find((h) => h.slotIndex === targetSlot && !h.dead)
           : null;
-        if (selHero) {
+        if (selHero && (e.button === 0 || e.button === 2)) {
           const wx = pos.x + this.viewX;
           const cx = selHero.x + (selHero.key === 'ogre' ? 32 : 16);
           const wantLeft = wx < cx ? 1 : 0;
@@ -261,6 +286,7 @@
 
         if (isMP) {
           mousePlayer.input.hoverPos = pos;
+          mousePlayer.input.mouseWorld = { x: pos.x + this.viewX, y: pos.y + this.viewY };
           if (e.button === 0) {
             mousePlayer.input.mouseZDown = true;
             mousePlayer.input.mouseWorld = { x: pos.x + this.viewX, y: pos.y + this.viewY };
@@ -275,8 +301,7 @@
           if (e.button === 0) {
             this.mouseZDown = true;
             this.lastMouseWorld = { x: pos.x + this.viewX, y: pos.y + this.viewY };
-            this.input.pressed.add('KeyZ');
-            this.input.down.add('KeyZ');
+            this.input.setMousePrimary(true);
           } else if (e.button === 2) {
             this.mouseXDown = true;
             this.input.pressed.add('KeyX');
@@ -287,6 +312,7 @@
       this.canvas.addEventListener('pointermove', (e) => {
         const pos = this.clientToCanvas(e.clientX, e.clientY);
         this.hoverPos = pos;
+        if (this.mouseZDown) this.lastMouseWorld = { x: pos.x + this.viewX, y: pos.y + this.viewY };
         if (this.mp && this.mp.isMultiplayer()) {
           const mp = this.mp.getMousePlayer();
           if (mp) {
@@ -325,12 +351,12 @@
         }
         if (e && e.button === 0 && this.mouseZDown) {
           this.mouseZDown = false;
-          this.input.down.delete('KeyZ');
+          this.input.setMousePrimary(false);
         } else if (e && e.button === 2 && this.mouseXDown) {
           this.mouseXDown = false;
           this.input.down.delete('KeyX');
         } else if (!e) {
-          if (this.mouseZDown) { this.mouseZDown = false; this.input.down.delete('KeyZ'); }
+          if (this.mouseZDown) { this.mouseZDown = false; this.input.setMousePrimary(false); }
           if (this.mouseXDown) { this.mouseXDown = false; this.input.down.delete('KeyX'); }
         }
       };
@@ -446,6 +472,8 @@
       this.gameWonBannerShown = false;
       this.cheatAbilities = false;
       this.wizardBlue = 0;
+      this.gold = 0;
+      this.equipment = { oil: false, torch: false, fireArrows: false, poisonArrows: false, steelArrows: false, steelSword: false, blueRobes: false };
       this.canOfOil = false;
       this.poisonDip = false;
       this.arrowType = 0; // 0 = Normal, 1 = Fire, 2 = Poison
@@ -610,6 +638,7 @@
       this.kegs = [];
       this.items = [];
       this.effects = [];
+      this.worldFeatures = null;
       this.solidGrid = null;
       this.rallyTimer = 0;
       this.zUseTimer = 0;
@@ -683,6 +712,8 @@
       this.buildTileLayers(rData);
 
       // Instantiate room objects
+      const footmanTotal = rData.insts.filter(ins => ins.obj === 'oESwordsman').length;
+      let footmanCount = 0;
       for (const ins of rData.insts) {
         const obj = ins.obj;
         if (obj === 'oGround') {
@@ -704,7 +735,11 @@
         } else if (obj === 'oLadder') {
           this.ladders.push({ x: ins.x, y: ins.y, mask: 'sLadderMask', maskIsRect: true, destroyed: false });
         } else if (obj === 'oESwordsman') {
-          this.enemies.push(new Enemies.EnemySwordsman(ins.x, ins.y));
+          footmanCount++;
+          const lateGame = LEVEL_ORDER.indexOf(roomName) >= 4;
+          this.enemies.push((lateGame && footmanCount === Math.min(5, footmanTotal))
+            ? new Enemies.EnemyHealer(ins.x, ins.y)
+            : new Enemies.EnemySwordsman(ins.x, ins.y));
         } else if (obj === 'oEBerserker') {
           this.enemies.push(new Enemies.EnemyBerserker(ins.x, ins.y));
         } else if (obj === 'oEArcher') {
@@ -722,6 +757,9 @@
         }
       }
 
+      if (window.SWWorldFeatures) {
+        this.worldFeatures = new window.SWWorldFeatures(this);
+      }
       Col.buildSpatialGrid(this);
 
       this.spawnUnlockedHeroes();
@@ -749,6 +787,8 @@
     buildTileLayers(rData) {
       const byDepth = new Map();
       for (const t of rData.tiles) {
+        // These decorations are rendered as movable objects by WorldFeatures.
+        if (window.SWPropTileKind?.(t)) continue;
         if (!byDepth.has(t.depth)) byDepth.set(t.depth, []);
         byDepth.get(t.depth).push(t);
       }
@@ -929,6 +969,13 @@
       if (this.net && this.net.isGuest()) {
         const me = this.mp.getPlayer(this.net.myPlayerId);
         if (me) {
+          me.input.corpseHold = this.input.isDown('KeyV');
+          me.input.sceneryAction = this.input.isDown('KeyV');
+          me.input.corpseDrop = this.input.isDown('ShiftLeft') || this.input.isDown('ShiftRight');
+          if (this.input.isPressed('KeyV')) me.input.worldAction = 'talk';
+          else if (this.input.isPressed('KeyU')) me.input.worldAction = 'kill';
+          else if (this.input.isPressed('KeyI')) me.input.worldAction = 'pay';
+          else if (this.input.isPressed('KeyO')) me.input.worldAction = 'leave';
           if (me.claimedSlotIndex === null) {
             // Spectator camera cycling: Left/Right (or A/D) cycles which player the camera follows
             if (me.input.isPressed('ArrowRight')) this.cycleSpectateTarget(1);
@@ -1021,8 +1068,17 @@
         this.notifyUI();
       }
 
-      // Shift+Ctrl+K = Clear room enemies shortcut (from GM8 debug shortcut)
-      if ((inp.isDown('ShiftLeft') || inp.isDown('ShiftRight')) && (inp.isDown('ControlLeft') || inp.isDown('ControlRight')) && inp.isPressed('KeyK')) {
+      const shiftHeld = inp.isDown('ShiftLeft') || inp.isDown('ShiftRight');
+      // Shift+B drops the Blue Robes beside the selected hero, even if already owned.
+      if (shiftHeld && inp.isPressed('KeyB')) {
+        const hero = this.heroes.find(h => h.slotIndex === this.selected && !h.dead) || this.heroes.find(h => !h.dead);
+        if (hero && window.SWWorldPickup) {
+          this.items.push(new window.SWWorldPickup(hero.x + 24, hero.y - 8, 'blueRobes'));
+          this.effects.push(new Ent.FloatingText(hero.x + 16, hero.y - 18, 'Blue Robes dropped', '#67aaff', 40));
+        }
+      }
+      // Shift+K clears the current map. Ctrl+Shift+K remains supported.
+      if (shiftHeld && inp.isPressed('KeyK')) {
         for (const e of this.enemies) {
           if (!e.dead) { e.hp = 0; e.triggerDeath(this); }
         }
@@ -1052,6 +1108,8 @@
       }
 
       if (this.rallyTimer > 0) this.rallyTimer -= 1;
+      for (const h of this.heroes) if (h.rallyTicks > 0) h.rallyTicks -= 1;
+      if (this.worldFeatures) this.worldFeatures.step(this);
 
       // Update Kegs, WoodBoxes, Projectiles, Items, Effects
       for (const wb of this.woodBoxes) wb.step(this);
@@ -1124,7 +1182,7 @@
     advanceLevel() {
       // Auto-collect any uncollected orbs in cleared rooms so player doesn't miss unlocks
       for (const it of this.items) {
-        if (it instanceof Ent.Orb && !it.destroyed) {
+        if (it instanceof Ent.Orb && it.kind === undefined && !it.destroyed) {
           it.collect(this);
         }
       }
@@ -1530,11 +1588,7 @@
 
       // Collectibles (Orbs), Enemies, Heroes, Kegs, Projectiles
       const isGuest = !!(this.net && this.net.isGuest());
-      if (isGuest) {
-        for (const it of this.netItems) this.drawSprite(it.sprite, Math.floor(it.img || 0), it.x, it.y);
-      } else {
-        for (const it of this.items) drawAtInterp(it);
-      }
+      if (this.worldFeatures) this.worldFeatures.draw(ctx, this);
 
       // Enemies
       for (const e of this.enemies) drawAtInterp(e);
@@ -1555,6 +1609,16 @@
         }
         const selHero = this.heroes.find((h) => h.slotIndex === activeSlot);
         if (selHero) drawAtInterp(selHero);
+      }
+
+      // Pickups render above corpses and other world characters.
+      if (isGuest) {
+        for (const it of this.netItems) {
+          if (it.kind && window.SWWorldPickup) window.SWWorldPickup.prototype.draw.call(it, ctx, this);
+          else this.drawSprite(it.sprite, Math.floor(it.img || 0), it.x, it.y);
+        }
+      } else {
+        for (const it of this.items) drawAtInterp(it);
       }
 
       // Archer aiming target & arms
@@ -1807,6 +1871,8 @@
       // Cheats / Rally status badges (top-left)
       let topLeftY = 8;
       ctx.save();
+      this.drawShadowText(`Gold ${this.gold || 0}`, 35, topLeftY + 8, '#ffe066', 'center', 'bold 8px system-ui, sans-serif');
+      topLeftY += 17;
       if (this.cheatAbilities) {
         ctx.fillStyle = 'rgba(255, 180, 0, 0.25)';
         ctx.beginPath();
@@ -2099,7 +2165,7 @@
           frame = info.key === 'archer' ? 2 : 1;
         } else if (info.key === 'archer' && hero.hurt === 1 && hero.alarm0 > 20) {
           frame = 1;
-        } else if (info.key === 'wizard' && this.wizardBlue === 1) {
+        } else if (info.key === 'wizard' && (this.wizardBlue || this.equipment?.blueRobes)) {
           frame = 1;
         }
         const isHurtFlash = !hero.dead && (
@@ -2210,15 +2276,16 @@
         if (info.key === 'swordsman') {
           this.drawSprite('sMSMButtons', 0, px, py, drawOpts);
         } else if (info.key === 'archer') {
-          this.drawSprite('sMArchButtons', this.arrowType || 0, px, py, drawOpts);
+          this.drawSprite('sMArchButtons', this.arrowType === 3 ? 0 : (this.arrowType || 0), px, py, drawOpts);
           const arrowSpr = this.canOfOil ? 'sMFireArrow' : (this.poisonDip ? 'sMPArrow' : 'sMArrow');
           this.drawSprite(arrowSpr, 0, px + 48 * sc, py + 17 * sc, drawOpts);
+          if (this.arrowType === 3) this.drawShadowText('Steel', px + 48 * sc, py + 30 * sc, '#d5e8ff', 'center', 'bold 6px monospace');
         } else if (info.key === 'defender') {
           this.drawSprite('sMDefenderPortrait', 0, px, py, drawOpts);
         } else if (info.key === 'ogre') {
           this.drawSprite('sMOgreButtons', 0, px, py, drawOpts);
         } else if (info.key === 'wizard') {
-          this.drawSprite('sMWizButtons', this.wizardBlue ? 1 : 0, px, py, drawOpts);
+          this.drawSprite('sMWizButtons', (this.wizardBlue || this.equipment?.blueRobes) ? 1 : 0, px, py, drawOpts);
         } else if (info.key === 'priest') {
           this.drawSprite('sMPriestPortrait', 0, px, py, drawOpts);
           if (s.priestEnergy >= s.priestEnergyMax) {
@@ -2428,16 +2495,20 @@
         }
       }
       if (!target) {
-        for (const item of this.items) {
-          if (item.destroyed || !(item instanceof Ent.Orb)) continue;
-          const box = Col.getEntityAABB(item);
+        const hoverItems = this.net?.isGuest() ? this.netItems : this.items;
+        for (const item of hoverItems) {
+          if (item.destroyed || (!item.kind && !(item instanceof Ent.Orb) && !this.net?.isGuest())) continue;
+          const box = item.kind || this.net?.isGuest()
+            ? { left: item.x + 8, right: item.x + 24, top: item.y + 8, bottom: item.y + 24 }
+            : Col.getEntityAABB(item);
           if (wx >= box.left - 6 && wx <= box.right + 6 && wy >= box.top - 6 && wy <= box.bottom + 6) {
-            const isLegend = item instanceof Ent.LegendaryItem;
+            const isLegend = item.legendary || item instanceof Ent.LegendaryItem;
+            const info = window.SWItemInfo?.[item.kind];
             target = {
               kind: 'item',
-              label: isLegend ? 'Legendary Relic' : 'Hero Orb',
-              desc: isLegend ? 'Activates Cheats!' : 'Unlocks Next Hero',
-              color: isLegend ? '#ffe066' : '#7ef9ff',
+              label: info?.label || (isLegend ? 'Legendary Relic' : 'Hero Orb'),
+              desc: info?.desc || (isLegend ? 'Activates Cheats!' : 'Unlocks Next Hero'),
+              color: info?.color || (isLegend ? '#ffe066' : '#7ef9ff'),
               screenX: (box.left + box.right) / 2 - this.viewX,
               screenY: box.top - this.viewY
             };
@@ -2648,6 +2719,8 @@
           wingame: this.wingame,
           cheatAbilities: this.cheatAbilities,
           wizardBlue: this.wizardBlue,
+          gold: this.gold,
+          equipment: this.equipment,
           shakeOption: this.shakeOption,
           musicEnabled: window.SWAudio.musicEnabled,
           sfxEnabled: window.SWAudio.sfxEnabled,
@@ -2663,6 +2736,10 @@
         const raw = localStorage.getItem('sw_save_v1');
         if (!raw) return null;
         const d = JSON.parse(raw);
+        if (Number.isFinite(d.gold)) this.gold = Math.max(0, Math.floor(d.gold));
+        if (d.equipment && this.equipment) {
+          for (const key of Object.keys(this.equipment)) this.equipment[key] = d.equipment[key] === true;
+        }
         if (typeof d.shakeOption === 'boolean') this.shakeOption = d.shakeOption;
         if (typeof d.characters === 'number') this.savedCharacters = Math.max(1, Math.min(6, d.characters));
         if (typeof d.musicEnabled === 'boolean') window.SWAudio.setMusicEnabled(d.musicEnabled);

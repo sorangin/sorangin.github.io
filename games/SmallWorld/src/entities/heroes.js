@@ -23,18 +23,18 @@
     step(game, input = game.input) {
       this.imageIndex = (this.imageIndex + this.imageSpeed) % getSpriteFrames(this.sprite);
       const hasWorldAim = input.hasMouse !== undefined
-        ? (input.hasMouse && input.mouseZDown && (input.mouseWorld || input.hoverPos))
-        : (game.mouseZDown && game.hoverPos);
+        ? input.hasMouse && input.mouseZDown && input.primarySource !== 'keyboard' && input.mouseWorld
+        : game.mouseZDown && input.primarySource === 'mouse' && game.lastMouseWorld;
       if (hasWorldAim) {
         let wx, wy;
         if (input.hasMouse !== undefined && input.mouseWorld) {
           wx = input.mouseWorld.x;
           wy = input.mouseWorld.y;
         } else {
-          const hp = input.hasMouse !== undefined ? input.hoverPos : game.hoverPos;
-          wx = hp.x + game.viewX;
-          wy = hp.y + game.viewY;
+          wx = game.lastMouseWorld.x;
+          wy = game.lastMouseWorld.y;
         }
+        this.worldTarget = { x: wx, y: wy };
         const dx = wx - (this.archer.x + 16);
         const dy = wy - (this.archer.y + 16);
         game.shotdir = (-Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
@@ -47,22 +47,13 @@
           const fl = this.archer.sprite.slice(0, -1) + 'R';
           if (window.SW_ASSETS?.sprites?.[fl]) this.archer.setSprite(fl);
         }
-      } else if (game.shotdirL === 0) {
-        if (input.isDown('ArrowUp') && (game.shotdir < 70 || game.shotdir >= 290)) {
-          game.shotdir = (game.shotdir + 5 + 360) % 360;
-        }
-        if (input.isDown('ArrowDown')) {
-          if (game.shotdir > 290 || game.shotdir < 75) {
-            game.shotdir = (game.shotdir - 5 + 360) % 360;
-          }
-        }
       } else {
-        if (input.isDown('ArrowUp') && game.shotdir > 110) {
-          game.shotdir = (game.shotdir - 5 + 360) % 360;
-        }
-        if (input.isDown('ArrowDown') && game.shotdir < 250) {
-          game.shotdir = (game.shotdir + 5 + 360) % 360;
-        }
+        this.worldTarget = null;
+        // Keep elevation while turning, and adjust it with the aim keys.
+        this.elevation = Math.max(-70, Math.min(70, (this.elevation || 0) +
+          (input.isDown('ArrowUp') ? 4 : 0) - (input.isDown('ArrowDown') ? 4 : 0)));
+        game.shotdirL = this.archer.left ? 1 : 0;
+        game.shotdir = ((this.archer.left ? 180 - this.elevation : this.elevation) + 360) % 360;
       }
 
       if (this.archer.left === 0 && game.shotdirL === 1) {
@@ -139,6 +130,7 @@
       this.left = 0;
       this.climb = 0;
       this.dropThrough = 0;
+      this.rallyTicks = 0;
       this.ownerId = null; // Player slot id owning this hero, or null when unclaimed
       this.destroyed = false;
     }
@@ -166,6 +158,7 @@
 
     takeDamage(game, dmg, sourceX, knockback = false) {
       if (this.dead || this.hurt > 0) return;
+      if (this.key === 'wizard' && game.equipment?.blueRobes) dmg = Math.max(0, dmg - 1);
       game.stats[this.hpKey] = Math.max(0, game.stats[this.hpKey] - dmg);
       this.hurt = 1;
       this.alarm0 = 30;
@@ -350,7 +343,7 @@
           ctx.restore();
         }
       }
-      if (game.rallyTimer > 0 && !this.dead) {
+      if (this.rallyTicks > 0 && !this.dead) {
         ctx.save();
         ctx.strokeStyle = 'rgba(255, 215, 0, 0.55)';
         ctx.lineWidth = 1.5;
@@ -837,10 +830,11 @@
       if (selected) {
         // Cycle Arrow Type: Normal -> Fire -> Poison
         if (input.isPressed('KeyX')) {
-          game.arrowType = (game.arrowType + 1) % 3;
+          const available = [0, ...(game.equipment?.fireArrows ? [1] : []), ...(game.equipment?.poisonArrows ? [2] : []), ...(game.equipment?.steelArrows ? [3] : [])];
+          game.arrowType = available[(available.indexOf(game.arrowType) + 1) % available.length];
           game.canOfOil = game.arrowType === 1;
           game.poisonDip = game.arrowType === 2;
-          const label = game.arrowType === 1 ? 'Fire Arrows ON' : (game.arrowType === 2 ? 'Poison Arrows ON' : 'Normal Arrows');
+          const label = game.arrowType === 1 ? 'Fire Arrows ON' : (game.arrowType === 2 ? 'Poison Arrows ON' : (game.arrowType === 3 ? 'Steel Arrows ON' : 'Normal Arrows'));
           const col = game.arrowType === 1 ? '#ff7722' : (game.arrowType === 2 ? '#55ee66' : '#cccccc');
           game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 6, label, col, 32));
         }
@@ -985,8 +979,8 @@
             if (this.sprite === 'sMArcherAimRunR') { this.setSprite('sMArcherAimR'); this.imageIndex = 8; }
           }
 
-          // Duck (can cancel aim/fired into duck anytime on ground)
-          if (input.isDown('ArrowDown') && grounded) {
+          // While charging, Down adjusts aim instead of cancelling the shot.
+          if (input.isDown('ArrowDown') && grounded && !input.isDown('KeyZ')) {
             if (
               this.sprite === 'sMArcherR' || this.sprite === 'sMArcherRunR' ||
               this.sprite === 'sMArcherAimR' || this.sprite === 'sMArcherAimRunR' ||
@@ -1023,7 +1017,7 @@
             if (input.isDown('ArrowLeft')) Col.walkWithSlopes(game, this, -3);
           }
 
-          if (this.target) {
+          if (this.target && input.isDown('KeyZ')) {
             this.target.step(game, input);
           }
         }
@@ -1100,12 +1094,16 @@
 
     spawnArrows(game, target, speed) {
       const bonusDmg = game.stats.mArcherCharge >= 42 ? 1 : 0;
-      const a = new Ent.Arrow(this.x + 16, this.y + 16, target.x + 16, target.y + 16, speed, game.canOfOil, game.poisonDip, bonusDmg);
+      const tx = target.worldTarget?.x ?? target.x + 16;
+      const ty = target.worldTarget?.y ?? target.y + 16;
+      const a = new Ent.Arrow(this.x + 16, this.y + 16, tx, ty, speed, game.canOfOil, game.poisonDip, bonusDmg);
+      a.owner = this;
+      if (game.arrowType === 3) a.bonusDmg += 1;
       game.projectiles.push(a);
       if (game.cheatAbilities) {
-        const aUp = new Ent.Arrow(this.x + 16, this.y + 16, target.x + 16, target.y + 16, speed, game.canOfOil, game.poisonDip, bonusDmg);
+        const aUp = new Ent.Arrow(this.x + 16, this.y + 16, tx, ty, speed, game.canOfOil, game.poisonDip, bonusDmg);
         aUp.vspeed -= 1;
-        const aDn = new Ent.Arrow(this.x + 16, this.y + 16, target.x + 16, target.y + 16, speed, game.canOfOil, game.poisonDip, bonusDmg);
+        const aDn = new Ent.Arrow(this.x + 16, this.y + 16, tx, ty, speed, game.canOfOil, game.poisonDip, bonusDmg);
         aDn.vspeed += 1;
         game.projectiles.push(aUp, aDn);
       }
@@ -1508,7 +1506,7 @@
 
     onRevive(game) {
       super.onRevive();
-      this.sprite = game.wizardBlue ? 'sMWizardR' : 'sMRWizardR';
+      this.sprite = (game.wizardBlue || game.equipment?.blueRobes) ? 'sMWizardR' : 'sMRWizardR';
     }
 
     onLand(game) {
@@ -1519,15 +1517,15 @@
       else if (this.sprite === 'sMRWizardJumpL') this.setSprite('sMRWizardL');
       else if (this.sprite === 'sMRWizardJumpAttk1R') { this.setSprite('sMRWizardAttk1R'); }
       else if (this.sprite === 'sMRWizardJumpAttk1L') { this.setSprite('sMRWizardAttk1L'); }
-      else if (this.sprite === 'sMRWizardJumpFPrisonR') { this.setSprite(game.wizardBlue ? 'sMWizardR' : 'sMRWizardR'); this.fire = 0; }
-      else if (this.sprite === 'sMRWizardJumpFPrisonL') { this.setSprite(game.wizardBlue ? 'sMWizardL' : 'sMRWizardL'); this.fire = 0; }
+      else if (this.sprite === 'sMRWizardJumpFPrisonR') { this.setSprite((game.wizardBlue || game.equipment?.blueRobes) ? 'sMWizardR' : 'sMRWizardR'); this.fire = 0; }
+      else if (this.sprite === 'sMRWizardJumpFPrisonL') { this.setSprite((game.wizardBlue || game.equipment?.blueRobes) ? 'sMWizardL' : 'sMRWizardL'); this.fire = 0; }
     }
 
     step(game) {
       this.commonParentStep(game);
       const { selected, input } = this.resolveControl(game);
       this.handleOneWayDrop(game, selected, input);
-      const blue = game.wizardBlue === 1;
+      const blue = !!(game.wizardBlue || game.equipment?.blueRobes);
       if (this.handleGenericLadder(game, selected, blue ? 'sMWizardR' : 'sMRWizardR', blue ? 'sMWizardL' : 'sMRWizardL', input)) {
         this.fire = 0;
         this.castprison = 0;
@@ -1638,9 +1636,9 @@
 
         // Fireball ('Z')
         if (input.isPressed('KeyZ')) {
-          const useMouseCast = input.hasMouse !== undefined
+          const useMouseCast = input.primarySource !== 'keyboard' && (input.hasMouse !== undefined
             ? (input.hasMouse && input.mouseZDown && input.mouseWorld)
-            : (game.mouseZDown && game.lastMouseWorld);
+            : (game.mouseZDown && game.lastMouseWorld));
           const mw = input.hasMouse !== undefined ? input.mouseWorld : game.lastMouseWorld;
           this.castTarget = useMouseCast ? { ...mw } : null;
           const tx = this.castTarget ? this.castTarget.x : null;
@@ -2000,7 +1998,7 @@
         return;
       }
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
-      const spd = 3 + (game.rallyTimer > 0 ? 1 : 0);
+        const spd = 3;
 
       if (selected) {
         if (!grounded && this.vspeed !== 0 && this.attk === 0) {
@@ -2213,7 +2211,7 @@
         return;
       }
       const grounded = !Col.placeFree(game, this, this.x, this.y + 1);
-      const spd = 3.2 + (game.rallyTimer > 0 ? 1 : 0);
+        const spd = 3.2;
 
       if (selected) {
         if (!grounded && this.vspeed !== 0 && this.attk === 0) {
@@ -2307,13 +2305,15 @@
         if (input.isPressed('KeyX') && (game.stats.leaderEnergy >= 5 || game.cheatAbilities)) {
           if (!game.cheatAbilities) game.stats.leaderEnergy -= 5;
           window.SWAudio.play('sndHeal1');
-          game.rallyTimer = 240; // 8 seconds at 30fps
+          game.rallyTimer = 240; // HUD timer
           game.shake(6, 5);
           game.effects.push(new Ent.FloatingText(this.x + 16, this.y - 12, 'RALLY CRY! (+DMG/+SPD)', '#ffd700', 55));
           // Heal living heroes +2 HP
           const s = game.stats;
           for (const h of game.heroes) {
-            if (!h.dead) {
+            if (!h.dead && Math.hypot(h.x + (h.key === 'ogre' ? 32 : 16) - (this.x + 16), h.y + (h.key === 'ogre' ? 32 : 16) - (this.y + 16)) <= 160 &&
+                !Col.collisionLineSolid(game, this.x + 16, this.y + 16, h.x + (h.key === 'ogre' ? 32 : 16), h.y + (h.key === 'ogre' ? 32 : 16))) {
+              h.rallyTicks = 240;
               s[h.hpKey] = Math.min(s[h.hpMaxKey], s[h.hpKey] + 2);
               for (let i = 0; i < 8; i++) {
                 const ang = (Math.PI * 2 * i) / 8;

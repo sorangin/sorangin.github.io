@@ -377,6 +377,7 @@
 
   function walkWithSlopes(game, ent, dx) {
     if (dx === 0) return false;
+    if (ent.rallyTicks > 0) dx += Math.sign(dx);
     const wasGrounded = !placeFree(game, ent, ent.x, ent.y + 1);
     const stepUp = Math.max(4, Math.ceil(Math.abs(dx)) + 2);
     if (wasGrounded) {
