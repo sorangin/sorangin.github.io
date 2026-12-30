@@ -145,8 +145,8 @@ function initVideoShowcase(context) {
 // tier games. To rotate a password, re-encrypt that tier's links JSON with
 // the new password and replace its constants below.
 const GATE_TIERS = {
-    3: { salt: 'tBJZYHJF6POeaVviQvYw+Q==', iv: 'xJ4P8FxgpKXaSJ51', data: 'CU8LFqecCnhQ3bHZwbjhc0JSYdQTxx7Y6ODPUuCAKizVeaSsQcEcZTFAxDQyI5haHN2d9cKVuqfA3eTnrQev3iGwnF9Hql/39hy3YIi/dGIreRMe5oSUE9e9G6Dt/HVe+Bq1xAL9zp+Zq485YmF85CbqWZQ6tnqfc3dlqTVlHIt4SCOvLY6egBavMUePss0XGLTd/JhdIvLEoHwYfx9lbpYXEsvZ5LIuRMn02advECyEjHhl0ozdlTlT6beRoa1x93ibm/wKNoHQP5NH9wwBIJFE2XkFppKpjMMazskxQVOBhniVsjZmtEcIqVF1zbkHmUYf6edLCL2QiyCJWIK7BXbaJiiE4DbN8nAlNb8c7l9KZ/a6R3DtEIK/9iSBI5cQ+/4NFEURXrRBphhlufL7+YUraSg+wNWVbwp2NkoQ7SWUNdY7ybPGAaZvLObunx1NAjojg44wWokdCfWaQceclhjs+juPyljWi6S6p6yd5Pt+pYlcJ9dkqJcWe5kOJOrl4d/Pal6WTc8cr5OwzN+dC+FfkpCNdD5pece9hj+2axms/Z/FPe/PLvT+XLeilu7lLij1vKdmeK7TG0AohDLLNwkHh6INN3m2idHDxOiEtkTy3BczcKyjmnOBZ5yksEnhutfAzmS/VwQsrOfWcw==' },
-    4: { salt: 'SgUeR7f+BN0lWWIDQBT6lA==', iv: '7uaOl1iWggRw9Q28', data: 'JHcv7L0hm/jXyDQ/cZzXx0amH4I84EAKg8/UAbum57dEtz1fZdcuanv3ZGZuD7wfUTszMs0vDSThei+A9pddgFhK2yZEOvhQGzWJzvDGgzkUWGIcnDxkItTyCkzp0mq/a7s4InS8FYOOUg4v6BIVDvF6KFjrpcquU3ETdCzOVRu4k5lbk1IV+z8dkSdM9q2NKZ0GZk0dgoiwWR964CX9JkvY9Rlw2Nb9LUX10itM48oy9kn+yVvIc/r9kly0JjRLjaphpiE3YeRt3nHRCOprfwHYafrbUd8qR7ZJUwSgoPUgZv3lhxja4Gll6vfSSAV4TDgwo00+BoFY6is1wxu9YbY/Olruorx7D8wa8ui8UGiE7p1ElWg+5ZMB2zILs5CTKhOU9jsvz1hgDM0/1AxiQLTtydbFtkfWFBg5/ZD7t8Hqkebv2mrsrqNeC3g8AjYF+eqERpSsdqQ38/VMfcOKsg4BIdEI03lpD6sljaUJ5uameDrtxKLtGLDfQbvWvyZpKlerziCEvy1jVUPf3/4CQKStKyoNt+Yx72eSoYCDg9YtJdjFJR1NKL3nLjpf+fOQfc8GcFzDTr8b3Y3NufyxHljagGMnHBC3Ka2FnYGR+udT/Bp3CMgiS0FbJ8QFUz7ryzr0WEvPpw9mgfOxaOxJYDNdCDIxkQ0kE9scwzEYxxqdqlCSOpT2Hm8D61FPY+IxpY8ZpbiHXT4+oQ3YLN26lYOQFGEiGrAUth4FoiBTj46rqueDTbRN9xNElpKXWNpCrJvil9Zpds0jEu1objv+/4/r4w64N0JEjxhTHplj7K3Su4EizQUm9qHpbRb5P0UqSGFQ7yaV1BccJyGZHc6Q4i+YFfWScHw76aHV7U7y3x3gP9JqmxkKkhrbyaCbE0qTFQrVHuyQiHvHAedCGx2Q4K0MYIvkRpDmviSFVk7gDA==' }
+    3: { salt: 'mgNULnNw4+hw6KyUg4j9ZA==', iv: 'z64F3av96SRvpK2Y', data: 'uEiUQ+63kxM5HeiyhM3HVVVCLz531IASTpctTFedsl8SYJ+azXQ+LBWsf8JrLZRpGTWTkFTPtTd1dVzxvzYm1HyO9csoDq3tl7JRNyCpMIsmpXKXXfQ+VGa5JbSewks+zr52NwJgpVakavuVP5SjsVj/pGK0XoCMMn1IelsMjH5EqQPBk150cdo6ZPZil23R6a2qrf0wkNqrRF88OPVlyawBIohVf3XUlUyjv+eK6LntiDJ5hWAmb3K11yhe2M/q9NseTYVhipn2HIxNssQFpGKBWFzE189mtpMqo8mmWnXrmNoqAmfzI8+GtF5RAxfjV/JSRtgvvvYhlIORxOwK3YvELxk5trR+Wqo22xPOvpJXQEyFCnkKpPtQQz94YCooGWDtW/jzdKL0j2YQ0bsGXMlXlZS5MfdRNPEou6zJHnhpN9VQ137Q4jmSrG8s5YqAdiysRXdeydQjJQ5jmFAaWRfnriJPQHap2yu3hRJCUMy2J4YSqLSPO1ol3IpQeOmqtXvwJFs8HZZ81yYPsLwkhG52w63lTmsFDzS/rh6hiYSk+VaD72oQltEeS/bKL9Tb' },
+    4: { salt: 'hVgd48R8uD4kTAzPsPwjlA==', iv: 'ISh+3bV73mbrOBrP', data: 'Bt4P+SGcIKGkx2stm9iMJulZ4WGcCej/XbhcDlg8vEdcrtC7EDvxlJKTrmiKbYH1dpQS3jUUn8wqhv3wJ2OK8RMHWJE7XqYI0umDbcsucJCHcFSI3AJF3hJLj1wSD05hOIVAnF6yzYhIky2sPAqwep7c99S4lbt6QLPM4hfMSGDjDB0zcxkiBLB3cYxUAYqoqV7R6EyYJ/Vo/4qqvax/q6obGRA9b98twlJXxGCO276kb04DYLH6dTryhRQgZpyubXy4WM0b2rENqPwD87oUl3HI1+rcDRXgu/xNAm8xKiwtozU9dEXWQRkgfGFrgYHnhZH41uW01iO8/6gElDzSri6ZV8GmjgrRchAIV9LNnptzsvATE6jPNIuQq1OwvlUxWaZE575sZS7CsklC14vnSuyJNU2HuZqoIap6rnxXUXjMgrKYLr8Axc/NUe9XUnYY4UxW/I7AW2mANWLQTG6yLaeaWkKPJEuqoMq9gtOJW5iU7foQOl8Ufbufewochf6Taj4aLzVpAx7NlGp26rbxd9BqXMgESo5vC+Inei9ty+DUgtRCf6EoEpCkZOJcSvM8jQ38F8qIw3SnXFPh22+1IGiAMdSSN/B5+hJFaCIJWXY1xWwm7FQpkOK2Ri15L3xO9oyQNPeNni/q365fjxOBWUCu7ViFj6OvP50A24N9P/RvwIf3tClRFci+SPm0i15glxZ2gJnKG2820gsXe3B4i/50l5aaIKZlYc1xHoaNGG7GT4hB4ukBEpVYKqFvPk2QE/ZHo6Gdgw8xkeL3g09aUcIThkGF1Il0umCrh63MY5NgsKoew56NstqNhszyce/EN/ymF18PeURzhLskft7CcyK8' }
 };
 let gatePending = null;
 
@@ -175,7 +175,7 @@ async function gateTryUnlock(password) {
 }
 
 function gateGetAccess() {
-    try { return JSON.parse(localStorage.getItem('fw_gate_access_v3') || 'null'); } catch (e) { return null; }
+    try { return JSON.parse(localStorage.getItem('fw_gate_access_v4') || 'null'); } catch (e) { return null; }
 }
 
 function initGameGate(context) {
@@ -238,10 +238,11 @@ function initGameGate(context) {
             e.preventDefault();
             try {
                 const access = await gateTryUnlock(input.value.trim());
-                localStorage.setItem('fw_gate_access_v3', JSON.stringify(access));
+                localStorage.setItem('fw_gate_access_v4', JSON.stringify(access));
                 localStorage.removeItem('fw_gate_links');
                 localStorage.removeItem('fw_gate_access');
                 localStorage.removeItem('fw_gate_access_v2');
+                localStorage.removeItem('fw_gate_access_v3');
                 refreshButtons();
                 if (gatePending && access.level < gatePending.tier) {
                     if (error) {
