@@ -537,7 +537,7 @@
 
     <!-- GAMES LIBRARY TEMPLATE -->
     <template id="tpl-games">
-        <section id="main-games" class="game-section featured-games">
+                <section id="main-games" class="game-section featured-games">
             <h2 class="section-title">Featured Creations</h2>
             <div class="game-grid">
                 <a href="/games/small-world" onclick="event.preventDefault(); loadPage('small-world');"
@@ -575,18 +575,6 @@
                         <p class="game-description">Outmaneuver goblin hordes on a perilous battlefield.</p>
                     </div>
                 </a>
-                <a href="/games/revenge-of-the-ants" onclick="event.preventDefault(); loadPage('revenge-of-the-ants');" class="game-card"" data-tags="Survival, Arcade">
-                    <div class="card-image-container">
-                        <img src="/images/rota_screenshot.png" alt="Revenge of the Ants" class="game-image"
-                            data-static-src="/images/rota_screenshot.png" data-gif-src="/images/rota_anim.gif">
-                        <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
-                    </div>
-                    <div class="card-content">
-                        <h3 class="game-title">Revenge of the Ants</h3>
-                        <p class="game-description">Giant ants are out for revenge! Defend your kingdom as a valiant
-                            knight.</p>
-                    </div>
-                </a>
                 <a href="/games/kingsfall-chess" onclick="event.preventDefault(); loadPage('kingsfall-chess');" class="game-card"" data-tags="Strategy, Chess">
                     <div class="card-image-container">
                         <img src="/images/chess_screenshot.jpg" alt="Kingsfall Chess" class="game-image"
@@ -597,29 +585,6 @@
                         <h3 class="game-title">Kingsfall Chess</h3>
                         <p class="game-description">A unique twist on classic chess with unique art and challenging AI
                             opponents.</p>
-                    </div>
-                </a>
-                <a href="/games/risen-realms" onclick="event.preventDefault(); loadPage('risen-realms');" class="game-card"" data-tags="Card Game, Strategy">
-                    <div class="card-image-container">
-                        <img src="/images/tcg_screenshot.png" alt="Risen Realms" class="game-image"
-                            data-static-src="/images/tcg_screenshot.png" data-gif-src="/images/tcg_anim.gif">
-                        <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
-                    </div>
-                    <div class="card-content">
-                        <h3 class="game-title">Risen Realms</h3>
-                        <p class="game-description">Build powerful decks and battle opponents in this strategic trading
-                            card game.</p>
-                    </div>
-                </a>
-                <a href="/games/escape" onclick="event.preventDefault(); loadPage('escape');" class="game-card" data-tags="Runner, Arcade">
-                    <div class="card-image-container">
-                        <img src="/games/Escape/assets/backgrounds/bgMainMenu.jpg" alt="Escape" class="game-image">
-                        <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
-                    </div>
-                    <div class="card-content">
-                        <h3 class="game-title">Escape</h3>
-                        <p class="game-description">Break out and run! An endless prison-break runner: dodge the
-                            guards, grab the gold, and see how far you get.</p>
                     </div>
                 </a>
                 <a href="/games/frostfire" onclick="event.preventDefault(); loadPage('frostfire');" class="game-card" data-tags="Action RPG, Fantasy">
@@ -642,6 +607,51 @@
                         <p class="game-description">Risen from the grave, Gregory must navigate a dangerous world.</p>
                     </div>
                 </a>
+            </div>
+        </section>
+        <section id="playable" class="game-section ">
+            <h2 class="section-title">Playable Now</h2>
+            <div class="game-grid">
+                <a href="/games/escape" onclick="event.preventDefault(); loadPage('escape');" class="game-card" data-tags="Runner, Arcade">
+                    <div class="card-image-container">
+                        <img src="/games/Escape/assets/backgrounds/bgMainMenu.jpg" alt="Escape" class="game-image">
+                        <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="game-title">Escape</h3>
+                        <p class="game-description">Break out and run! An endless prison-break runner: dodge the
+                            guards, grab the gold, and see how far you get.</p>
+                    </div>
+                </a>
+                <a href="/games/revenge-of-the-ants" onclick="event.preventDefault(); loadPage('revenge-of-the-ants');" class="game-card"" data-tags="Survival, Arcade">
+                    <div class="card-image-container">
+                        <img src="/images/rota_screenshot.png" alt="Revenge of the Ants" class="game-image"
+                            data-static-src="/images/rota_screenshot.png" data-gif-src="/images/rota_anim.gif">
+                        <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="game-title">Revenge of the Ants</h3>
+                        <p class="game-description">Giant ants are out for revenge! Defend your kingdom as a valiant
+                            knight.</p>
+                    </div>
+                </a>
+                <a href="/games/risen-realms" onclick="event.preventDefault(); loadPage('risen-realms');" class="game-card"" data-tags="Card Game, Strategy">
+                    <div class="card-image-container">
+                        <img src="/images/tcg_screenshot.png" alt="Risen Realms" class="game-image"
+                            data-static-src="/images/tcg_screenshot.png" data-gif-src="/images/tcg_anim.gif">
+                        <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="game-title">Risen Realms</h3>
+                        <p class="game-description">Build powerful decks and battle opponents in this strategic trading
+                            card game.</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+        <section id="in-development" class="game-section development-games">
+            <h2 class="section-title">In Development</h2>
+            <div class="game-grid">
                 <a href="/games/ashes-of-veridian" onclick="event.preventDefault(); loadPage('ashes-of-veridian');"
                     class="game-card" data-tags="Action RPG, Isometric">
                     <div class="card-image-container">
