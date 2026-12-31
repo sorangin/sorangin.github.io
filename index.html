@@ -540,6 +540,29 @@
         <section id="main-games" class="game-section featured-games">
             <h2 class="section-title">Featured Creations</h2>
             <div class="game-grid">
+                <a href="/games/small-world" onclick="event.preventDefault(); loadPage('small-world');"
+                    class="game-card" data-tags="Puzzle, Adventure">
+                    <div class="card-image-container">
+                        <img src="/images/smallworld.jpg" alt="Small World" class="game-image">
+                        <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="game-title">Small World [2010]</h3>
+                        <p class="game-description">Six heroes must unite and shatter the iron-fisted grip of the
+                            overlords.</p>
+                    </div>
+                </a>
+                <a href="/games/yoink-the-king" onclick="event.preventDefault(); loadPage('yoink-the-king');"
+                    class="game-card" data-tags="Strategy, Multiplayer">
+                    <div class="card-image-container">
+                        <video src="/videos/stick-together.mp4" class="game-image" autoplay muted loop playsinline aria-label="Yoink the King"></video>
+                        <div class="image-overlay"><i class="fas fa-play play-icon"></i></div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="game-title">Yoink the King [2018]</h3>
+                        <p class="game-description">Arrows, swords, and kidnapped kings... Outsmart your opponents!</p>
+                    </div>
+                </a>
                 <a href="/games/knights-gambit" onclick="event.preventDefault(); loadPage('knights-gambit');" class="game-card"" data-tags="Strategy, Turn-Based">
                     <div class="card-image-container">
                         <img src="/images/knights_vs_goblins_screenshot.png" alt="Knight's Gambit" class="game-image"
@@ -599,23 +622,7 @@
                             guards, grab the gold, and see how far you get.</p>
                     </div>
                 </a>
-            </div>
-        </section>
-        <section id="in-development" class="game-section development-games">
-            <h2 class="section-title">Upcoming Adventures</h2>
-            <div class="game-grid">
-                <a href="/games/yoink-the-king" onclick="event.preventDefault(); loadPage('yoink-the-king');"
-                    class="game-card">
-                    <div class="card-image-container">
-                        <video src="/videos/stick-together.mp4" class="game-image" autoplay muted loop playsinline aria-label="Yoink the King"></video>
-                        <div class="image-overlay"><i class="fas fa-info-circle play-icon"></i></div>
-                    </div>
-                    <div class="card-content">
-                        <h3 class="game-title">Yoink the King [2018]</h3>
-                        <p class="game-description">Arrows, swords, and kidnapped kings... Outsmart your opponents!</p>
-                    </div>
-                </a>
-                <a href="/games/frostfire" onclick="event.preventDefault(); loadPage('frostfire');" class="game-card">
+                <a href="/games/frostfire" onclick="event.preventDefault(); loadPage('frostfire');" class="game-card" data-tags="Action RPG, Fantasy">
                     <div class="card-image-container">
                         <img src="/images/frostfire_anim.gif" alt="Frostfire" class="game-image">
                         <div class="image-overlay"><i class="fas fa-info-circle play-icon"></i></div>
@@ -625,19 +632,7 @@
                         <p class="game-description">Harness frost powers to stop the malevolent Fire Wizards.</p>
                     </div>
                 </a>
-                <a href="/games/small-world" onclick="event.preventDefault(); loadPage('small-world');"
-                    class="game-card">
-                    <div class="card-image-container">
-                        <img src="/images/smallworld.jpg" alt="Small World" class="game-image">
-                        <div class="image-overlay"><i class="fas fa-info-circle play-icon"></i></div>
-                    </div>
-                    <div class="card-content">
-                        <h3 class="game-title">Small World [2010]</h3>
-                        <p class="game-description">Six heroes must unite and shatter the iron-fisted grip of the
-                            overlords.</p>
-                    </div>
-                </a>
-                <a href="/games/the-return" onclick="event.preventDefault(); loadPage('the-return');" class="game-card">
+                <a href="/games/the-return" onclick="event.preventDefault(); loadPage('the-return');" class="game-card" data-tags="Adventure, Story-Driven">
                     <div class="card-image-container">
                         <img src="/images/thereturn.jpg" alt="The Return" class="game-image">
                         <div class="image-overlay"><i class="fas fa-info-circle play-icon"></i></div>
@@ -648,7 +643,7 @@
                     </div>
                 </a>
                 <a href="/games/ashes-of-veridian" onclick="event.preventDefault(); loadPage('ashes-of-veridian');"
-                    class="game-card">
+                    class="game-card" data-tags="Action RPG, Isometric">
                     <div class="card-image-container">
                         <img src="/images/ashesofveridian.jpg" alt="Ashes of Veridian" class="game-image">
                         <div class="image-overlay"><i class="fas fa-info-circle play-icon"></i></div>
@@ -659,7 +654,7 @@
                     </div>
                 </a>
                 <a href="/games/ninja-arena" onclick="event.preventDefault(); loadPage('ninja-arena');"
-                    class="game-card">
+                    class="game-card" data-tags="Action, Fighting">
                     <div class="card-image-container">
                         <img src="/images/ninjaarena.jpg" alt="Ninja Arena" class="game-image">
                         <div class="image-overlay"><i class="fas fa-info-circle play-icon"></i></div>
